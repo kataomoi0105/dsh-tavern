@@ -9941,5 +9941,6 @@
   "worldbookSwitcher.daa56966": "其他世界书",
   "statusPanel.3627de5f": "状态更新失败",
   "statusPanel.97d7e750": "状态已是最新",
-  "common.4c7c6d03": "按状态筛选"
+  "common.4c7c6d03": "按状态筛选",
+  "storyGraphPanel.b4f50ee4": "← 左右滑动查看完整图谱 →"
 }

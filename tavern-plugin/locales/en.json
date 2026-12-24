@@ -9941,5 +9941,6 @@
   "worldbookSwitcher.daa56966": "Other Worldbooks",
   "statusPanel.3627de5f": "Status update failed",
   "statusPanel.97d7e750": "Status is up to date",
-  "common.4c7c6d03": "Filter by state"
+  "common.4c7c6d03": "Filter by state",
+  "storyGraphPanel.b4f50ee4": "← Swipe left or right to see the full graph →"
 }

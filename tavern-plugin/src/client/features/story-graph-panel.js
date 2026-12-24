@@ -160,6 +160,18 @@
 
 				// Selection: "__global__" or a node id
 				const [selectedId, setSelectedId] = React.useState("");
+				// 图谱按可用宽度缩放（最小 0.7），再窄才在图谱框内横向滚动，不会把面板撑出右栏。
+				const [viewportEl, setViewportEl] = React.useState(null);
+				const [viewportW, setViewportW] = React.useState(0);
+				React.useEffect(function () {
+					if (!viewportEl) return undefined;
+					const measure = function () { setViewportW(Math.round(viewportEl.clientWidth)); };
+					measure();
+					if (typeof ResizeObserver !== "function") return undefined;
+					const observer = new ResizeObserver(measure);
+					observer.observe(viewportEl);
+					return function () { observer.disconnect(); };
+				}, [viewportEl]);
 				const [inspectorTab, setInspectorTab] = React.useState("worldbook");
 				const [bookScope, setBookScope] = React.useState("stage"); // "stage" | "effective"
 				const [entryFilter, setEntryFilter] = React.useState("all");
@@ -276,6 +288,9 @@
 				const graphLayout = React.useMemo(function () {
 					return layoutStoryGraph(nodes, activeGraph && activeGraph.entryNodeId);
 				}, [nodes, activeGraph && activeGraph.entryNodeId]);
+				const graphScale = viewportW > 0 && graphLayout.width > viewportW
+					? Math.max(0.7, Math.min(1, (viewportW - 4) / graphLayout.width))
+					: 1;
 
 				async function handleSwitchNode(targetNodeId) {
 					if (!isLiveMode || !sessionId || !targetNodeId || switchingId || liveBusy) return;
@@ -489,10 +504,14 @@
 									onClick: function () { setSelectedId("__global__"); setInspectorTab("worldbook"); }
 								}, (globalThis.__dshTavernT ? globalThis.__dshTavernT("storyGraphPanel.bc2de5aa", { p0: globalBooks.length, p1: globalEntryCount }) : ("全局世界书（" + globalBooks.length + " 本 · " + globalEntryCount + " 条）")))
 							),
-							h("div", { className: "dsh-sg-graph-viewport" },
+							h("div", { className: "dsh-sg-graph-viewport", ref: setViewportEl },
+								h("div", {
+									className: "dsh-sg-graph-fit",
+									style: { width: Math.round(graphLayout.width * graphScale) + "px", height: Math.round(graphLayout.height * graphScale) + "px" }
+								},
 								h("div", {
 									className: "dsh-sg-graph-stage",
-									style: { width: graphLayout.width + "px", height: graphLayout.height + "px" }
+									style: { width: graphLayout.width + "px", height: graphLayout.height + "px", transform: graphScale < 1 ? "scale(" + graphScale + ")" : undefined }
 								},
 									h("svg", {
 										className: "dsh-sg-graph-svg",
@@ -557,7 +576,10 @@
 										);
 									})
 								)
-							)
+								)
+							),
+							viewportW > 0 && Math.round(graphLayout.width * graphScale) > viewportW
+								? h("div", { className: "dsh-sg-scroll-hint" }, (globalThis.__dshTavernT?.("storyGraphPanel.b4f50ee4") ?? "← 左右滑动查看完整图谱 →")) : null
 						),
 
 						// 4. Focused Stage / Global Inspector

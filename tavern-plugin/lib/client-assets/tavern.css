@@ -7957,8 +7957,9 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 }
 
 /* ─── Story Graph Dedicated Panel (dsh-tavern:story-graph) ─── */
-.dsh-sg-panel { padding: 14px 16px 28px; color: var(--dsw-alias-label-primary); }
-.dsh-sg-shell { display: flex; flex-direction: column; gap: 14px; max-width: 960px; margin: 0 auto; }
+.dsh-sg-panel { min-width: 0; box-sizing: border-box; padding: 14px 16px 28px; color: var(--dsw-alias-label-primary); }
+.dsh-sg-shell { display: flex; flex-direction: column; gap: 14px; max-width: 960px; min-width: 0; width: 100%; margin: 0 auto; }
+.dsh-sg-shell > * { min-width: 0; }
 .dsh-sg-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px 20px; border: 1px dashed var(--dsw-alias-border-l2); border-radius: 12px; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 1.6; }
 .dsh-sg-empty h3 { margin: 0; color: var(--dsw-alias-label-primary); font-size: 15px; }
 .dsh-sg-empty p { margin: 0; }
@@ -7992,7 +7993,14 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 .dsh-sg-global-pill:hover { background: var(--dsw-alias-interactive-bg-hover); }
 .dsh-sg-global-pill.is-selected { border-color: var(--dsh-tavern-accent); background: var(--dsh-tavern-accent-soft, color-mix(in srgb, var(--dsh-tavern-accent) 12%, transparent)); color: var(--dsh-tavern-accent-active, var(--dsh-tavern-accent)); font-weight: 600; }
 
-.dsh-sg-graph-viewport { overflow-x: auto; padding: 4px 2px; }
+.dsh-sg-graph-viewport { overflow-x: auto; min-width: 0; padding: 4px 2px; }
+.dsh-sg-scroll-hint { text-align: center; font-size: 11.5px; color: var(--dsw-alias-label-secondary); }
+.dsh-sg-graph-fit { position: relative; margin: 0 auto; }
+.dsh-sg-graph-fit > .dsh-sg-graph-stage { transform-origin: 0 0; margin: 0; }
+.dsh-sg-global-pill, .dsh-sg-trail-chip, .dsh-sg-current-pill { max-width: 100%; }
+.dsh-sg-inspector, .dsh-sg-map-section { min-width: 0; box-sizing: border-box; }
+.dsh-sg-tabs, .dsh-sg-filter-row, .dsh-sg-inspector-badges { min-width: 0; }
+@media (pointer: coarse) { .dsh-sg-node { min-height: 44px; } .dsh-sg-tab, .dsh-sg-segmented button, .dsh-sg-filter-chip, .dsh-sg-global-pill { min-height: 36px; } }
 .dsh-sg-graph-stage { position: relative; margin: 0 auto; }
 .dsh-sg-graph-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .dsh-sg-edge { fill: none; stroke: var(--dsw-alias-border-l2); stroke-width: 1.75; }
