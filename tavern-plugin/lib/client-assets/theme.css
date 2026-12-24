@@ -7803,3 +7803,12 @@ body.dsh-tavern-shell-active [data-sidebar-right-panel] [data-dockkit-tab-title]
 .dsh-session-jump-chip:focus-visible { outline: 2px solid var(--dsh-tavern-accent); outline-offset: 2px; }
 @media (pointer: coarse) { .dsh-session-jump-chip { min-height: 40px; } }
 .dsh-session-settings .ap-section { scroll-margin-top: 56px; }
+
+/* 面板页头的左右内边距统一：所有右栏标签页的标题都和资料库（人物卡库/世界书库…）对齐。 */
+:root { --dsh-ui-panel-inset-x: 24px; }
+.dsh-tavern-card-memory.dsh-tavern-card-memory { padding-inline: var(--dsh-ui-panel-inset-x); }
+.dsh-tavern-card-memory.dsh-tavern-card-memory > .dsh-tavern-status-head { margin-inline: calc(var(--dsh-ui-panel-inset-x) * -1); padding-inline: var(--dsh-ui-panel-inset-x); }
+.dsh-tavern-transfer > .dsh-tavern-status-head, .dsh-tavern-transfer .dsh-tavern-transfer-head { padding-inline: var(--dsh-ui-panel-inset-x); }
+.fork-scripts-tab.fork-scripts-tab { padding-inline: var(--dsh-ui-panel-inset-x); }
+.ap-ui.dsh-script-reader-head { padding-inline: var(--dsh-ui-panel-inset-x); }
+.dsh-script-reader-head .dsh-card-title-row { padding-left: 0; }
