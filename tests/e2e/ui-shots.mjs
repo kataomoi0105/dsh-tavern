@@ -39,7 +39,17 @@ export async function uiShots({ page, step, output }) {
       await page.setViewportSize({ width, height })
       await page.waitForTimeout(600)
       if (width < 768) { await page.mouse.click(width - 24, 22).catch(() => {}); await page.waitForTimeout(900) }
-      await openTab(title)
+      const detail = /^世界书(详情|条目)$/.test(title)
+      if (detail) await page.evaluate(() => localStorage.setItem('dsh-tavern-worldbook-entry-sort', 'prompt'))
+      await openTab(detail ? '世界书库' : title)
+      if (detail) {
+        await page.locator('.dsh-tavern-wblib-row .ap-pack-name').first().evaluate(button => button.click())
+        await page.waitForTimeout(800)
+        if (title === '世界书条目') {
+          for (let i = 0; i < 2; i++) { await page.getByRole('button', { name: '新增条目' }).filter({ visible: true }).first().evaluate(button => button.click()); await page.waitForTimeout(1200) }
+          await page.locator('.dsh-wbd-entry-main').first().evaluate(button => button.click())
+        }
+      }
       await page.waitForTimeout(1200)
       await page.screenshot({ path: join(output, `shot-${title}-${scheme}-${width}.png`) })
     })
