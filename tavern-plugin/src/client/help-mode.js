@@ -28,7 +28,7 @@ function HelpModeSwitch(props) {
     const h = React.createElement, mode = useHelpMode(), open = mode === "open";
     const label = globalThis.__dshTavernT?.("common.26670dda") ?? "说明";
     return h("button", { type: "button", className: "fork-help-switch" + (props && props.className ? " " + props.className : ""), "aria-pressed": open,
-        title: open ? "收起所有说明" : "展开所有说明", onClick: () => helpMode.set(open ? "tap" : "open") }, h("span", { "aria-hidden": true }, "ⓘ"), " ", label);
+        title: open ? (globalThis.__dshTavernT?.("helpMode.c575d396") ?? "收起所有说明") : (globalThis.__dshTavernT?.("helpMode.05636a15") ?? "展开所有说明"), onClick: () => helpMode.set(open ? "tap" : "open") }, h("span", { "aria-hidden": true }, "ⓘ"), " ", label);
 }
 // Where one help node goes. `help` is a <HelpTip> (marked __helpTip; a wrapper component such as asset-pack's Help sets the same mark and
 // passes its text as `text`). kind="warn" is a consequence the user must see, so it is always written out; in mode "open" every

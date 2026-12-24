@@ -5,8 +5,8 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
     // 「展开所有说明」: the same switch as the 「ⓘ 说明」 pill in panel headers (help-mode.js).
     function HelpModeSetting() {
         const h = React.createElement, mode = useHelpMode(), open = mode === "open";
-        return h(TavernSettingRow, { title: "展开所有说明", help: "打开后，每个设置项的说明直接写在它下面，不用再点；关闭时，点设置项的名称查看。" },
-            h(Switch, { label: "展开所有说明", checked: open, onChange: checked => helpMode.set(checked ? "open" : "tap") }));
+        return h(TavernSettingRow, { title: (globalThis.__dshTavernT?.("globalSettings.05636a15") ?? "展开所有说明"), help: (globalThis.__dshTavernT?.("globalSettings.1f59a8b1") ?? "打开后，每个设置项的说明直接写在它下面，不用再点；关闭时，点设置项的名称查看。") },
+            h(Switch, { label: (globalThis.__dshTavernT?.("globalSettings.05636a15") ?? "展开所有说明"), checked: open, onChange: checked => helpMode.set(checked ? "open" : "tap") }));
     }
     // 每个存档逐字节核对后才切换格式。
     function ConversationStorageConversion() {

@@ -9933,5 +9933,10 @@
   "worldbookSwitcher.6e6e5811": "完整",
   "worldbookSwitcher.8029c35e": "启用条目",
   "worldbookSwitcher.afdcaa5d": "搜索条目…",
-  "worldbookSwitcher.daa56966": "其他世界书"
+  "worldbookSwitcher.daa56966": "其他世界书",
+  "globalSettings.05636a15": "展开所有说明",
+  "globalSettings.1f59a8b1": "打开后，每个设置项的说明直接写在它下面，不用再点；关闭时，点设置项的名称查看。",
+  "helpMode.c575d396": "收起所有说明",
+  "helpMode.05636a15": "展开所有说明",
+  "presetLibrary.287f967d": "酒馆预设会影响模型怎么写，也可能大幅增加思考时间和游玩延迟；使用前先看看里面写了什么。"
 }

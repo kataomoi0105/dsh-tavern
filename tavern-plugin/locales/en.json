@@ -9933,5 +9933,10 @@
   "worldbookSwitcher.6e6e5811": "Full",
   "worldbookSwitcher.8029c35e": "Enable Entry",
   "worldbookSwitcher.afdcaa5d": "Search entries…",
-  "worldbookSwitcher.daa56966": "Other Worldbooks"
+  "worldbookSwitcher.daa56966": "Other Worldbooks",
+  "globalSettings.05636a15": "Show all explanations",
+  "globalSettings.1f59a8b1": "When on, each setting's explanation is written under it, no tapping needed. When off, tap the setting's name to read it.",
+  "helpMode.c575d396": "Fold all explanations",
+  "helpMode.05636a15": "Show all explanations",
+  "presetLibrary.287f967d": "A tavern preset changes how the model writes and can add a lot of thinking time and play latency; read what it contains before using it."
 }
