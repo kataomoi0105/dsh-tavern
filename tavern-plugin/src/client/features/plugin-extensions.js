@@ -1930,6 +1930,7 @@
 			return {
 				path: card.path, name: card.displayName || card.name || (globalThis.__dshTavernT?.("common.79091c93") ?? "未命名人物卡"), fileName: String(card.path).replace(/\\/g, "/").split("/").pop(),
 				imageUrl: card.hasImage ? tavernCardImageUrl(card.path) : "",
+				coverAspect: card.hasImage && Number(card.coverAspect) > 0 ? Number(card.coverAspect) : 0,
 				script: card.script ? { title: card.script.title } : null,
 				tags: tags.all, shownTags: tags.shown, starred: Boolean(card.starred), error: card.readError || ""
 			};
@@ -2065,7 +2066,7 @@
 		function TavernCardGridCover(props) {
 			const h = React.createElement;
 			const card = props.card;
-			const cachedRatio = tavernCardAspectCache.get(card.imageUrl);
+			const cachedRatio = tavernCardAspectCache.get(card.imageUrl) || card.coverAspect || 0;
 			if (card.imageUrl && !props.failed) {
 				return h("span", { className: "dsh-tavern-card-media" + (cachedRatio ? " has-aspect" : ""), style: cachedRatio ? { aspectRatio: String(cachedRatio) } : undefined },
 					h("img", {
@@ -2104,7 +2105,7 @@
 			const hasCorner = cornerCount > 0;
 			const placeholder = !card.imageUrl || imageFailed;
 			return h("div", Object.assign({ className: "dsh-tavern-card-grid-item" + (hasCorner ? " has-corner" : "") + (input.selecting ? " picking" : "") + (selected ? " selected" : "") + (card.starred ? " starred" : "") + (card.error ? " broken" : ""),
-				style: hasCorner ? { "--dsh-tavern-card-corner-n": String(cornerCount) } : undefined }, menu && menu.target),
+				style: Object.assign({ "--dsh-card-ar": String((placeholder ? 0.75 : (tavernCardAspectCache.get(card.imageUrl) || card.coverAspect || 0)) || 0.667) }, hasCorner ? { "--dsh-tavern-card-corner-n": String(cornerCount) } : null) }, menu && menu.target),
 				h("button", Object.assign({
 					type: "button", className: "dsh-tavern-card-grid-open" + (placeholder ? " is-placeholder" : ""),
 					title: card.error || [card.name, card.fileName ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.fc8d22fd", { p0: card.fileName }) : ("文件：" + card.fileName)) : "", script ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("pluginExtensions.743d310c", { p0: script }) : ("剧本：" + script)) : (globalThis.__dshTavernT?.("pluginExtensions.ba286961") ?? "自由故事"), card.tags.length ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.93966fd0", { p0: card.tags.join("、") }) : ("标签：" + card.tags.join("、"))) : "", card.starred ? (globalThis.__dshTavernT?.("pluginExtensions.2d2cdabf") ?? "已收藏") : ""].filter(Boolean).join("\n"),
