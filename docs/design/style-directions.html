@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH Tavern 设计风格对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e9eaee;color:#15171a}
+.bar{position:sticky;top:0;z-index:50;background:#fffffff2;border-bottom:1px solid #0001;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar b{font-size:13px;color:#555}
+.seg{display:inline-flex;border:1px solid #0003;border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;color:#15171a;padding:7px 11px;font:inherit;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#15171a;color:#fff}
+select{min-height:36px;border:1px solid #0003;border-radius:9px;padding:0 8px;font:inherit;background:#fff;color:#15171a}
+.desc{padding:12px 14px;max-width:900px;margin:auto;color:#333}
+.desc h2{margin:0 0 4px;font-size:16px}
+.stage{padding:8px 12px 40px;display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start}
+.slot{transform-origin:top left}
+.slotwrap{overflow:hidden}
+.cap{font-weight:600;margin:0 0 6px;font-size:13px;color:#333}
+
+/* ============ 被预览的 app ============ */
+.app{--r-b:12px;--r-c:12px;position:relative;width:100%;height:100%;display:flex;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;border:1px solid #0002}
+.app *{box-sizing:border-box}
+.app button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.sidebar{display:none;width:260px;flex:none;background:var(--side);border-right:1px solid var(--line);flex-direction:column}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--hdr);border-bottom:1px solid var(--line);min-height:56px}
+.ava{width:38px;height:38px;border-radius:var(--r-ava);flex:none;display:grid;place-items:center;color:#fff;font-weight:600}
+.hdr .t{font-weight:600;font-size:15px;line-height:1.2}
+.hdr .s{font-size:12px;color:var(--ink2)}
+.grow{flex:1;min-width:0}
+.ib{width:40px;height:40px;border-radius:var(--r-ib);display:grid;place-items:center;color:var(--ink2);font-size:18px}
+.ib:hover{background:var(--hover)}
+.body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--canvas)}
+.msg{max-width:min(82%,640px);padding:9px 12px;border-radius:var(--r-b);background:var(--in);color:var(--in-ink);align-self:flex-start;position:relative}
+.msg.me{align-self:flex-end;background:var(--out);color:var(--out-ink)}
+.msg small{display:block;font-size:11px;opacity:.75;margin-top:2px;text-align:right}
+.msg.story{font-family:var(--font-read)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 13px;border-radius:var(--r-chip);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:13px;min-height:36px}
+.chip.pri{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.composer{display:flex;gap:8px;padding:10px 12px;background:var(--hdr);border-top:1px solid var(--line);align-items:center}
+.input{flex:1;min-height:42px;border-radius:var(--r-input);background:var(--field);color:var(--ink2);padding:10px 14px;border:1px solid var(--line)}
+.send{width:42px;height:42px;border-radius:var(--r-send);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:18px}
+.nav{display:flex;background:var(--hdr);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:48px;color:var(--ink2);font-size:12px;border-radius:var(--r-nav)}
+.nav button i{font-style:normal;font-size:19px;line-height:1.2;padding:0 16px;border-radius:99px}
+.nav button[aria-current=true]{color:var(--ink);font-weight:600}
+.nav button[aria-current=true] i{background:var(--accent-soft);color:var(--accent-ink)}
+.side-hd{padding:14px;font-weight:700;font-size:16px}
+.srow{display:flex;gap:10px;align-items:center;padding:9px 12px;margin:0 6px;border-radius:var(--r-row);min-height:56px;cursor:pointer}
+.srow:hover{background:var(--hover)}
+.srow.on{background:var(--accent-soft)}
+.srow .t{font-weight:600;font-size:14px}
+.srow .s{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec{padding:14px 14px 4px;font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:14px;overflow:auto;background:var(--canvas);flex:1;align-content:start}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-c);overflow:hidden;box-shadow:var(--shadow)}
+.tile .art{height:96px;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700}
+.tile .tx{padding:10px 12px}
+.tile .tx b{display:block;font-size:14px}
+.tile .tx span{font-size:12px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent-ink);margin-top:6px;font-weight:600}
+.wl{flex:1;overflow:auto;padding:14px;background:var(--canvas);display:flex;flex-direction:column;gap:10px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-c);padding:12px 14px;box-shadow:var(--shadow)}
+.entry .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.entry b{font-size:14px}
+.entry p{margin:4px 0 0;font-size:13px;color:var(--ink2)}
+.sw{width:40px;height:24px;border-radius:99px;background:var(--line-strong);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.16s}
+.sw.on{background:var(--accent)}.sw.on::after{left:19px}
+.fab{position:absolute;right:16px;bottom:16px;height:48px;padding:0 18px;border-radius:var(--r-fab);background:var(--accent);color:var(--on-accent);font-weight:600;box-shadow:0 6px 18px #0003}
+/* 宽屏:常驻侧栏,隐藏底栏 */
+@container (min-width:700px){.sidebar{display:flex}.nav{display:none}.fab{display:none}}
+@container (min-width:700px){.msg{max-width:min(70%,640px)}}
+@container (min-width:1000px){.sidebar{width:300px}}
+/* 窄屏:主区铺满 */
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+
+/* 名称标注 */
+.app.names [data-n]{outline:1.5px dashed #e11d48;outline-offset:-2px;position:relative}
+.app.names [data-n]::before{content:attr(data-n);position:absolute;z-index:9;top:0;left:0;background:#e11d48;color:#fff;font:600 10px/1 sans-serif;padding:2px 4px;border-radius:0 0 4px 0;pointer-events:none;white-space:nowrap}
+.app.names .msg[data-n]::before{top:-10px}
+
+/* ============ 风格 A:Telegram 式(扁平清爽) ============ */
+[data-style=tg]{--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--font-read:var(--font);
+ --r-b:14px;--r-c:12px;--r-ava:50%;--r-ib:50%;--r-chip:99px;--r-input:99px;--r-send:50%;--r-nav:8px;--r-row:10px;--r-fab:99px;--shadow:none}
+[data-style=tg][data-mode=light]{--bg:#fff;--side:#fff;--hdr:#fff;--canvas:#dfe7ea;--surface:#fff;--field:#fff;--ink:#0f1115;--ink2:#5b6570;--line:#0000001a;--line-strong:#0000003d;--hover:#0000000d;
+ --accent:#1f6fb2;--on-accent:#fff;--accent-soft:#1f6fb21f;--accent-ink:#17568a;--in:#fff;--in-ink:#0f1115;--out:#d4f2c2;--out-ink:#0f2a0a}
+[data-style=tg][data-mode=dark]{--bg:#17212b;--side:#17212b;--hdr:#17212b;--canvas:#0e1621;--surface:#1c2733;--field:#242f3d;--ink:#f5f7fa;--ink2:#a7b4c2;--line:#ffffff1a;--line-strong:#ffffff40;--hover:#ffffff12;
+ --accent:#5eb5f7;--on-accent:#06182a;--accent-soft:#5eb5f733;--accent-ink:#8cccff;--in:#182533;--in-ink:#f5f7fa;--out:#2b5278;--out-ink:#fff}
+/* ============ 风格 B:纸书(暖色、衬线、像读小说) ============ */
+[data-style=paper]{--font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--font-read:"Iowan Old Style","Songti SC","Noto Serif CJK SC",Georgia,serif;
+ --r-b:4px;--r-c:8px;--r-ava:8px;--r-ib:8px;--r-chip:6px;--r-input:8px;--r-send:8px;--r-nav:6px;--r-row:8px;--r-fab:10px;--shadow:none}
+[data-style=paper][data-mode=light]{--bg:#faf9f5;--side:#f3f0e8;--hdr:#faf9f5;--canvas:#faf9f5;--surface:#fffdf8;--field:#fffdf8;--ink:#1d1c19;--ink2:#625f57;--line:#e3dccf;--line-strong:#bdb4a2;--hover:#0000000a;
+ --accent:#b4553a;--on-accent:#fff;--accent-soft:#b4553a1c;--accent-ink:#8e3f27;--in:transparent;--in-ink:#1d1c19;--out:#efe9dc;--out-ink:#1d1c19}
+[data-style=paper][data-mode=dark]{--bg:#1f1e1b;--side:#252420;--hdr:#1f1e1b;--canvas:#1f1e1b;--surface:#2a2824;--field:#2a2824;--ink:#f1ede4;--ink2:#b9b3a6;--line:#ffffff1a;--line-strong:#ffffff40;--hover:#ffffff0f;
+ --accent:#e39a80;--on-accent:#2a140b;--accent-soft:#e39a8026;--accent-ink:#f0b9a3;--in:transparent;--in-ink:#f1ede4;--out:#33312b;--out-ink:#f1ede4}
+[data-style=paper] .msg:not(.me){padding-left:0;padding-right:0;max-width:min(92%,680px);font-size:16px;line-height:1.85}
+[data-style=paper] .msg small{display:none}
+[data-style=paper] .hdr .t{font-family:var(--font-read);font-weight:500;font-size:17px}
+/* ============ 风格 C:Material 圆润色块 ============ */
+[data-style=md]{--font:Roboto,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;--font-read:var(--font);
+ --r-b:20px;--r-c:24px;--r-ava:50%;--r-ib:50%;--r-chip:10px;--r-input:28px;--r-send:50%;--r-nav:16px;--r-row:28px;--r-fab:18px;--shadow:none}
+[data-style=md][data-mode=light]{--bg:#fef7ff;--side:#f3edf7;--hdr:#fef7ff;--canvas:#fef7ff;--surface:#f3edf7;--field:#ece6f0;--ink:#1d1b20;--ink2:#49454f;--line:#0000000f;--line-strong:#79747e;--hover:#6750a41a;
+ --accent:#6750a4;--on-accent:#fff;--accent-soft:#e8def8;--accent-ink:#1d192b;--in:#ece6f0;--in-ink:#1d1b20;--out:#e8def8;--out-ink:#1d192b}
+[data-style=md][data-mode=dark]{--bg:#141218;--side:#211f26;--hdr:#141218;--canvas:#141218;--surface:#211f26;--field:#2b2930;--ink:#e6e0e9;--ink2:#cac4d0;--line:#ffffff10;--line-strong:#938f99;--hover:#d0bcff1f;
+ --accent:#d0bcff;--on-accent:#381e72;--accent-soft:#4a4458;--accent-ink:#e8def8;--in:#2b2930;--in-ink:#e6e0e9;--out:#4a4458;--out-ink:#e8def8}
+[data-style=md] .hdr,[data-style=md] .composer,[data-style=md] .nav{border:0}
+[data-style=md] .nav{background:var(--side)}
+[data-style=md] .tile{border:0}
+/* ============ 风格 D:毛玻璃(半透明、氛围背景) ============ */
+[data-style=glass]{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;--font-read:var(--font);
+ --r-b:18px;--r-c:20px;--r-ava:14px;--r-ib:12px;--r-chip:99px;--r-input:99px;--r-send:50%;--r-nav:14px;--r-row:14px;--r-fab:99px;--shadow:0 4px 16px #0000001a}
+[data-style=glass][data-mode=light]{--bg:linear-gradient(135deg,#c9d8ff,#f0d4ff 55%,#ffd9c7);--side:#ffffffb8;--hdr:#ffffffc7;--canvas:transparent;--surface:#ffffffcc;--field:#ffffffd9;--ink:#111318;--ink2:#444b57;--line:#ffffff99;--line-strong:#00000040;--hover:#ffffff80;
+ --accent:#3a4fe0;--on-accent:#fff;--accent-soft:#3a4fe01f;--accent-ink:#2638b8;--in:#ffffffd9;--in-ink:#111318;--out:#3a4fe0;--out-ink:#fff}
+[data-style=glass][data-mode=dark]{--bg:linear-gradient(135deg,#1b2347,#2a1b47 55%,#3d2230);--side:#12141ccc;--hdr:#12141ccf;--canvas:transparent;--surface:#161923d1;--field:#1d2130e0;--ink:#f4f6fb;--ink2:#b7bfce;--line:#ffffff24;--line-strong:#ffffff55;--hover:#ffffff14;
+ --accent:#8f9dff;--on-accent:#0d1240;--accent-soft:#8f9dff2e;--accent-ink:#b5bfff;--in:#1b1f2cdb;--in-ink:#f4f6fb;--out:#8f9dff;--out-ink:#0d1240}
+[data-style=glass] .app,[data-style=glass].app{background:var(--bg)}
+[data-style=glass] .sidebar,[data-style=glass] .hdr,[data-style=glass] .composer,[data-style=glass] .nav,[data-style=glass] .tile,[data-style=glass] .entry,[data-style=glass] .msg{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>风格</b><span class="seg" id="sStyle"></span>
+  <b>明暗</b><span class="seg" id="sMode"></span>
+  <b>屏幕</b><select id="sSize"></select>
+  <b>页面</b><span class="seg" id="sScreen"></span>
+  <b>显示</b><span class="seg" id="sView"></span>
+</div>
+<div class="desc" id="desc"></div>
+<div class="stage" id="stage"></div>
+
+<script>
+const STYLES={
+ tg:{n:'A · Telegram 式',d:'扁平、白底、蓝色强调、圆形头像、气泡。最接近你想要的「Telegram 流畅感」,学习成本最低,深浅色都最稳。缺点:不太像“读故事”,个性较弱。'},
+ paper:{n:'B · 纸书',d:'暖色纸张底、衬线正文、剧情像书页而不是气泡,玩家输入用淡色块。适合长文本沉浸阅读,和官网风格一致。缺点:点按元素的“app 感”弱一些。'},
+ md:{n:'C · Material 色块',d:'大圆角、色块分层、药丸形选中态、底部导航。手机上手感最统一,安卓用户熟悉。缺点:偏“系统软件”,小说氛围一般。'},
+ glass:{n:'D · 毛玻璃',d:'半透明面板盖在氛围背景上,最好看、最有氛围,角色卡立绘可以当背景。缺点:最容易出现“字看不清”,必须靠加深的面板底色保证对比,性能也最吃力。'}};
+const SIZES=[['手机小 320',320],['手机 360',360],['手机 390',390],['手机大 430',430],['折叠/小平板 600',600],['平板竖 768',768],['平板横 1024',1024],['桌面 1280',1280]];
+const SCREENS=[['chat','聊天'],['cards','选人物卡'],['world','世界书']];
+const st={style:'tg',mode:'light',size:390,screen:'chat',view:'one',names:false};
+const $=s=>document.querySelector(s);
+function seg(el,items,key,cb){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',st[key]===v);b.onclick=()=>{st[key]=v;render()};el.appendChild(b)})}
+const cards=[['艾','艾琳·夜莺','酒馆歌手','#b4553a'],['罗','罗德里克','落魄骑士','#2c6e8f'],['月','月见','神秘占卜师','#7b4aa8'],['灰','灰烬','流浪佣兵','#5d6b3a'],['诺','诺娃','机械学徒','#a8643a'],['墨','墨川','说书人','#3a5d5d']];
+function app(style,screen){
+ const ava=(c,t)=>`<div class="ava" style="background:${c}">${t}</div>`;
+ const side=`<aside class="sidebar" data-n="侧栏 Sidebar"><div class="side-hd">DSH 酒馆</div><div class="sec">人物卡</div>${cards.slice(0,4).map((c,i)=>`<div class="srow ${i==0?'on':''}" data-n="${i==0?'人物卡条目':''}">${ava(c[3],c[0])}<div class="grow"><div class="t">${c[1]}</div><div class="s">${c[2]} · 上次:今晚的演出…</div></div></div>`).join('')}<div class="sec">本局</div><div class="srow" data-n="世界书入口"><div class="ava" style="background:#666">书</div><div class="grow"><div class="t">世界书</div><div class="s">12 条设定</div></div></div></aside>`;
+ const chat=`<section class="screen ${screen=='chat'?'on':''}"><header class="hdr" data-n="顶栏 Header">${ava(cards[0][3],'艾')}<div class="grow"><div class="t">艾琳·夜莺</div><div class="s">第 12 轮 · 酒馆二楼</div></div><button class="ib" aria-label="搜索" title="搜索">⌕</button><button class="ib" aria-label="更多" title="更多">⋮</button></header>
+ <div class="body" data-n="剧情区 Story"><div class="msg story" data-n="剧情气泡">烛火在木梁间摇曳，艾琳抱着鲁特琴靠在窗边，抬眼看向刚推门进来的你。“又是一个雨夜的客人。想听什么曲子？”<small>21:04</small></div>
+ <div class="msg me story" data-n="玩家输入">来一首你最拿手的吧。<small>21:05</small></div>
+ <div class="msg story">她轻轻拨动琴弦，低沉的旋律漫过整个大厅，几位醉酒的水手安静了下来。<small>21:05</small></div>
+ <div class="chips" data-n="选项 Choices"><button class="chip pri">请她唱完整首</button><button class="chip">询问这首曲子的来历</button><button class="chip">悄悄离开</button></div></div>
+ <div class="composer" data-n="输入栏 Composer"><button class="ib" aria-label="附件">＋</button><div class="input">说点什么…</div><button class="send" aria-label="发送">➤</button></div></section>`;
+ const cs=`<section class="screen ${screen=='cards'?'on':''}"><header class="hdr" data-n="顶栏 Header"><div class="grow"><div class="t">选择人物卡</div><div class="s">6 张 · 最近使用在前</div></div><button class="ib" aria-label="搜索">⌕</button></header><div class="grid" data-n="人物卡画廊 Gallery">${cards.map((c,i)=>`<div class="tile" data-n="${i==0?'人物卡片 Tile':''}"><div class="art" style="background:${c[3]}">${c[0]}</div><div class="tx"><b>${c[1]}</b><span>${c[2]}</span>${i<2?'<br><span class="tag">进行中</span>':''}</div></div>`).join('')}</div><button class="fab">＋ 导入人物卡</button></section>`;
+ const wl=`<section class="screen ${screen=='world'?'on':''}"><header class="hdr" data-n="顶栏 Header"><div class="grow"><div class="t">世界书</div><div class="s">本局 · 12 条设定</div></div><button class="ib" aria-label="搜索">⌕</button></header><div class="wl" data-n="设定列表">${[['艾琳·夜莺','人物 · 关键词:艾琳, 歌手, 鲁特琴',1],['夜莺酒馆','地点 · 关键词:酒馆, 二楼',1],['雨夜传闻','事件 · 仅在提到传闻时出现',0]].map((e,i)=>`<div class="entry" data-n="${i==0?'设定条目 Entry':''}"><div class="top"><b>${e[0]}</b><span class="sw ${e[2]?'on':''}" role="switch" aria-checked="${!!e[2]}" aria-label="启用"></span></div><p>${e[1]}</p></div>`).join('')}</div><button class="fab">＋ 新设定</button></section>`;
+ const nav=`<nav class="nav" data-n="底栏 Tab Bar">${[['chat','◉','聊天'],['cards','▦','人物卡'],['world','☰','世界书']].map(t=>`<button aria-current="${screen==t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('')}</nav>`;
+ return `<div class="app ${st.names?'names':''}" data-style="${style}" data-mode="${st.mode}">${side}<div class="col">${chat}${cs}${wl}${nav}</div></div>`}
+function slot(style,w,h,label){
+ const wrap=document.createElement('div');
+ const avail=document.documentElement.clientWidth-24;const sc=Math.min(1,avail/w);
+ wrap.innerHTML=(label?`<p class="cap">${label}</p>`:'')+`<div class="slotwrap" style="width:${w*sc}px;height:${h*sc}px"><div class="slot" style="width:${w}px;height:${h}px;transform:scale(${sc})">${app(style,st.screen)}</div></div>`;
+ return wrap}
+function render(){
+ seg($('#sStyle'),Object.entries(STYLES).map(([k,v])=>[k,v.n]),'style');
+ seg($('#sMode'),[['light','浅色'],['dark','深色']],'mode');
+ seg($('#sScreen'),SCREENS,'screen');
+ seg($('#sView'),[['one','单个风格'],['all','四种并排'],['names','单个+标注名称']],'view');
+ const sz=$('#sSize');sz.innerHTML=SIZES.map(([l,w])=>`<option value="${w}" ${w==st.size?'selected':''}>${l}</option>`).join('');sz.onchange=()=>{st.size=+sz.value;render()};
+ st.names=st.view=='names';
+ const stage=$('#stage');stage.innerHTML='';
+ if(st.view=='all'){$('#desc').innerHTML='<h2>四种风格并排(同一屏、同一内容)</h2>屏幕尺寸用上面的选项,切换明暗和页面都会同步。';
+   Object.entries(STYLES).forEach(([k,v])=>stage.appendChild(slot(k,Math.min(st.size,430),680,v.n)))}
+ else{$('#desc').innerHTML=`<h2>${STYLES[st.style].n}</h2>${STYLES[st.style].d}`;stage.appendChild(slot(st.style,st.size,st.size>=700?720:700,''))}
+}
+addEventListener('resize',render);
+const q=new URLSearchParams(location.search);['style','mode','screen','view'].forEach(k=>q.get(k)&&(st[k]=q.get(k)));if(q.get('size'))st.size=+q.get('size');
+render();
+</script>
+</body>
+</html>
