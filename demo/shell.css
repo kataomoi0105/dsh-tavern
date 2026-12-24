@@ -157,3 +157,10 @@ body.demo-after .wbx-grid,body.demo-after .wbx-list,body.demo-after .wbx-lcols{p
   body.demo-after .demo-tabroot button::after,body.demo-after .demo-center button::after,body.demo-after .demo-left button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   body.demo-after .demo-left select,body.demo-after .demo-left .dsh-tavern-footer button{min-height:44px}
 }
+/* round-2 review fixes */
+body.demo-after .dm-seg-b[aria-checked=true]{color:var(--dsk-on,#1a1a1a)!important}
+@media (pointer:coarse),(max-width:767px){
+  body.demo-after .demo-tab .x{position:relative}
+  body.demo-after .demo-tab .x::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+  body.demo-after [aria-label*="BGM"],body.demo-after [title*="BGM"]{min-width:44px;min-height:44px}
+}
