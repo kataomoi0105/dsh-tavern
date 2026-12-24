@@ -2358,8 +2358,9 @@ body[data-ds-dark-theme] .fork-popover { color-scheme: dark; }
 .dsh-session-rows > .fork-inline-field > .fork-inline-error { grid-column: 1 / -1; justify-self: end; margin-top: -6px; text-align: right; }
 .dsh-session-rows > .fork-inline-field input.fork-inline-input { text-align: right; }
 /* 后台模型: model · effort side by side at the right edge, the effort wrapping under the model when the row is narrow. */
-.dsh-session-model-picks { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 2px; min-width: 0; }
-.dsh-session-model-picks > .fork-inline-field { min-width: 0; min-height: 0; }
+.dsh-session-model-picks { display: flex; flex-wrap: nowrap; justify-content: flex-end; flex: 1 1 0; align-items: center; gap: 0 2px; min-width: 0; }
+.dsh-session-model-picks > .fork-inline-field { min-width: 0; min-height: 0; flex: 0 1 auto; max-width: 62%; }
+.dsh-session-model-picks select, .dsh-session-model-picks button { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 舞台: the row into 舞台设置, its state at the right edge where 基础设置 puts its switches. */
 .ap-switch-main > .dsh-session-stage-state { display: inline-flex; align-items: center; order: 3; color: var(--fork-ink-2); font-weight: 400; white-space: nowrap; }
 .dsh-session-request-tools-group { margin-top: 14px; }
