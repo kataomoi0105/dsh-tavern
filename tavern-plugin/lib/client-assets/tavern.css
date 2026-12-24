@@ -8546,3 +8546,31 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
     min-width: 0;
   }
 }
+
+/* 触屏手机/平板：Tavern 自有按钮的点按区至少 44×44（WCAG 2.5.5 / 平台指南），不依赖宿主的哈希类名。
+   只加大尺寸，不改外观；桌面鼠标与宽屏不受影响。 */
+@media (pointer: coarse) and (max-width: 1023.98px) {
+  .dsh-tavern-side-collapse,
+  .dsh-tavern-history-action,
+  .dsh-tavern-side-row-expand,
+  .dsh-tavern-side-row-more,
+  .dsh-tavern-play-fullscreen,
+  .dsh-tavern-subagent-trigger,
+  .dsh-tavern-export-action,
+  .dsh-tavern-story-row-action,
+  .fork-receipt-icon,
+  .fork-turn-more,
+  .dsh-tavern-turn-rail-finder { min-width: 44px; min-height: 44px; }
+  .dsh-tavern-story-row-action,
+  .fork-receipt-icon,
+  .fork-turn-more,
+  .dsh-tavern-choice-trigger { display: inline-flex; align-items: center; justify-content: center; }
+  .dsh-tavern-choice-trigger,
+  .dsh-tavern-dock-actions-primary > button,
+  .dsh-tavern-more-actions > button { min-height: 44px; }
+  [class*="_viewTabs"] > [class*="_tab"] { min-height: 44px; }
+  .dsh-tavern-mobile-dock-toggle { position: relative; }
+  .dsh-tavern-mobile-dock-toggle::after { content: ""; position: absolute; inset: -14px -24px; }
+  /* 弹出菜单（添加/指令、模型选择等）打开时，右缘楼层导轨不要盖在菜单上。 */
+  body:has([role="listbox"], [role="menu"]) .dsh-tavern-turn-rail { opacity: 0; pointer-events: none; }
+}
