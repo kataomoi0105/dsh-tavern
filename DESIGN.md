@@ -270,15 +270,15 @@
 
 ## 13. 界面部件与组件对照
 
-部件名取自 Nora 整理的[界面部件命名图](https://claude.ai/artifact/M1Hkd2JXg95PLrgiVwrfc4)，命名以那份为准，有出入时改这里。“组件”列用 `ui-architecture.md` §3.3 的原语名与本文样例页的类名。状态为“已命名”表示名称已定，“待 Nora 确认”表示命名还在整理。
+部件名取自 Nora 整理的[界面部件命名图](https://claude.ai/artifact/M1Hkd2JXg95PLrgiVwrfc4)，命名以那份为准，有出入时改这里。“组件”列用 `ui-architecture.md` §3.3 的原语名与本文样例页的类名。Nora 已确认全部命名（2026-12-24，已用真实界面核对），实机截图在 `/mnt/project-files/ui-map/real/shots/`。
 
 | 部件（叫法） | 代码里的名字 | 用到的组件 | 手机上的形态 |
 | --- | --- | --- | --- |
 | 左侧栏 | `dsh-tavern-sidebar` | Button（Primary 的新开游玩）、Segmented（游玩 / 卡片）、IconButton | 左侧抽屉 |
 | 模式切换：游玩 / 卡片 | `uiMode` | Segmented | 抽屉顶部 |
 | 新开游玩按钮 | 「＋ 选择人物卡 · 新开游玩」 | Button Primary | 抽屉里整行按钮 |
-| 游玩历史列表 | `dsh-tavern-history-group`、`dsh-tavern-side-row` | 分组标题、列表行、Menu（右键或长按） | 抽屉里的列表，长按出菜单 |
-| 选卡弹窗（A） | `dsh-tavern-card-picker` | LargeModal、SearchBox、Select、人物卡网格卡片、Menu | 全屏，封面墙 2 到 3 列 |
+| ②游玩历史分组 | `dsh-tavern-history-group`、`dsh-tavern-side-row`（组头右键或长按有「新开游玩」「管理存档」） | 分组标题、列表行、Menu | 抽屉里的列表，长按出菜单 |
+| ①选卡弹窗 | `dsh-tavern-card-picker`（左栏「＋ 选择人物卡 · 新开游玩」弹出的封面墙） | LargeModal、SearchBox、Select、人物卡网格卡片、Menu | 全屏，封面墙 2 到 3 列 |
 | 开局准备 | `opening-setup-form.js` | FieldRow、Input、Button Primary | 整页，底部固定“开始游玩” |
 | 对话标题栏 | `conversation-header.js` | IconButton、Menu、Segmented | 吸顶顶栏 |
 | 视图标签 | `modules/view-tabs.js` | Tabs / Segmented | 横向滑动标签 |
@@ -287,17 +287,24 @@
 | 回合操作条 | `turn-actions.js` | IconButton、Menu | 3 到 4 个图标加“更多” |
 | 候选行动卡 | `gal-choices` / `candidates` | Button Secondary 列表 | 纵向大按钮 |
 | 输入区（Composer） | `native-composer.js` | Textarea、IconButton、Button Primary、Popover | 吸底，键盘上方 |
-| 右侧面板 | `betterSidebar` | Tabs、各库页面 | 右侧抽屉或全屏页 |
-| 面板标签栏 | `betterSidebar tabs` | Tabs | 横向滑动 |
-| 人物卡库（C） | `dsh-tavern:cards` | 人物卡网格卡片、SearchBox、Menu | 列表整行可点 |
+| 右侧面板 | `betterSidebar`（酒馆自己注册 17 个标签，id 见命名图第 4 节） | Tabs、各库页面 | 右侧抽屉或全屏页 |
+| 面板标签栏 | `betterSidebar tabs`，默认「本局设置·酒馆状态·开始」 | Tabs | 横向滑动 |
+| 「开始」启动页标签 | 右栏启动页，标签分组见下 | 分组列表 | 整页分组入口 |
+
+右栏「开始」页的标签分组：本局（酒馆状态、本局设置）；资料库（人物卡库、世界书库、预设、人设管理）；其他资料（Guide 库、改卡记忆、正则库、剧本库、Skill 库）；舞台装置（舞台设置、舞台素材、舞台引擎）；其他（导出与导入、文件、卡片脚本、附件预览、Git、任务管理、侧边对话 beta）。
+
+| 部件（叫法） | 代码里的名字 | 用到的组件 | 手机上的形态 |
+| --- | --- | --- | --- |
+| ③人物卡库 | `dsh-tavern:cards`（右栏标签，封面格子，点进人物卡详情） | 人物卡网格卡片、SearchBox、Menu | 列表整行可点 |
 | 人物卡详情 | `card-library.js` | Section、FieldRow、Input / Textarea、Button Primary（保存字段） | 整页推入，保存固定底部 |
 | 世界书库 / 世界书详情 | `dsh-tavern:worldbooks` | 列表、Section、FieldRow、Switch | 同人物卡库 |
-| 预设库、剧情图、人设管理、剧本库、Skill 库、Guide 库、正则库 | `dsh-tavern:*` | 列表、Section、FieldRow | 同人物卡库 |
+| 预设、人设管理、Guide 库、改卡记忆、正则库、剧本库、Skill 库、剧情图等 | `dsh-tavern:*` | 列表、Section、FieldRow | 同人物卡库 |
 | 酒馆状态 | `dsh-tavern:status` | Section、Badge（状态标签）、Chip（打开人物卡 ↗） | 整页，分区折叠 |
 | 本局设置 / 全局设置 | `dsh-tavern:conversation-settings`、设置（齿轮） | SettingsSection、开关行、Select、Slider | 单列，开关行整行可点 |
 | 导出与导入 | `dsh-tavern:transfer` | Button、列表 | 整页 |
-| 舞台设置 / 舞台引擎 | `dsh-tavern:bubbles` / `stage-config` | SettingsSection、Switch、Select | 待 Nora 确认命名 |
-| 游玩历史管理 / 存档管理 | history manager | LargeModal、列表、Button Danger | 底部抽屉或全屏 |
+| 舞台设置 | `dsh-tavern:bubbles`（只管这张卡） | SettingsSection、四态开关（全局开/关、本卡开/关）、Button Primary、分步向导 | 首次显示「这张卡还没有舞台设置」与「启用舞台（对话气泡）」，启用后进三步「设置向导」（挑选素材、自定义角色、开场画面）；主页分区为基础设置（对话气泡、配音、舞台模式、自动素材）、模组、素材包、人物、开场设置、提示词，每项点进子页 |
+| 舞台引擎 | `dsh-tavern:stage-config`（所有游戏共用） | SettingsSection、Select、Button | 三段：模型（导演模型，「跟随前台」与「模型默认」）、运行库（Live2D、Spine，下载安装与许可导入）、模组（模组管理 N 个 ›） |
+| 存档管理弹窗（界面标题为「游玩历史」） | `dsh-tavern-history-manager` | LargeModal、列表、Button Danger | 底部抽屉或全屏 |
 | 错误中心与通知 | `dsh-tavern-error-center` | Toast / Banner | 顶部 Toast，避开安全区 |
 | 人物卡状态栏（MVU）、舞台内容 | 卡作者自定义 | 豁免，只提供容器与令牌 | 容器满宽，内部不干预 |
 
