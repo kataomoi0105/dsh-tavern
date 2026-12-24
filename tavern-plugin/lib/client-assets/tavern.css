@@ -2120,10 +2120,12 @@ button.dsh-tavern-worldbook-add-row:disabled { cursor: default; }
   .dsh-tavern-card-library .dsh-tavern-card-org-controls { margin-left: auto; }
 }
 @media (pointer: coarse) {
-  .dsh-tavern-card-organization .dsh-card-ui-btn, .dsh-tavern-card-organization .dsh-card-ui-icon-btn { min-height: 44px; }
+  .dsh-tavern-card-organization .dsh-card-ui-btn.dsh-card-ui-btn, .dsh-tavern-card-organization .dsh-card-ui-icon-btn.dsh-card-ui-icon-btn { min-height: 44px; height: 44px; }
+  .dsh-tavern-card-organization .dsh-tavern-card-filter-btn.dsh-card-ui-btn { min-width: 44px; }
   .dsh-tavern-card-organization .dsh-card-ui-icon-btn { min-width: 44px; }
   .dsh-tavern-card-organization .dsh-tavern-card-columns .dsh-card-ui-icon-btn { width: 44px; min-width: 44px; }
-  .dsh-tavern-card-search > input.dsh-tavern-card-search-input, .dsh-tavern-card-search .dsh-card-ui-input { height: 44px; font-size: 16px; }
+  .dsh-tavern-card-organization .dsh-tavern-card-search input { height: 44px; min-height: 44px; font-size: 16px; }
+  .dsh-tavern-card-organization .dsh-tavern-card-search :is(.dsh-card-ui-input-host, [class*="nput"]) { min-height: 44px; }
   .dsh-card-ui-pill { height: 36px; padding: 0 14px; font-size: 13px; }
 }
 .dsh-tavern-card-picker .dsh-tavern-card-org-wrap { margin: 0 0 10px; }
