@@ -6057,9 +6057,33 @@ body.dsh-tavern-shell-active [data-sidebar-drawer] [class*="_root"]:not([class*=
 .dsh-tavern-wblib-where { flex: 0 3 auto; min-width: 0; overflow: hidden; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); text-overflow: ellipsis; white-space: nowrap; }
 .dsh-tavern-wblib-count { flex: none; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .dsh-tavern-wblib-row.is-missing .ap-pack-name.is-missing { font-weight: 400; }
+/* 世界书库: the state is a segmented control on the row (全局 | 本卡 | 关闭) and the list has counted filter chips. */
+.ap-seg { display: inline-flex; flex: none; align-items: stretch; gap: 2px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--fork-ink) 8%, transparent); }
+.ap-ui .ap-seg > button.ap-seg-opt { display: inline-flex; align-items: center; justify-content: center; flex: 1 0 auto; min-width: 2.6em; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--fork-ink-2, var(--fork-ink)); font-size: var(--fork-fs-meta); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.ap-ui .ap-seg > button.ap-seg-opt:hover:not(:disabled):not(.is-on) { background: color-mix(in srgb, var(--fork-ink) 10%, transparent); }
+.ap-ui .ap-seg > button.ap-seg-opt:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: -2px; }
+.ap-ui .ap-seg > button.ap-seg-opt:disabled { cursor: default; opacity: .7; }
+.ap-ui .ap-seg > button.ap-seg-opt.is-on { font-weight: 600; background: var(--fork-surface); color: var(--fork-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fork-ink) 14%, transparent), 0 1px 2px color-mix(in srgb, var(--fork-ink) 14%, transparent); }
+.ap-ui .ap-seg > button.ap-seg-opt.is-on[data-state=global] { background: color-mix(in srgb, var(--ap-state-global) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-global) 78%, var(--fork-ink)); }
+.ap-ui .ap-seg > button.ap-seg-opt.is-on[data-state=card] { background: color-mix(in srgb, var(--ap-state-card) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-card) 78%, var(--fork-ink)); }
+.ap-seg > .fork-spinner { --fork-spinner-size: 12px; align-self: center; margin: 0 6px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.ap-ui .ap-chips > button.ap-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--ap-border, var(--fork-border)); border-radius: 16px; background: none; color: var(--fork-ink); font-size: var(--fork-fs-meta); cursor: pointer; }
+.ap-ui .ap-chips > button.ap-chip:hover:not(.is-on) { background: var(--fork-hover); }
+.ap-ui .ap-chips > button.ap-chip:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: 1px; }
+.ap-ui .ap-chips > button.ap-chip.is-on { border-color: var(--fork-accent); background: var(--fork-accent-soft); font-weight: 600; }
+.ap-ui .ap-chips > button.ap-chip.is-empty { color: var(--fork-ink-3); }
+.ap-chip-count { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fork-ink-3); }
+.ap-chip.is-on > .ap-chip-count { color: inherit; }
+@media (pointer: coarse) { .ap-ui .ap-seg > button.ap-seg-opt { min-height: 40px; min-width: 3em; } .ap-ui .ap-chips > button.ap-chip { min-height: 40px; } }
 @container (max-width: 560px) {
   .dsh-tavern-wblib-row { align-items: center; min-height: 52px; }
   .dsh-tavern-wblib-row > .ap-pack-title { flex-wrap: wrap; row-gap: 0; }
+  .dsh-tavern-wblib-row { flex-wrap: wrap; }
+  .dsh-tavern-wblib-row > .ap-pack-title { flex: 1 1 100%; }
+  .dsh-tavern-wblib-row > .ap-state-seg { flex: 0 1 16em; order: 2; }
+  .dsh-tavern-wblib-row > .ap-state-seg > .ap-seg-opt { flex: 1 1 0; }
+  .dsh-tavern-wblib-row > .dsh-tavern-wblib-count { order: 3; }
   .dsh-tavern-wblib-row .ap-pack-title > .dsh-tavern-wblib-where { flex-basis: 100%; order: 3; margin-top: -8px; line-height: 1.4; }
   .dsh-tavern-wblib .ap-pack-title button.fork-help-tip-face.dsh-tavern-worldbook-primary { height: 22px; }
 }

@@ -809,6 +809,22 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
           h('span',{className:'ap-state-dot'},h(StateLamp,{state:s})),h('span',{className:'ap-state-label'},label(s)),
           state===s&&h('span',{className:'ap-state-check'},h(Glyph,{name:'check'}))))});
   }
+  // The same three states as PackStateTag, but all visible at once: 全局 | 本卡 | 关闭 as one segmented control, so
+  // switching is one tap and nothing has to be guessed from a tooltip. Only the options the row really has are shown.
+  function StateSegments({scope,id,name}) {
+    const state=scope.stateOf(id),busy=!!scope.pending[id],titles=scope.titles||STATE_TITLES,options=scope.options(id);
+    return h('div',{className:'ap-seg ap-state-seg',role:'radiogroup','aria-busy':busy||undefined,'aria-label':(globalThis.__dshTavernT ? globalThis.__dshTavernT("assetPackUi.3c2ce2cd", { p0: name }) : (name+' 使用状态'))},
+      options.map(s=>h('button',{key:s,type:'button',role:'radio','aria-checked':state===s,'data-state':s,title:titles[s],disabled:busy,
+          className:'ap-seg-opt'+(state===s?' is-on':''),onClick:e=>{e.stopPropagation();if(state!==s)scope.set(id,s);}},
+        h('span',null,stateLabel(scope,s)))),
+      busy&&h(Spinner,{key:'busy'}));
+  }
+  // Filter chips that carry their count: `items` = [{key,label,count}]; the chosen one is pressed; empty groups stay but are dimmed.
+  function FilterChips({items,value,onChange,label}) {
+    return h('div',{className:'ap-chips',role:'group','aria-label':label},
+      items.map(item=>h('button',{key:item.key,type:'button',className:'ap-chip'+(value===item.key?' is-on':'')+(item.count===0&&value!==item.key?' is-empty':''),'aria-pressed':value===item.key,
+          onClick:()=>onChange(item.key)},h('span',null,item.label),h('b',{className:'ap-chip-count'},item.count))));
+  }
   // One row everywhere. the title flexes and is followed directly by the
   // faces of the card's characters from this pack (1 whole, 2 with a hair gap, 3+ overlapping tighter the more there are,
   // at most PACK_FACES_MAX; only real pictures — a figure without one is named in the tooltip). 舞台设置's read-only rows
@@ -1770,7 +1786,7 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
   // SwitchRow, Popover, MenuItem, HintLine, Glyph: the panel rows and menus 本局设置 shares (conversation-settings.js).
   // LampMenu, WindowedItems: the 世界书 page's entry lamps and its long entry lists.
   // ImageFramer: 人物卡库's 调整封面 (useTavernCardCover, card-library.js).
-  const api=stageExposed({App,Home,StageSection,SubpageHead,CardGenStyleSection,Modal,Button,IconButton,ImageFramer,SwitchRow,Popover,MenuItem,useContextMenu,HintLine,Glyph,LampMenu,WindowedItems,PackPreviewList,KIND_ORDER,kinds,ModDetail,StageModSection,StageModPage,PackModal,PackRow,PackStateTag,SortMenu,PackSearchBox,EntryDetail,FigureDetail,applyEntryFields,splitKeywords,ConflictDialog,CardImportSheet,CardUrlSheet,
+  const api=stageExposed({App,Home,StageSection,SubpageHead,CardGenStyleSection,Modal,Button,IconButton,ImageFramer,SwitchRow,Popover,MenuItem,useContextMenu,HintLine,Glyph,LampMenu,WindowedItems,PackPreviewList,KIND_ORDER,kinds,ModDetail,StageModSection,StageModPage,PackModal,PackRow,PackStateTag,StateSegments,FilterChips,SortMenu,PackSearchBox,EntryDetail,FigureDetail,applyEntryFields,splitKeywords,ConflictDialog,CardImportSheet,CardUrlSheet,
     // the stage pages' seam: names in (stageScope.names), bind / use (gal-stage.js, asset-launcher.js, settings.js).
     stageScope,
     // the manager and the card's mod section, for tests and the offline screenshot harness.
