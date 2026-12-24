@@ -2621,7 +2621,7 @@ body[data-dsh-pocket-layout="mobile"] .ap-modal-scrim > .ap-modal[role="dialog"]
 .ap-stage .ap-head { position: relative; align-items: center; min-height: 28px; }
 .ap-stage-page { position: relative; container-type: inline-size; }
 /* 舞台设置 groups: one at a time (StageGroupTabs). The strip sticks to the top of the page's scroll; a section inside a tab has nothing to fold. */
-.ap-stage-tabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 2px; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ap-border); background: color-mix(in srgb, var(--dsw-alias-bg-base, Canvas) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ap-stage-tabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 2px; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ap-border); background: color-mix(in srgb, var(--dsw-alias-bg-base) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .ap-stage-tabs::-webkit-scrollbar { display: none; }
 .ap-ui .ap-stage-tabs > button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--fork-ink); font-size: var(--fork-fs-body); white-space: nowrap; }
 .ap-ui .ap-stage-tabs > button:hover:not(:disabled) { background: none; color: var(--fork-accent); }

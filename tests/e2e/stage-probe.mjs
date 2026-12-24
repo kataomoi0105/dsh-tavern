@@ -60,6 +60,7 @@ export async function stageProbe({ page, output }) {
       if (!n) { const file = `stage-${scheme}-${name}-none.png`; await page.screenshot({ path: join(output, file) }); shots.push({ file, scheme, size: name, tab: null }) }
       await openTab('舞台引擎')
       const file = `engine-${scheme}-${name}.png`
+      if (process.env.STAGE_NARROW_PX) { await page.addStyleTag({ content: `.fork-runtime-list{max-width:${Number(process.env.STAGE_NARROW_PX)}px}` }); await page.waitForTimeout(300) }
       await page.screenshot({ path: join(output, file) }); shots.push({ file, scheme, size: name, tab: '舞台引擎' })
     }
   }
