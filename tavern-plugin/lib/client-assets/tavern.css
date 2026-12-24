@@ -7882,6 +7882,8 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 .dsh-script-excerpt-status { color: var(--fork-ink-3); font-size: var(--fork-fs-meta); }
 .dsh-script-excerpt-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--fork-hairline); background: var(--fork-surface); }
 .dsh-script-excerpt-meta { min-width: 0; overflow: hidden; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); text-overflow: ellipsis; white-space: nowrap; }
+.dsh-script-reader-head .dsh-card-title-row { margin-left: 0; gap: 8px; padding-left: 4px; flex-wrap: wrap; }
+.dsh-script-reader-head .dsh-card-name { min-width: 0; }
 .ap-ui.dsh-script-reader-head { flex: none; min-height: 0; width: auto; max-width: none; margin: 0; padding: 8px 12px 6px; background: none; border-bottom: 1px solid var(--dsw-alias-border-l2); }
 .dsh-script-reader-count { flex: none; margin-left: auto; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ap-ui.dsh-script-reader-error { flex: none; min-height: 0; width: auto; max-width: none; margin: 0; padding: 8px 12px 0; background: none; }
