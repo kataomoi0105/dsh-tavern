@@ -46,6 +46,7 @@ function createCardOverlayGuard(options) {
                 display: style.getPropertyValue("display"), priority: style.getPropertyPriority("display") };
             if (state.modal) node.close();
             style.setProperty("display", "none", "important");
+            node.setAttribute("data-dsh-card-popup-hidden", "");
             nodes.set(node, state);
         }
     }
@@ -53,6 +54,7 @@ function createCardOverlayGuard(options) {
         for (const [node, state] of Array.from(nodes)) {
             if (!node.isConnected) { nodes.delete(node); continue; }
             if (!state) continue;
+            node.removeAttribute("data-dsh-card-popup-hidden");
             if (node.style.getPropertyValue("display") === "none") node.style.setProperty("display", state.display, state.priority);
             if (state.modal && !node.open) { try { node.showModal(); } catch (_) {} }
             nodes.set(node, null);
