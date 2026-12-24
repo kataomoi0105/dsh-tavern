@@ -2140,6 +2140,7 @@
 					}) : null) : null,
 				menu && menu.layer);
 		}
+		const TAVERN_CARD_GRID_FIRST_CHUNK = 36, TAVERN_CARD_GRID_NEXT_CHUNK = 36;
 		function TavernCardGrid(props) {
 			const h = React.createElement;
 			const input = props.input, columns = input.columns;
@@ -2161,8 +2162,19 @@
 					rafRef.current = null;
 				};
 			}, []);
+			// A large library mounts its cards in parts: the first screenful at once, the rest one chunk per
+			// frame, so opening the picker no longer waits for hundreds of cards to render in a single task.
+			const [shown, setShown] = React.useState(TAVERN_CARD_GRID_FIRST_CHUNK);
+			const total = input.cards.length;
+			React.useEffect(function () {
+				if (shown >= total) return;
+				const schedule = typeof requestAnimationFrame === "function" ? requestAnimationFrame : function (fn) { return setTimeout(fn, 16); };
+				const cancel = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame : clearTimeout;
+				const id = schedule(function () { setShown(function (n) { return n + TAVERN_CARD_GRID_NEXT_CHUNK; }); });
+				return function () { cancel(id); };
+			}, [shown, total]);
 			if (!input.cards.length) return h(EmptyState, { text: (globalThis.__dshTavernT?.("common.a08eb233") ?? "没有匹配的人物卡"), icon: "search" });
-			const buckets = distributeMasonryColumns(input.cards, columns);
+			const buckets = distributeMasonryColumns(shown >= total ? input.cards : input.cards.slice(0, shown), columns);
 			return h("div", { className: "dsh-tavern-card-grid-container" },
 				h("div", { className: "dsh-tavern-card-grid dsh-tavern-card-masonry" + (columns >= 5 ? " dense" : ""), style: { "--dsh-tavern-card-grid-cols": String(columns) } },
 					buckets.map(function (bucket, colIndex) {
