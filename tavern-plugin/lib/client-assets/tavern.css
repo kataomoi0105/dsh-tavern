@@ -8715,7 +8715,7 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
   border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1;
   color: var(--dsh-tavern-accent); background: color-mix(in srgb, var(--dsh-tavern-accent) 14%, transparent);
 }
-.dsh-tavern-candidate-question .dsh-tavern-question-option.selected .dsh-tavern-question-index { color: #fff; background: var(--dsh-tavern-accent); }
+.dsh-tavern-candidate-question .dsh-tavern-question-option.selected .dsh-tavern-question-index { color: var(--dsh-ui-on-accent); background: var(--dsh-tavern-accent); }
 .dsh-tavern-candidate-question .dsh-tavern-question-option:active { transform: scale(.98); }
 .dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-option:not(.selected) {
   border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));
