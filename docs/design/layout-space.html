@@ -4,219 +4,301 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>自由分配界面空间 · 原型</title>
-<meta name="claude:search" content="可点击试玩的界面布局原型。展示聊天应用里自由分配面板空间的四种做法：预设布局、拖分隔线改大小、拖面板停靠到各边、组合方案，并含手机底部抽屉版。中性配色，支持深浅色。">
+<meta name="claude:search" content="可点击试玩的 DSH Tavern 界面布局原型，按真实应用重建：左侧栏、对话区、右侧面板标签（酒馆状态、人物卡库、世界书库、舞台设置、舞台引擎等）。演示预设布局、拖分隔线、分栏与拖标签停靠，含平板抽屉和手机底部抽屉，支持深浅色。">
 <style>
-:root{--bg:#f6f6f4;--surf:#fff;--surf2:#efefec;--ink:#1d1d1b;--ink2:#5c5c57;--line:#d9d9d3;--acc:#2f6fed;--accsoft:rgba(47,111,237,.13);--ok:#1f8a4c;--r:10px}
-:root[data-t=dark]{--bg:#121214;--surf:#1c1c1f;--surf2:#26262a;--ink:#ececea;--ink2:#a2a29c;--line:#37373c;--acc:#7aa2ff;--accsoft:rgba(122,162,255,.16);--ok:#5fcf8c}
-@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#121214;--surf:#1c1c1f;--surf2:#26262a;--ink:#ececea;--ink2:#a2a29c;--line:#37373c;--acc:#7aa2ff;--accsoft:rgba(122,162,255,.16);--ok:#5fcf8c}}
+/* 色值取自 tavern-plugin/lib/client-assets/theme.css 与 README 截图；品牌色为宿主提供，这里取截图里的暖橙 */
+:root{--bg:#faf9f5;--side:#faf9f5;--raised:#fff;--panel:#f4f8f7;--ink:#0f1115;--ink2:#61666b;--ink3:#81858c;--line:#e6e3dc;--hover:#f1f2f4;--acc:#c4623f;--accs:rgba(196,98,63,.12);--ok:#2e9d5b;--bub:#edf3fe;--ui:13px;--rs:6px;--rm:8px;--rl:12px}
+:root[data-t=dark]{--bg:#151517;--side:#1b1b1c;--raised:#2c2c2e;--panel:#1b1b1c;--ink:#f9fafb;--ink2:#cfd3d6;--ink3:#adb2b8;--line:#35363a;--hover:#2a2a2c;--acc:#e08a67;--accs:rgba(224,138,103,.16);--ok:#5fcf8c;--bub:#2c2c2e}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#151517;--side:#1b1b1c;--raised:#2c2c2e;--panel:#1b1b1c;--ink:#f9fafb;--ink2:#cfd3d6;--ink3:#adb2b8;--line:#35363a;--hover:#2a2a2c;--acc:#e08a67;--accs:rgba(224,138,103,.16);--ok:#5fcf8c;--bub:#2c2c2e}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
-button{font:inherit;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
-button:hover{background:var(--surf2)}
-button[aria-pressed=true],button.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc);font-weight:600}
+body{background:var(--bg);color:var(--ink);font:var(--ui)/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:transparent;border:0;border-radius:var(--rm);padding:0 10px;min-height:30px;cursor:pointer}
+button:hover{background:var(--hover)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-header.top{padding:10px 12px 8px;border-bottom:1px solid var(--line);background:var(--surf);flex:none}
-.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.modes button{flex:1 1 150px;text-align:left;line-height:1.3}
-.modes small{display:block;color:var(--ink2);font-weight:400;font-size:12px}
-.modes .rec::after{content:"推荐";margin-left:6px;font-size:11px;background:var(--ok);color:#fff;border-radius:99px;padding:0 6px}
-.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.bar .lbl{color:var(--ink2);font-size:12px}
-.hint{font-size:12px;color:var(--ink2);margin-top:6px}
-#app{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px;gap:0;position:relative}
-.row{display:flex;flex:1;min-height:0}
-.col{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
-.zone{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.btn{border:1px solid var(--line);background:var(--raised)}
+.btn.on,.seg .on{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+/* 原型控制条（不属于应用本身） */
+#ctl{flex:none;border-bottom:1px dashed var(--ink3);background:var(--hover);padding:6px 10px;font-size:12px}
+#ctl .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#ctl b.tag{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px;font-size:11px}
+#ctl .btn{min-height:28px;font-size:12px}
+#modes small{color:var(--ink3);font-weight:400}
+#hint{color:var(--ink2);margin-top:4px}
+/* 应用壳 */
+#app{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+#side{width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 12px 8px;min-width:0;overflow:hidden;transition:width .2s}
+#side.mini{width:56px;padding:12px 6px}
+#side.mini .full{display:none}
+#side .rail{display:none}#side.mini .rail{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:10px;flex:1}
+.rail button{width:40px;height:40px;padding:0;font-size:16px}.rail .on{background:var(--accs)}
+#side.gone{width:0;padding:0;border:0}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.brand .logo{font-weight:800;font-size:19px;letter-spacing:-.3px;line-height:1}
+.brand small{display:block;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:1px}
+.brand .sp{flex:1}
+.seg{display:flex;background:var(--accs);border-radius:var(--rm);padding:3px;margin-bottom:8px}
+.seg button{flex:1;min-height:26px;font-size:12px}
+.seg .on{background:var(--raised);border:0;color:var(--ink);font-weight:600}
+.newbtn{width:100%;border:1px solid var(--line);background:var(--raised);min-height:36px;margin-bottom:12px}
+.hist{flex:1;overflow:auto}
+.hist h5{display:flex;justify-content:space-between;margin:0 4px 6px;color:var(--ink3);font-weight:400;font-size:12px}
+.grp{padding:6px 8px;display:flex;font-weight:600;gap:6px}.grp span{flex:1}.grp i{color:var(--ink3);font-style:normal;font-weight:400}
+.row2{padding:6px 10px;border-radius:var(--rm);margin-left:10px;cursor:pointer}
+.row2 small{display:block;color:var(--ink3);font-size:12px}
+.row2.sel{background:var(--accs)}
+.sfoot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink3);padding:8px 4px;border-top:1px solid var(--line)}
+.ico{min-width:30px;padding:0}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.mrow{display:flex;flex:1;min-height:0}
+#chatcol{flex:1;min-width:0;display:flex;flex-direction:column}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column}
+.chd{display:flex;align-items:center;gap:6px;padding:10px 14px 0}
+.chd .t{font-size:14px}.chd .t small{color:var(--ink3)}
+.chd .sp{flex:1}
+.stbtn{background:var(--accs);color:var(--acc);border:0;min-height:34px;font-weight:500}
+.vt{display:flex;gap:18px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.vt span{padding-bottom:7px;color:var(--ink2);cursor:default}
+.vt .on{color:var(--acc);border-bottom:2px solid var(--acc)}
+.story{flex:1;overflow:auto;padding:16px 20px}
+.story .in{max-width:720px;margin:0 auto;font-size:17px;line-height:1.9}
+.story p{margin:0 0 14px}.story q{color:var(--acc);quotes:"“" "”"}
+.rcpt{border:1px solid var(--line);border-radius:var(--rl);padding:10px 12px;font-size:12px;color:var(--ink2);max-width:420px;margin-bottom:12px;line-height:1.5}
+.acts{text-align:center;margin:6px 0}
+.acts button{border:1px solid var(--line);background:var(--raised);min-height:26px;font-size:12px;margin:0 3px}
+.comp{margin:4px auto 0;width:calc(100% - 28px);max-width:720px;border:1px solid var(--line);border-radius:var(--rl);background:var(--raised);padding:10px 12px}
+.comp p{margin:0 0 14px;color:var(--ink3)}
+.comp .cr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}.comp .cr .sp{flex:1}
+.send{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;padding:0}
+.turn{text-align:center;color:var(--ink3);font-size:12px;padding:6px 0 8px}
+/* 面板 */
+.zone{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;flex:none}
 .zone.empty{display:none}
-#zL{width:240px;flex:none}#zR{width:280px;flex:none}#zB{height:170px;flex:none}
-.tabs{display:flex;gap:2px;padding:4px 4px 0;background:var(--surf2);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
-.tab{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:8px 8px 0 0;font-size:13px;white-space:nowrap;border:0;min-height:32px;background:none}
-.tab.act{background:var(--surf);font-weight:600}
-.grip{cursor:grab;touch-action:none;color:var(--ink2);padding:0 4px;user-select:none}
-.mv{display:none;border:0;background:none;padding:0 4px;min-height:28px;color:var(--ink2)}
-.editing .mv{display:inline-block}
-.pbody{flex:1;overflow:auto;padding:10px 12px;min-height:0}
-.pbody ul{list-style:none;margin:0;padding:0}
-.pbody li{padding:8px;border-radius:8px;display:flex;gap:8px;align-items:center}
-.pbody li:hover{background:var(--surf2)}
-.av{width:30px;height:30px;border-radius:50%;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none}
-.center{flex:1;min-width:0;min-height:0}
-.chat{display:flex;flex-direction:column;height:100%}
-.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:min(560px,86%);padding:8px 12px;border-radius:14px;background:var(--surf2)}
-.m.me{align-self:flex-end;background:var(--accsoft)}
-.input{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
-.input div{flex:1;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink2)}
-.dv{flex:none;position:relative;touch-action:none}
-.dv.v{width:8px;cursor:col-resize}.dv.h{height:8px;cursor:row-resize}
-.dv::after{content:"";position:absolute;inset:0;margin:auto;background:transparent;border-radius:4px;transition:background .15s}
-.dv.v::after{width:3px;height:36px}.dv.h::after{height:3px;width:36px}
-.dv:hover::after,.dv.drag::after{background:var(--acc)}
-.noresize .dv{pointer-events:none}.noresize .dv::after{display:none}
-.editing .dv::after{background:var(--ink2);opacity:.6}
+#zR2{border-left:1px solid var(--line)}
+#zB{border-left:0;border-top:1px solid var(--line)}
+.tabs{display:flex;align-items:center;gap:2px;padding:8px 8px 0;flex:none;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{display:flex;align-items:center;gap:3px;border-radius:var(--rm) var(--rm) 0 0;padding:0 8px;min-height:32px;white-space:nowrap;color:var(--ink2);cursor:pointer;user-select:none}
+.tab.act{background:var(--raised);color:var(--ink);font-weight:600}
+.tab .x{padding:0 3px;color:var(--ink3);font-size:12px}
+.grip{display:none;cursor:grab;touch-action:none;color:var(--ink3);padding:0 2px;user-select:none}
+body.dock .grip{display:inline}
+.mv{display:none;min-height:24px;padding:0 3px;font-size:11px;color:var(--ink3)}
+body.dock .tab.act .mv{display:inline-block}
+.tabs .sp{flex:1}
+.pb{flex:1;overflow:auto;padding:12px 14px}
+.pb h3{margin:0 0 4px;font-size:18px}
+.pb .lk{color:var(--acc);font-size:12px;margin-right:10px}
+.chip{display:inline-block;background:var(--hover);color:var(--ink2);border-radius:99px;padding:0 8px;font-size:11px;margin-right:4px}
+.mvu{background:var(--panel);border-radius:var(--rl);padding:14px;margin:12px 0}
+.mvu small{display:block;color:var(--ink3);margin-top:8px}.mvu b{font-size:14px}
+.mvu .q{border-left:3px solid var(--ok);background:var(--accs);padding:8px 10px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:var(--rl);padding:12px;margin:10px 0;background:var(--raised)}
+.card h4{margin:0 0 4px;font-size:15px}.card p{margin:0;color:var(--ink2)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cv{aspect-ratio:3/4;border-radius:var(--rm);background:linear-gradient(160deg,var(--accs),var(--hover));display:flex;align-items:flex-end;padding:6px;font-size:12px;font-weight:600}
+.fld{margin:8px 0}.fld label{display:block;color:var(--ink2);font-size:12px;margin-bottom:3px}
+.fld div{border:1px solid var(--line);background:var(--raised);border-radius:var(--rm);padding:7px 10px;min-height:34px}
+.sw{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.sw span{flex:1}
+.sw i{font-style:normal;font-size:11px;border-radius:99px;padding:0 8px;background:var(--accs);color:var(--acc)}
+.wb li{list-style:none;padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}.wb ul{margin:0;padding:0}.wb li span{flex:1}
+/* 分隔线 */
+.dv{flex:none;position:relative;touch-action:none;z-index:2}
+.dv.v{width:0;cursor:col-resize}.dv.h{height:0;cursor:row-resize}
+.dv::before{content:"";position:absolute}
+.dv.v::before{left:-5px;width:10px;top:0;bottom:0}.dv.h::before{top:-5px;height:10px;left:0;right:0}
+.dv::after{content:"";position:absolute;background:transparent;border-radius:3px}
+.dv.v::after{left:-2px;width:4px;top:calc(50% - 18px);height:36px}.dv.h::after{top:-2px;height:4px;left:calc(50% - 18px);width:36px}
+.dv:hover::after,.dv.drag::after,body.edit .dv::after{background:var(--acc)}
+body.noresize .dv{pointer-events:none}body.noresize .dv::after{display:none}
 .dv.hide{display:none}
-#ov{position:absolute;inset:8px;pointer-events:none;display:none;z-index:20}
+#ov{position:absolute;inset:0;pointer-events:none;display:none;z-index:20}
 #ov.show{display:block}
-.dz{position:absolute;border:2px dashed var(--acc);border-radius:var(--r);background:var(--accsoft);display:grid;place-items:center;color:var(--acc);font-weight:700;opacity:.45}
-.dz.hot{opacity:1;background:rgba(47,111,237,.3)}
-#dzL{left:0;top:0;bottom:0;width:26%}#dzR{right:0;top:0;bottom:0;width:26%}#dzB{left:26%;right:26%;bottom:0;height:30%}#dzH{left:26%;right:26%;top:0;height:20%}
-#ghost{position:fixed;z-index:50;pointer-events:none;background:var(--surf);border:1px solid var(--acc);border-radius:8px;padding:6px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
-/* 手机：底部抽屉 */
-#phoneBar,#sheet{display:none}
-@media(max-width:720px){
- #zL,#zR,#zB,.dv,#ov{display:none!important}
- #phoneBar{display:flex;gap:4px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surf);flex:none}
- #phoneBar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:0;font-size:12px;padding:4px 2px;min-height:44px}
- #phoneBar button.on{background:var(--accsoft)}
- #app{padding:0}
- .zone,.center{border-radius:0;border-left:0;border-right:0}
- #sheet{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.22);z-index:30;height:50%;transform:translateY(105%);transition:transform .25s,height .2s}
- #sheet.open{transform:none}
- #sheet.d0{height:28%}#sheet.d1{height:55%}#sheet.d2{height:92%}
- #sheet .hd{touch-action:none;padding:8px;text-align:center;cursor:grab;flex:none}
- #sheet .hd i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
- #sheet .sh-t{font-weight:600}
- .modes{flex-wrap:nowrap;overflow-x:auto}.modes button{flex:none;padding:4px 10px;min-height:34px}.modes small{display:none}.hint{display:none}
- .desk-only{display:none}
+.dz{position:absolute;border:2px dashed var(--acc);border-radius:var(--rl);background:var(--accs);display:grid;place-items:center;color:var(--acc);font-weight:700;opacity:.55;text-align:center}
+.dz.hot{opacity:1;background:rgba(196,98,63,.3)}
+#ghost{position:fixed;z-index:60;pointer-events:none;background:var(--raised);border:1px solid var(--acc);border-radius:8px;padding:4px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+/* 抽屉（平板、手机） */
+#scrim,#fab,#sheetbar{display:none}
+@media(max-width:1023px){
+ #side{position:absolute;left:0;top:0;bottom:0;z-index:40;width:280px;transform:translateX(-102%);transition:transform .22s;box-shadow:6px 0 24px rgba(0,0,0,.2)}
+ #side.mini{width:280px;padding:12px}#side.mini .full{display:revert}#side.mini .rail{display:none}
+ #side.gone{width:280px;padding:12px;border-right:1px solid var(--line)}
+ body.sideopen #side{transform:none}
+ body.sideopen #scrim,body.panelopen #scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:35}
+ #zR,#zR2,#zB,.dv,#ov{display:none!important}
+ body #drawer{display:flex}
+ .only-d{display:none}
+ #fab{display:flex;position:absolute;right:10px;top:8px;z-index:10;gap:4px}
+ .chd{padding-left:50px;padding-right:100px}
 }
-@media(min-width:721px){.phone-only{display:none}}
+#drawer{display:none;position:absolute;top:0;bottom:0;right:0;width:min(420px,92%);z-index:45;background:var(--panel);border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .22s,height .2s;flex-direction:column}
+body.panelopen #drawer{transform:none}
+#drawer .hd{display:none;touch-action:none;padding:8px;text-align:center;cursor:grab}
+#drawer .hd i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+@media(max-width:767px){
+ #ctl .r{flex-wrap:nowrap;overflow-x:auto}#ctl .btn{flex:none}#ctl{padding:4px 8px}
+ #drawer{width:100%;top:auto;height:55%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%)}
+ #drawer.d0{height:30%}#drawer.d2{height:92%}
+ #drawer .hd{display:block}
+ .vt{gap:12px;overflow-x:auto}.chd{padding-right:90px}
+ #modes small{display:none}#hint{display:none}
+ #ctl .full-d{display:none}
+}
+@media(min-width:1024px){#fab{display:none!important}}
+#menuBtn{display:none}
+@media(max-width:1023px){#menuBtn{display:inline-block}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="modes" id="modes">
-  <button data-m="rec" class="rec" aria-pressed="true">C 组合<small>预设 + 点「编辑布局」后再拖</small></button>
-  <button data-m="preset" aria-pressed="false">A 换装<small>只选预设，不用拖</small></button>
-  <button data-m="resize" aria-pressed="false">B 拉缝<small>预设 + 拖分隔线改大小</small></button>
-  <button data-m="dock" aria-pressed="false">D 搬家<small>拖面板到任意边</small></button>
- </div>
- <div class="bar">
-  <span class="lbl desk-only">预设：</span><span class="lbl phone-only">预设：</span>
-  <span id="presets" class="bar"></span>
-  <button id="editBtn" aria-pressed="false">✎ 编辑布局</button>
-  <button id="themeBtn" aria-label="切换深浅色">深浅</button>
- </div>
- <div class="hint" id="hint"></div>
-</header>
-<main id="app">
- <div class="row">
-  <aside class="zone" id="zL"></aside>
-  <div class="dv v" id="dL" aria-label="拖动调整左栏宽度"></div>
-  <div class="col">
-   <section class="zone center"><div class="chat">
-    <div class="msgs">
-     <div class="m">夜深了，酒馆里只剩壁炉的火光。</div>
-     <div class="m me">我推门走了进去。</div>
-     <div class="m">吧台后的老板抬了抬眼：“这么晚还有客人？”</div>
-     <div class="m me">来一杯热的。</div>
+<div id="ctl">
+ <div class="r" id="modes"><b class="tag">原型控制条</b>
+  <button class="btn on" data-m="rec">C 组合 <small>推荐</small></button>
+  <button class="btn" data-m="preset">A 换装 <small>只选预设</small></button>
+  <button class="btn" data-m="resize">B 拉缝 <small>预设 + 拖线</small></button>
+  <button class="btn" data-m="dock">D 搬家 <small>拖标签到任意位置</small></button>
+  <button class="btn" id="themeBtn">深/浅</button></div>
+ <div class="r" style="margin-top:4px"><span class="full-d">布局预设：</span><span id="presets" class="r"></span><button class="btn" id="editBtn">✎ 编辑布局</button></div>
+ <div id="hint"></div>
+</div>
+<div id="app">
+ <aside id="side">
+  <div class="brand"><div class="full"><span class="logo">DSH Tavern</span><small>酒馆</small></div><span class="sp full"></span><button class="ico" id="sideTog" aria-label="折叠侧栏">◧</button></div>
+  <div class="rail"><button class="on" title="游玩">▶</button><button title="新开游玩">＋</button><button title="游玩历史">🕘</button><button title="设置" style="margin-top:auto">⚙</button></div>
+  <div class="seg full"><button class="on">游玩</button><button>卡片</button></div>
+  <button class="newbtn full">＋ 选择人物卡 · 新开游玩</button>
+  <div class="hist full"><h5><span>游玩历史</span><span>管理</span></h5>
+   <div class="grp"><span>▾ 灯塔小镇 · 雨夜来信</span><i>2</i></div>
+   <div class="row2">花店留下的地址<small>剧本 10/10 20:04</small></div>
+   <div class="row2 sel">雨夜来信<small>故事 10/10 19:55</small></div>
+   <div class="grp"><span>▸ 北境旅店</span><i>3</i></div></div>
+  <div class="sfoot full"><span>DSH Tavern v2.5.0</span><button class="btn" style="min-height:26px">检查更新</button></div>
+  <div class="full" style="padding:4px 4px 0">⚙ 设置</div>
+ </aside>
+ <section id="main">
+  <div id="fab"><button class="btn stbtn" id="openPanel">酒馆状态</button></div>
+  <div class="mrow">
+   <div id="chatcol">
+    <div id="chat">
+     <div class="chd"><button class="ico" id="menuBtn" aria-label="打开侧栏" style="position:absolute;left:8px;top:8px">☰</button><span class="t">雨夜来信 <small>/ 1 个子代理 ⌄</small></span><span class="sp"></span><button class="stbtn only-d" id="stBtn">酒馆状态</button><button class="btn only-d">导出</button></div>
+     <div class="vt"><span class="on">对话</span><span>轨迹</span><span>完整上下文</span><span>画廊</span></div>
+     <div class="story"><div class="in">
+      <p><q>是周姨。</q>林澄俯身看了一眼，声音轻了下来，<q>她以前在石板路尽头开花店。每年开放日，灯塔门口的花都是她送的。</q></p>
+      <p>她把照片翻过来。背面用铅笔写着一行字，字迹已经有些淡了：<q>等灯亮起来，一起回家。</q></p>
+      <p>你和林澄对视了一眼。信封上的那句话，和照片背面的字，几乎一模一样。</p>
+      <p>窗外的雨渐渐停了，屋檐滴水的声音变得稀疏。你们沿着屋檐走到石板路尽头，码头的灯一盏接一盏亮起来，把湿漉漉的石板照成一条淡金色的线。</p>
+      <div class="rcpt">● 变量已更新 · 4 项<br>设置 /stat_data/当前位置：灯塔邮局 → 旧花店门口</div>
+     </div></div>
+     <div class="acts"><button>生成候选项</button><button>重新生成正文</button><button>更多 ▾</button></div>
+     <div class="comp"><p>发消息或创建任务，/ 调用指令，@ 文件或对话</p><div class="cr"><span>＋</span><span>📎</span><span>完全权限 ⌄</span><span class="sp"></span><span>灯塔样例 ⌄</span><span class="send">↑</span></div></div>
+     <div class="turn">2 轮 2 步 · 0 tok/s</div>
     </div>
-    <div class="input"><div>输入消息…</div><button>发送</button></div>
-   </div></section>
-   <div class="dv h" id="dB" aria-label="拖动调整底栏高度"></div>
-   <aside class="zone" id="zB"></aside>
+    <div class="dv h" id="dB" aria-label="拖动调整底部面板高度"></div>
+    <aside class="zone" id="zB"></aside>
+   </div>
+   <div class="dv v" id="dR" aria-label="拖动调整右侧面板宽度"></div>
+   <aside class="zone" id="zR"></aside>
+   <div class="dv v" id="dR2" aria-label="拖动调整分栏宽度"></div>
+   <aside class="zone" id="zR2"></aside>
   </div>
-  <div class="dv v" id="dR" aria-label="拖动调整右栏宽度"></div>
-  <aside class="zone" id="zR"></aside>
- </div>
- <div id="ov"><div class="dz" id="dzL">放到左边</div><div class="dz" id="dzR">放到右边</div><div class="dz" id="dzB">放到底部</div><div class="dz" id="dzH">收起</div></div>
-</main>
-<nav id="phoneBar"></nav>
-<div id="sheet"><div class="hd" id="sheetHd"><i></i><span class="sh-t" id="sheetT"></span><button id="sheetX" aria-label="关闭" style="position:absolute;right:8px;top:4px;border:0;background:none">✕</button></div><div class="pbody" id="sheetB"></div></div>
+  <div id="ov"><div class="dz" id="dzR">右侧面板</div><div class="dz" id="dzR2">分栏<br>（并排）</div><div class="dz" id="dzB">底部面板</div><div class="dz" id="dzH">收起标签</div></div>
+ </section>
+ <div id="scrim"></div>
+ <div id="drawer"><div class="hd" id="dHd"><i></i></div><div id="dz" class="zone" style="border:0;flex:1;display:flex"></div></div>
+</div>
 <div id="ghost"></div>
 <script>
-const P={
- chars:{n:'人物卡',ic:'👤',body:()=>'<ul>'+['艾琳 · 酒馆老板','雷恩 · 游侠','莉亚 · 吟游诗人','＋ 新建人物卡'].map((x,i)=>`<li><span class="av">${x[0]}</span>${x}</li>`).join('')+'</ul>'},
- world:{n:'世界书',ic:'📖',body:()=>'<ul>'+['酒馆「余烬」','北境王国','魔法的代价','＋ 新条目'].map(x=>`<li><span class="av">书</span>${x}</li>`).join('')+'</ul>'},
- card:{n:'人物详情',ic:'🪪',body:()=>'<b>艾琳</b><p style="color:var(--ink2)">三十岁，沉默寡言，擅长调酒。</p><p>性格：谨慎、嘴硬心软<br>开场白：这么晚还有客人？</p>'},
- mem:{n:'记忆',ic:'🧠',body:()=>'<ul><li>你是第一次来这家酒馆</li><li>艾琳不信任陌生人</li><li>壁炉旁坐着一位吟游诗人</li></ul>'}
+/* 标签名与顺序取自 tavern-plugin/src/client/main.js、modules/conversation-settings.js 的注册 */
+const T={
+ conv:{n:'本局设置',body:()=>`<h3 style="font-size:15px">本局设置</h3><div class="fld"><label>玩家称呼</label><div>旅人</div></div><div class="fld"><label>本局预设</label><div>不使用酒馆预设 ⌄</div></div><div class="sw"><span>舞台设置</span><i>已开启</i> ›</div><div class="sw"><span>联网搜索</span><i>关闭</i></div><div class="fld"><label>候选项数量</label><div>少量候选 ⌄</div></div>`},
+ status:{n:'酒馆状态',body:()=>`<h3>灯塔小镇 · 雨夜来信</h3><div><a class="lk">打开人物卡 ↗</a><a class="lk">打开世界书 ↗</a></div><p><span class="chip">公开样例</span><span class="chip">日常</span><span class="chip">轻悬疑</span><span class="chip">MVU</span></p><div style="color:var(--ok);font-size:12px">● 后台结算已完成</div><div class="mvu"><small style="margin:0 0 6px">LIGHTHOUSE TOWN · DEMO</small><b style="color:var(--acc);font-size:17px">灯塔镇值班簿</b><small>时间与天气</small><b>初秋 · 傍晚 · 雨停</b><small>当前位置</small><b>旧花店门口</b><small>同行人物</small><b>林澄 · 灯塔管理员</b><div class="q">开放日照片里的周姨可能认识收件人。</div></div><div class="card"><h4>Guide <small style="float:right;color:var(--ink3);font-weight:400">1 条</small></h4><p>本局持续生效的要求，可用来引导剧情走向、文风和数值尺度。</p></div>`},
+ cards:{n:'人物卡库',body:()=>`<h3 style="font-size:15px">人物卡库</h3><div class="lib">${['灯塔小镇 · 雨夜来信','北境旅店','星港信使','雾城侦探','山海客栈','夜航列车'].map(x=>`<div class="cv">${x}</div>`).join('')}</div>`},
+ worlds:{n:'世界书库',body:()=>`<h3 style="font-size:15px">世界书库</h3><div class="wb"><ul>${['灯塔小镇设定 · 24 条','灯塔居民 · 12 条','北境风物 · 40 条'].map(x=>`<li><span>${x}</span><span class="chip" style="flex:none">主书</span></li>`).join('')}</ul></div>`},
+ detail:{n:'人物卡详情',body:()=>`<h3 style="font-size:15px">基本信息</h3><div class="fld"><label>角色名称</label><div>灯塔小镇 · 雨夜来信</div></div><div class="fld"><label>标签</label><div>公开样例, 日常, 轻悬疑, MVU</div></div><div class="fld"><label>角色描述</label><div style="min-height:120px">一段温暖、轻悬疑的海边小镇故事……</div></div>`},
+ bubbles:{n:'舞台设置',body:()=>`<h3 style="font-size:15px">舞台设置</h3><div class="sw"><span>对话气泡</span><i>开</i></div><div class="sw"><span>立绘</span><i>开</i></div><div class="sw"><span>背景音乐</span><i>关</i></div><div class="card"><h4>舞台素材</h4><p>形象、CG、语音等素材包。</p></div>`},
+ stage:{n:'舞台引擎',body:()=>`<h3 style="font-size:15px">舞台引擎</h3><div class="sw"><span>演出效果</span><i>全局</i></div><div class="sw"><span>入场动画</span><i>全局</i></div><div class="card"><h4>引擎模组</h4><p>管理舞台引擎使用的模组与配置。</p></div>`},
+ presets:{n:'预设库',body:()=>`<h3 style="font-size:15px">预设库</h3><div class="card"><h4>默认预设</h4><p>3 个提示词模块</p></div>`}
 };
+const ZONES=['R','R2','B'];
 const PRESETS={
- focus:{n:'专注聊天',L:[],R:[],B:[],wl:240,wr:280,hb:170},
- chat:{n:'聊天＋人物',L:['chars'],R:[],B:[],wl:240,wr:280,hb:170},
- write:{n:'写卡',L:['chars'],R:['card','world'],B:[],wl:200,wr:340,hb:170},
- full:{n:'全开',L:['chars'],R:['card','world'],B:['mem'],wl:200,wr:300,hb:150}
+ play:{n:'游玩（默认）',side:'full',R:['conv','status'],R2:[],B:[],wr:340,wr2:300,hb:180,act:{R:'status'}},
+ read:{n:'沉浸阅读',side:'gone',R:[],R2:[],B:[],wr:340,wr2:300,hb:180},
+ card:{n:'写卡',side:'mini',R:['cards','worlds'],R2:['detail'],B:[],wr:300,wr2:360,hb:180,act:{R:'cards'}},
+ stage:{n:'调舞台',side:'mini',R:['bubbles'],R2:['stage'],B:[],wr:320,wr2:320,hb:180}
 };
-let S={L:[],R:[],B:[],wl:240,wr:280,hb:170,act:{L:null,R:null,B:null}};
-let mode='rec',editing=false,preset='chat';
+let S={side:'full',R:[],R2:[],B:[],wr:340,wr2:300,hb:180,act:{}};
+let mode='rec',editing=false,preset='play',drawerId='status';
 const $=s=>document.querySelector(s);
-const caps=()=>({
- resize: mode==='resize'||mode==='dock'||(mode==='rec'&&editing),
- dock: mode==='dock'||(mode==='rec'&&editing)});
-function applyPreset(k){preset=k;const p=PRESETS[k];Object.assign(S,{L:[...p.L],R:[...p.R],B:[...p.B],wl:p.wl,wr:p.wr,hb:p.hb});S.act={L:S.L[0],R:S.R[0],B:S.B[0]};render()}
-function zoneOf(id){for(const z of['L','R','B'])if(S[z].includes(id))return z;return null}
-function moveTo(id,z){for(const k of['L','R','B'])S[k]=S[k].filter(x=>x!==id);if(z){S[z].push(id);S.act[z]=id}preset='';render()}
-function renderZone(z){
- const el=$('#z'+z),ids=S[z];el.className='zone'+(ids.length?'':' empty');el.innerHTML='';
- if(!ids.length)return;
+const wide=()=>innerWidth>=1024;
+const caps=()=>({resize:mode!=='preset'&&mode!=='rec'||(mode==='rec'&&editing),dock:mode==='dock'||(mode==='rec'&&editing)});
+function applyPreset(k){preset=k;const p=PRESETS[k];Object.assign(S,{side:p.side,R:[...p.R],R2:[...p.R2],B:[...p.B],wr:p.wr,wr2:p.wr2,hb:p.hb,act:{...(p.act||{})}});render()}
+function moveTo(id,z){for(const k of ZONES)S[k]=S[k].filter(x=>x!==id);if(z){S[z].push(id);S.act[z]=id}preset='';render()}
+function zoneHTML(z,el,withDock){
+ const ids=S[z];el.innerHTML='';if(!ids.length)return false;
  if(!ids.includes(S.act[z]))S.act[z]=ids[0];
  const c=caps(),tb=document.createElement('div');tb.className='tabs';
  ids.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.act[z]?' act':'');
-  t.innerHTML=(c.dock?`<span class="grip" data-id="${id}" title="拖动到别处">⠿</span>`:'')+`<span>${P[id].ic} ${P[id].n}</span>`+(c.dock?`<button class="mv" data-id="${id}" data-z="L" aria-label="移到左边">◀</button><button class="mv" data-id="${id}" data-z="B" aria-label="移到底部">▼</button><button class="mv" data-id="${id}" data-z="R" aria-label="移到右边">▶</button><button class="mv" data-id="${id}" data-z="" aria-label="收起">✕</button>`:'');
-  t.onclick=e=>{if(e.target.closest('.grip,.mv'))return;S.act[z]=id;render()};tb.append(t)});
- const b=document.createElement('div');b.className='pbody';b.innerHTML=P[S.act[z]].body();
- el.append(tb,b);
- if(z==='L')el.style.width=Math.min(S.wl,innerWidth*.4)+'px';
- if(z==='R')el.style.width=Math.min(S.wr,innerWidth*.45)+'px';
- if(z==='B')el.style.height=S.hb+'px';
-}
+  t.innerHTML=(withDock?`<span class="grip" data-id="${id}" title="拖动到别处">⠿</span>`:'')+`<span>${T[id].n}</span><span class="x" data-x="${id}" aria-label="关闭标签">×</span>`+(withDock?['R','R2','B'].filter(k=>k!==z).map(k=>`<button class="mv" data-id="${id}" data-z="${k}" title="移到${k==='B'?'底部':k==='R'?'右栏':'分栏'}">${k==='B'?'▼':k==='R'?'▶':'◨'}</button>`).join(''):''),
+  t.onclick=e=>{if(e.target.closest('.grip,.mv'))return;if(e.target.dataset.x){moveTo(e.target.dataset.x,'');return}S.act[z]=id;render()};tb.append(t)});
+ const sp=document.createElement('span');sp.className='sp';tb.append(sp);
+ const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.act[z]].body();
+ el.append(tb,b);return true}
 function render(){
  const c=caps();
- document.body.classList.toggle('editing',editing&&mode==='rec'||mode==='dock');
  document.body.classList.toggle('noresize',!c.resize);
- ['L','R','B'].forEach(renderZone);
- $('#dL').classList.toggle('hide',!S.L.length);$('#dR').classList.toggle('hide',!S.R.length);$('#dB').classList.toggle('hide',!S.B.length);
- document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ document.body.classList.toggle('dock',c.dock);
+ document.body.classList.toggle('edit',mode==='rec'&&editing||mode==='dock'||mode==='resize');
+ const sd=$('#side');sd.className=S.side==='mini'?'mini':S.side==='gone'?'gone':'';
+ const has={};
+ for(const z of ZONES){const el=$('#z'+z);has[z]=zoneHTML(z,el,c.dock&&wide());el.className='zone'+(has[z]?'':' empty')}
+ $('#zR').style.width=Math.min(S.wr,innerWidth*.45)+'px';$('#zR2').style.width=Math.min(S.wr2,innerWidth*.35)+'px';$('#zB').style.height=S.hb+'px';
+ $('#dR').classList.toggle('hide',!has.R);$('#dR2').classList.toggle('hide',!has.R2);$('#dB').classList.toggle('hide',!has.B);
+ document.querySelectorAll('#modes [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
  document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.k===preset));
- $('#editBtn').style.display=mode==='rec'?'':'none';
- $('#editBtn').setAttribute('aria-pressed',editing);
- $('#editBtn').textContent=editing?'✓ 完成':'✎ 编辑布局';
- const H={rec:'日常点预设就够用；想细调再点「编辑布局」，分隔线和面板上的 ⠿ 才会出现，改完点「完成」回到干净界面。',preset:'只有 4 个现成布局，点一下就换，不能自己拖。最简单，但不够「自由」。',resize:'在预设基础上，可直接拖分隔线改各栏大小。但面板放哪一边是预设定死的。',dock:'最自由：拖面板标题上的 ⠿ 到左/右/底/收起区，也可点 ◀ ▼ ▶ ✕。上手最难，容易摆乱。'};
- $('#hint').textContent=H[mode]+(innerWidth<=720?' （手机上无论哪种方案都是底部抽屉：点下方按钮拉起，拖手柄切 3 档高度。）':'');
- renderPhone();
+ $('#editBtn').style.display=mode==='rec'?'':'none';$('#editBtn').classList.toggle('on',editing);$('#editBtn').textContent=editing?'✓ 完成':'✎ 编辑布局';
+ const H={rec:'日常点预设就够；想细调点「编辑布局」，分隔线和标签上的 ⠿ 才出现，改完点「完成」。',preset:'只有现成布局，点一下就换，不能拖。最简单，但不算自由。',resize:'在预设上直接拖分隔线改大小，但标签放哪里是预设定好的。',dock:'最自由：拖标签上的 ⠿ 到右栏 / 分栏 / 底部 / 收起，也可点 ▶ ◨ ▼。上手最难。'};
+ $('#hint').textContent=H[mode]+(wide()?'':(innerWidth>767?' （平板：侧栏和右面板是抽屉，沿用现有行为。）':' （手机：右面板变底部抽屉，拖手柄切 3 档高度；点右上「酒馆状态」打开。）'));
+ // 抽屉里放：右栏全部标签合并
+ const all=[...S.R,...S.R2,...S.B];const dz=$('#dz');dz.innerHTML='';
+ if(all.length){if(!all.includes(drawerId))drawerId=all[0];
+  const tb=document.createElement('div');tb.className='tabs';all.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===drawerId?' act':'');t.textContent=T[id].n;t.onclick=()=>{drawerId=id;render()};tb.append(t)});
+  const b=document.createElement('div');b.className='pb';b.innerHTML=T[drawerId].body();dz.style.flexDirection='column';dz.append(tb,b)}
+ else dz.innerHTML='<div class="pb" style="color:var(--ink3)">这个布局没有放面板。切换预设后再打开。</div>';
 }
-function renderPhone(){
- const bar=$('#phoneBar');bar.innerHTML='';
- Object.keys(P).forEach(id=>{const b=document.createElement('button');b.innerHTML=`<span>${P[id].ic}</span><span>${P[id].n}</span>`;b.classList.toggle('on',sheetId===id);b.onclick=()=>openSheet(sheetId===id?null:id);bar.append(b)});
- if(sheetId){$('#sheetT').textContent=P[sheetId].ic+' '+P[sheetId].n;$('#sheetB').innerHTML=P[sheetId].body()}
- $('#sheet').classList.toggle('open',!!sheetId);
-}
-let sheetId=null,detent=1;
-function openSheet(id){sheetId=id;setDetent(1);renderPhone()}
-function setDetent(d){detent=Math.max(0,Math.min(2,d));const s=$('#sheet');s.classList.remove('d0','d1','d2');s.classList.add('d'+detent)}
-(()=>{let y0,d0,moved=false;const h=$('#sheetHd');
- h.addEventListener('pointerdown',e=>{y0=e.clientY;d0=detent;moved=false;h.setPointerCapture(e.pointerId)});
- h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>30){moved=true;setDetent(d0+(dy<0?1:-1)*Math.floor(Math.abs(dy)/80+.4)*1);}});
- h.addEventListener('pointerup',e=>{if(!moved)setDetent((detent+1)%3);y0=null;if(detent===0&&moved&&e.clientY-0>0&&false)openSheet(null)});
- $('#sheetX').addEventListener('pointerdown',e=>e.stopPropagation());$('#sheetX').onclick=()=>openSheet(null);
- h.addEventListener('dblclick',()=>openSheet(null));
-})();
-/* 拖分隔线 */
-function divider(id,key,axis,sign,min,max){
+function divider(id,key,zone,axis,sign,min,max){
  const d=$(id);d.addEventListener('pointerdown',e=>{if(!caps().resize)return;d.setPointerCapture(e.pointerId);d.classList.add('drag');const s=e[axis],v=S[key];
-  const mv=ev=>{const lim=axis==='clientX'?innerWidth*max:innerHeight*max;S[key]=Math.max(min,Math.min(lim,v+sign*(ev[axis]-s)));preset='';renderZone(key==='hb'?'B':key==='wl'?'L':'R');document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))};
+  const mv=ev=>{const lim=(axis==='clientX'?innerWidth:innerHeight)*max;S[key]=Math.max(min,Math.min(lim,v+sign*(ev[axis]-s)));preset='';$(zone).style[axis==='clientX'?'width':'height']=S[key]+'px';document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))};
   const up=()=>{d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up)};
   d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)})}
-divider('#dL','wl','clientX',1,140,.4);divider('#dR','wr','clientX',-1,160,.45);divider('#dB','hb','clientY',-1,80,.5);
-/* 拖面板去别处 */
+divider('#dR','wr','#zR','clientX',-1,200,.45);divider('#dR2','wr2','#zR2','clientX',-1,200,.35);divider('#dB','hb','#zB','clientY',-1,90,.5);
 let drag=null;
-document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();drag={id:g.dataset.id};const gh=$('#ghost');gh.textContent=P[drag.id].ic+' '+P[drag.id].n;gh.style.display='block';$('#ov').classList.add('show');mvGhost(e)});
-function zoneAt(e){const r=$('#app').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(x<.26)return'L';if(x>.74)return'R';if(y>.7)return'B';if(y<.2)return'';return null}
-function mvGhost(e){const gh=$('#ghost');gh.style.left=e.clientX+8+'px';gh.style.top=e.clientY+8+'px';const z=zoneAt(e);
- for(const[k,id]of[['L','dzL'],['R','dzR'],['B','dzB'],['','dzH']])$('#'+id).classList.toggle('hot',z===k)}
-document.addEventListener('pointermove',e=>{if(drag)mvGhost(e)});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();drag={id:g.dataset.id};const gh=$('#ghost');gh.textContent=T[drag.id].n;gh.style.display='block';$('#ov').classList.add('show');mvG(e)});
+function zoneAt(e){const r=$('#main').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x>.78)return'R';if(x>.55&&y<.75)return'R2';if(y>.72)return'B';if(y<.12)return'';return null}
+function mvG(e){const gh=$('#ghost');gh.style.left=e.clientX+8+'px';gh.style.top=e.clientY+8+'px';const z=zoneAt(e);
+ [['R','dzR'],['R2','dzR2'],['B','dzB'],['','dzH']].forEach(([k,id])=>$('#'+id).classList.toggle('hot',z===k))}
+document.addEventListener('pointermove',e=>{if(drag)mvG(e)});
 document.addEventListener('pointerup',e=>{if(!drag)return;const z=zoneAt(e),id=drag.id;drag=null;$('#ghost').style.display='none';$('#ov').classList.remove('show');if(z!==null)moveTo(id,z)});
 document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(b)moveTo(b.dataset.id,b.dataset.z)});
+// dz 位置
+Object.assign($('#dzR').style,{right:0,top:0,bottom:0,width:'22%'});Object.assign($('#dzR2').style,{left:'55%',right:'22%',top:0,height:'72%'});Object.assign($('#dzB').style,{left:0,right:'45%',bottom:0,height:'28%'});Object.assign($('#dzH').style,{left:0,right:0,top:0,height:'12%',zIndex:0});$('#dzH').style.right='22%';$('#dzH').style.left='55%';$('#dzH').style.height='0';$('#dzH').style.display='none';
 /* 控制 */
-Object.entries(PRESETS).forEach(([k,p])=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=p.n;b.onclick=()=>applyPreset(k);$('#presets').append(b)});
-$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;editing=false;render()};
+Object.entries(PRESETS).forEach(([k,p])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.textContent=p.n;b.onclick=()=>applyPreset(k);$('#presets').append(b)});
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;editing=false;render()};
 $('#editBtn').onclick=()=>{editing=!editing;render()};
-$('#themeBtn').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#121214';r.dataset.t=dk?'light':'dark'};
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#151517';r.dataset.t=dk?'light':'dark'};
+$('#sideTog').onclick=()=>{if(!wide()){document.body.classList.remove('sideopen');return}S.side=S.side==='full'?'mini':'full';preset='';render()};
+$('#menuBtn').onclick=()=>document.body.classList.add('sideopen');
+$('#stBtn').onclick=()=>{if(wide()){const z=['R','R2','B'].find(k=>S[k].includes('status'));if(!z)moveTo('status','R')}};
+$('#openPanel').onclick=()=>{drawerId='status';render();document.body.classList.add('panelopen')};
+$('#scrim').onclick=()=>document.body.classList.remove('sideopen','panelopen');
+(()=>{let y0,d0,mv=false,det=1;const h=$('#dHd'),dr=$('#drawer');
+ const set=d=>{det=Math.max(0,Math.min(2,d));dr.classList.remove('d0','d2');if(det!==1)dr.classList.add('d'+det)};
+ h.addEventListener('pointerdown',e=>{y0=e.clientY;d0=det;mv=false;h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>30){mv=true;set(d0+(dy<0?1:-1))}});
+ h.addEventListener('pointerup',()=>{y0=null;if(!mv)set((det+1)%3)})})();
 const q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.t=q.get('theme');if(q.get('mode'))mode=q.get('mode');
 addEventListener('resize',render);
-applyPreset(q.get('preset')||'chat');
+applyPreset(q.get('preset')||'play');
 </script>
 </body>
 </html>
