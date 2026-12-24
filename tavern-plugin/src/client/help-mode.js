@@ -30,3 +30,18 @@ function HelpModeSwitch(props) {
     return h("button", { type: "button", className: "fork-help-switch" + (props && props.className ? " " + props.className : ""), "aria-pressed": open,
         title: open ? "收起所有说明" : "展开所有说明", onClick: () => helpMode.set(open ? "tap" : "open") }, h("span", { "aria-hidden": true }, "ⓘ"), " ", label);
 }
+// Where one help node goes. `help` is a <HelpTip> (marked __helpTip; a wrapper component such as asset-pack's Help sets the same mark and
+// passes its text as `text`). kind="warn" is a consequence the user must see, so it is always written out; in mode "open" every
+// help text is. Otherwise the tip stays where the caller put it. Any other node is passed through. Returns { tip, note }:
+// the caller renders `tip` in its label and `note` (a <span class="fork-inline-help">, null when not needed) under the row.
+const NO_HELP_MODE = { subscribe: () => () => {}, get: () => "tap" };
+function useHelpParts(help) {
+    const h = React.createElement, props = help && help.props;
+    const store = globalThis.__dshHelpMode || NO_HELP_MODE, mode = React.useSyncExternalStore(store.subscribe, store.get, store.get);
+    const body = props ? (props.children !== undefined && props.children !== null ? props.children : props.text) : undefined;
+    if (!help || !help.type || !help.type.__helpTip || body === undefined || body === null) return { tip: help || null, note: null };
+    const warn = props.kind === "warn";
+    if (!warn && mode !== "open") return { tip: help, note: null };
+    return { tip: null, note: h("span", { className: "fork-inline-help" + (warn ? " is-warn" : ""), role: "note" }, warn ? h("span", { "aria-hidden": true }, "⚠ ") : null, body) };
+}
+globalThis.__dshUseHelpParts = useHelpParts;

@@ -162,7 +162,8 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
   // In the client the shared HelpTip is injected (viewport-placed popover, same look as the settings pages);
   // LocalHelp is the self-contained fallback (tests, standalone harnesses).
   // `face` replaces the 「?」 (a ⚠ whose hover / tap says what the check found).
-  const Help=HelpTip?({text,label=(globalThis.__dshTavernT?.("common.26670dda") ?? "说明"),face,faceClassName,prefer})=>h(HelpTip,{label,face,faceClassName,prefer},text):LocalHelp;
+  const Help=HelpTip?({text,label=(globalThis.__dshTavernT?.("common.26670dda") ?? "说明"),face,faceClassName,prefer,kind})=>h(HelpTip,{label,face,faceClassName,prefer,kind},text):LocalHelp;
+  Help.__helpTip=true; // lets a row / section write its help out under itself (help-mode.js)
   function LocalHelp({text,label=(globalThis.__dshTavernT?.("common.26670dda") ?? "说明"),face,faceClassName}) {
     const [open,setOpen]=React.useState(false),root=React.useRef(null),id=React.useId();
     React.useEffect(()=>{if(!open||typeof document==='undefined')return;const out=e=>{if(root.current&&!root.current.contains(e.target))setOpen(false);};document.addEventListener('pointerdown',out,true);return()=>document.removeEventListener('pointerdown',out,true);},[open]);

@@ -431,31 +431,18 @@ function InlineField(props) {
         const control = node.querySelector(kind === "chips" ? ".fork-inline-chip-add input" : ".fork-inline-value input, .fork-inline-value textarea, .fork-inline-value button");
         if (control && control.focus) control.focus();
     }, []);
-    const help = inlineHelp(p.help);
+    const help = useHelpParts(p.help);
     return h("div", { ref: root, className: "fork-inline-field" + (p.className ? " " + p.className : ""), "data-kind": kind, "data-add-key": p.addKey, "data-multiline": p.multiline && kind === "text" || undefined, "data-wide": p.wide || undefined, "data-bare": p.hideLabel || undefined, "data-invalid": error ? true : undefined, "data-disabled": p.disabled || undefined, onClick: activate },
         h("span", { className: "fork-inline-label" + (p.hideLabel ? " is-hidden" : "") }, h("span", { className: "fork-inline-label-text" }, p.label), help.tip),
         h("span", { className: "fork-inline-value" }, h(INLINE_KINDS[kind], { ...p, kind, name, error, errorId, report: setError }), p.trail || null),
         error ? h("span", { className: "fork-inline-error", id: errorId, role: "alert" }, error) : null,
         help.note);
 }
-// A row's `help` is a <HelpTip> (settings-ui.js; marked __helpTip). Where it shows depends on its kind and the app-wide help mode
-// (help-mode.js): kind="warn" is a consequence the user must see, so it is always written under the row; in mode "open" every
-// help text is. Otherwise the row keeps the tip inside its label, where CSS turns the label itself into the tap target.
-// Any other `help` node is passed through untouched.
-const INLINE_NO_HELP_MODE = { subscribe: () => () => {}, get: () => "tap" };
-function inlineHelp(help) {
-    const h = React.createElement, props = help && help.props;
-    const store = globalThis.__dshHelpMode || INLINE_NO_HELP_MODE, mode = React.useSyncExternalStore(store.subscribe, store.get, store.get);
-    if (!help || !help.type || !help.type.__helpTip || !props || props.children === undefined || props.children === null) return { tip: help || null, note: null };
-    const warn = props.kind === "warn";
-    if (!warn && mode !== "open") return { tip: help, note: null };
-    return { tip: null, note: h("span", { className: "fork-inline-help" + (warn ? " is-warn" : ""), role: "note" }, warn ? h("span", { "aria-hidden": true }, "⚠ ") : null, props.children) };
-}
 // <InlineRow label help? multiline? wide? className?>children</InlineRow>
 // — the same 「label value」 row for a value that is not a text / menu / colour (a switch, a slider, a segmented choice,
 // a multi-line text), so it lines up with the fields around it. `multiline` tops the label for a text area.
 function InlineRow(props) {
-    const h = React.createElement, p = props || {}, help = inlineHelp(p.help);
+    const h = React.createElement, p = props || {}, help = useHelpParts(p.help);
     return h("div", { className: "fork-inline-field" + (p.className ? " " + p.className : ""), "data-kind": p.multiline ? "multiline" : "custom", "data-wide": p.wide || undefined },
         h("span", { className: "fork-inline-label" }, h("span", { className: "fork-inline-label-text" }, p.label), help.tip),
         h("span", { className: "fork-inline-value" }, p.children),
