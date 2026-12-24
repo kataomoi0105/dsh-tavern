@@ -35,6 +35,40 @@ export async function uiTour({ page, output, step }) {
     await page.locator('.dsh-tavern-start .dsh-tavern-start-card').filter({ hasText: new RegExp('^\\s*' + title + '\\s*$') }).filter({ visible: true }).first().click({ force: true })
   }
 
+  if (process.env.UI_TOUR_PART === '2') {
+    await step('界面巡览：详情页与手机抽屉', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('card-detail', async () => {
+        await openTab('人物卡库')
+        await page.locator('.dsh-tavern-card-grid-open').first().click({ force: true })
+        await shoot('card-detail', '人物卡详情页')
+        for (const label of ['世界书', '剧本', '舞台', '更多']) await attempt('card-detail-' + label, async () => {
+          await page.getByRole('button', { name: new RegExp(label) }).filter({ visible: true }).first().click({ force: true }); await shoot('card-detail-' + label, '人物卡详情 › ' + label)
+        })
+      })
+      await attempt('worldbook-detail', async () => {
+        await openTab('世界书库')
+        await page.getByText('验收初始变量').filter({ visible: true }).first().click({ force: true })
+        await shoot('worldbook-detail', '世界书详情页')
+        await page.getByText('常驻排布').filter({ visible: true }).first().click({ force: true }).catch(() => {})
+      })
+      await attempt('card-mode', async () => {
+        await page.evaluate(() => { const n = [...document.querySelectorAll('button,[role=tab]')].find(el => el.textContent.trim() === '卡片' && el.getBoundingClientRect().width > 0); n && n.click() })
+        await shoot('mode-card', '卡片模式（左栏）')
+        index.push({ name: 'buttons-card-mode', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim().slice(0, 40)).filter(Boolean)) })
+      })
+      await attempt('phone-drawer', async () => {
+        await page.setViewportSize({ width: 390, height: 844 })
+        await shoot('phone-main', '手机主界面', { wait: 1500 })
+        index.push({ name: 'buttons-phone', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim().slice(0, 40)).filter(Boolean)) })
+        const first = page.locator('button:visible').first()
+        await first.click({ force: true }); await shoot('phone-left-drawer', '手机：点左上第一个按钮')
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
   await step('界面巡览：主界面', async () => {
     await page.setViewportSize({ width: 1600, height: 1000 })
     await shoot('main-play', '游玩模式主界面（刚开局）')
