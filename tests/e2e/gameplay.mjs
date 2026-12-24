@@ -258,6 +258,14 @@ try {
       name: ${JSON.stringify(join(source,'tests/e2e/stage-lifecycle-host.mjs'))}
 `)
     }
+    if (process.env.UI_TOUR_PLUGINS) {
+      const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
+      await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
+      await mkdir(data, { recursive: true })
+      const fixed = { provider: 'tavern-e2e', model: 'fixed' }
+      await writeFile(join(data, 'tavern-settings.json'), JSON.stringify({ defaultForegroundModel: fixed, defaultBackgroundModel: fixed }))
+      console.log('bundled plugins', JSON.stringify(installBundledTavernPlugins({ sourceRoot: source, dataRoot: data, profileDir: profile }).map(r => [r.packageName, r.action, r.reason])))
+    }
     if (memoryBookScenario) {
       const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
       await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
@@ -311,7 +319,7 @@ try {
       // Do not inherit provider credentials or a production profile configuration.
       const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
       child = spawn(process.execPath, [...(process.argv.includes('--settlement-performance') ? ['--import', join(source, 'tests/e2e/settlement-perf-register.mjs')] : []), cli, '--profile', 'tavern', '--host', '127.0.0.1', '--port', '0', '--no-open'], {
-        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root,
+        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root, ...(process.env.DSH_TAVERN_STORY_GRAPH ? { DSH_TAVERN_STORY_GRAPH: process.env.DSH_TAVERN_STORY_GRAPH } : {}),
           TAVERN_E2E_DIRECTOR_DIR:stageDirectorFault?output:'',
           TAVERN_E2E_STAGE_CONTROL: stageServerLifecycle ? output : '',
           TAVERN_E2E_COMPACTION_DIR: compactionScenario ? output : '',

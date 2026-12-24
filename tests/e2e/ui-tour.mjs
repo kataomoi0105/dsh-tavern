@@ -35,6 +35,62 @@ export async function uiTour({ page, output, step }) {
     await page.locator('.dsh-tavern-start .dsh-tavern-start-card').filter({ hasText: new RegExp('^\\s*' + title + '\\s*$') }).filter({ visible: true }).first().click({ force: true })
   }
 
+  if (process.env.UI_TOUR_PART === '5') {
+    await step('界面巡览：内置酒馆插件', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('start-plugins', async () => {
+        await openStart(); await shoot('start-with-plugins', '装了内置插件后的开始页', { wait: 2500 })
+        index.push({ name: 'start-groups', groups: await page.locator('.dsh-tavern-start section').evaluateAll(sections => sections.map(section => ({ group: section.getAttribute('aria-label'), cards: [...section.querySelectorAll('.dsh-tavern-start-card')].map(card => card.textContent.trim()) }))) })
+      })
+      for (const title of ['命运之骰', '叙事阻尼器', '剧情罗盘', '侧边导演', '剧情图']) await attempt('plugin-' + title, async () => {
+        await openTab(title); await shoot('plugin-' + slug(title), `插件标签「${title}」`, { wait: 2500 })
+        index.push({ name: 'buttons-' + title, labels: await page.locator('.dsh-tavern-start').first().evaluate(() => []).catch(() => []), text: (await page.locator('[role=tabpanel], .fork-tab-scroll').last().innerText().catch(() => '')).slice(0, 1200) })
+      })
+      await attempt('plugins-settings', async () => {
+        await page.getByRole('button', { name: /^…?\s*设置$/ }).filter({ visible: true }).last().click({ force: true })
+        await page.getByRole('menuitem', { name: '设置' }).first().click({ force: true }).catch(() => page.getByText('设置', { exact: true }).first().click({ force: true }))
+        await page.locator('[role=dialog]').getByText('酒馆插件', { exact: true }).first().click({ force: true })
+        await shoot('settings-tavern-plugins', '设置 › 酒馆插件（已装）', { wait: 2500 })
+        await page.keyboard.press('Escape')
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
+  if (process.env.UI_TOUR_PART === '4') {
+    await step('界面巡览：剧情图、内置插件、素材', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('tab-剧情图', async () => { await openTab('剧情图'); await shoot('tab-story-graph', '剧情图标签（DSH_TAVERN_STORY_GRAPH=1）') })
+      await attempt('builtin-plugins', async () => {
+        await page.getByRole('button', { name: /^…?\s*设置$/ }).filter({ visible: true }).last().click({ force: true })
+        await page.getByRole('menuitem', { name: '设置' }).first().click({ force: true }).catch(() => page.getByText('设置', { exact: true }).first().click({ force: true }))
+        await page.locator('[role=dialog]').getByText('内置插件', { exact: true }).first().click({ force: true })
+        await shoot('builtin-plugins', '设置 › 内置插件（加载完）', { wait: 4000 })
+        index.push({ name: 'builtin-plugin-text', text: (await page.locator('[role=dialog]').innerText()).slice(0, 1500) })
+        const cards = page.locator('[role=dialog] [role=switch], [role=dialog] input[type=checkbox]')
+        index.push({ name: 'builtin-plugin-switches', count: await cards.count() })
+        await page.keyboard.press('Escape')
+      })
+      await attempt('stage-assets', async () => {
+        await openTab('舞台素材')
+        await shoot('tab-stage-assets', '舞台素材标签（素材库）', { wait: 2000 })
+        index.push({ name: 'buttons-stage-assets', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30)).filter(Boolean)) })
+      })
+      await attempt('pack-manage-dialog', async () => {
+        await openTab('舞台设置')
+        const enableBtn = page.getByRole('button', { name: '启用舞台（对话气泡）' })
+        await enableBtn.waitFor({ timeout: 4000 }).catch(() => {})
+        if (await enableBtn.isVisible().catch(() => false)) { await enableBtn.click({ force: true }); await page.waitForTimeout(2000); await page.keyboard.press('Escape'); await page.waitForTimeout(800) }
+        await page.getByRole('button', { name: '管理', exact: true }).filter({ visible: true }).last().click({ force: true })
+        await shoot('pack-manage-dialog', '素材包 › 管理', { wait: 2000 })
+        index.push({ name: 'pack-dialog', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 30)).filter(Boolean)) })
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
   if (process.env.UI_TOUR_PART === '3') {
     await step('界面巡览：设置弹窗、舞台运行、素材包', async () => {
       await page.setViewportSize({ width: 1600, height: 1000 })
