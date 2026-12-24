@@ -1,8 +1,13 @@
 import { stat } from 'node:fs/promises'
+import { mobileScaled } from './mobile-runtime.js'
+
+// A summary is a few fields (about 0.2 KB with its fingerprint; 4000 cards x 2 caches measured 1.5 MB heap).
+// The limit must exceed the library size: a scan walks every card in order, so a smaller cache misses on all of them.
+const DEFAULT_SUMMARY_LIMIT = mobileScaled(4096, 2048)
 
 // Keep only detached catalog summaries, never a mutable card workspace.
 // Each cached value is revalidated against the backing file's stat fingerprint.
-export function createCardSummaryCache({ absolute, read, limit = 512 }) {
+export function createCardSummaryCache({ absolute, read, limit = DEFAULT_SUMMARY_LIMIT }) {
   const entries = new Map()
   const pending = new Map()
   async function fingerprint(path) {
