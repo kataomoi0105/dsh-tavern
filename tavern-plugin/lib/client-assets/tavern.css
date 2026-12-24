@@ -8697,3 +8697,33 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
   /* 弹出菜单（添加/指令、模型选择等）打开时，右缘楼层导轨不要盖在菜单上。 */
   body:has([role="listbox"], [role="menu"]) .dsh-tavern-turn-rail { opacity: 0; pointer-events: none; }
 }
+
+/* 候选行动：换行的小标签，一点即选；长选项自动占满整行、完整显示。
+   不改 DOM，只改 .dsh-tavern-question-body / -option 的排布，手机与桌面共用。 */
+.dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-body {
+  display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; padding-top: 2px; padding-bottom: 4px;
+}
+.dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-option {
+  width: auto; max-width: 100%; margin-top: 0; flex: 0 1 auto; align-items: center;
+  padding: 8px 12px 8px 8px; border-radius: 999px; min-height: 40px; box-sizing: border-box;
+}
+.dsh-tavern-candidate-question .dsh-tavern-question-option:has(.dsh-tavern-question-tags) { border-radius: 14px; align-items: flex-start; }
+.dsh-tavern-candidate-question .dsh-tavern-question-index {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1;
+  color: var(--dsh-tavern-accent); background: color-mix(in srgb, var(--dsh-tavern-accent) 14%, transparent);
+}
+.dsh-tavern-candidate-question .dsh-tavern-question-option.selected .dsh-tavern-question-index { color: #fff; background: var(--dsh-tavern-accent); }
+.dsh-tavern-candidate-question .dsh-tavern-question-option:active { transform: scale(.98); }
+.dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-option:not(.selected) {
+  border: 1px solid var(--dsw-alias-border-l3, var(--dsw-alias-border-l2));
+  background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-base, transparent));
+}
+.dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-option:not(.selected):hover { background: var(--dsw-alias-interactive-bg-hover); }
+
+/* 回复下方的操作图标：对比度更高、间距均匀，手机上不依赖 hover。 */
+.dsh-tavern-story-row-actions { display: flex; align-items: center; gap: 6px; }
+.dsh-tavern-story-row-action, .fork-receipt-icon, .fork-turn-more, .dsh-tavern-choice-trigger.fork-turn-more {
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+.dsh-tavern-story-row-action:hover, .fork-receipt-icon:hover, .fork-turn-more:hover { color: var(--dsw-alias-label-primary, inherit); background: var(--dsw-alias-interactive-bg-hover); border-radius: 8px; }
