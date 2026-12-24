@@ -83,6 +83,7 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
     if (draft) return h("section", { className: "fork-tab-scroll dsh-wbd-detail-scroll", "aria-label": (globalThis.__dshTavernT?.("common.3a7693f9") ?? "人设管理") },
         h("div", { className: "ap-ui dsh-wbd-detail dsh-tavern-player-personas" },
             h(packUi.SubpageHead, { parent: (globalThis.__dshTavernT?.("common.3a7693f9") ?? "人设管理"), title: saved?.name || (globalThis.__dshTavernT?.("playerPersonas.fc7deaff") ?? "新建玩家设定"), onBack: back }),
+            saved ? h("div", { className: "fork-help-bar" }, h(HelpModeSwitch)) : null,
             feedback,
             h("form", { className: "dsh-tavern-player-persona-form", onSubmit: event => { event.preventDefault(); if (library && !busy && dirty && draft.name.trim()) void change("save", draft); } },
                 h(InlineField, { kind: "text", label: (globalThis.__dshTavernT?.("common.1be7ae4f") ?? "名称"), live: true, trim: false, value: draft.name, maxLength: 80, disabled: busy, autoEdit: !draft.id,
@@ -118,6 +119,7 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
                     h("span", { className: "ap-pack-title" },
                         h("button", { type: "button", className: "ap-pack-name", "aria-label": (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.bb6cc13a", { p0: item.name }) : ("打开 " + item.name)),
                             onClick: event => { event.stopPropagation(); edit(item); } }, item.name)),
+                    item.description ? h("span", { className: "dsh-tavern-persona-preview" }, item.description) : null,
                     item.id === library.defaultId ? h("span", { className: "dsh-tavern-wblib-where" }, (globalThis.__dshTavernT?.("common.e0523a66") ?? "全局默认")) : null,
                     count ? h("span", { className: "dsh-tavern-wblib-count" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("playerPersonas.8b2c31a2", { p0: count }) : ("绑定 " + count + " 张人物卡"))) : null);
             }))));

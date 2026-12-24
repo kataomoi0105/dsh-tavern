@@ -424,7 +424,7 @@
 				const styleMeta = [isGlobalStyle ? (globalThis.__dshTavernT?.("common.e0523a66") ?? "全局默认") : "", styleCards.length ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("resourcesLibrary.cb9b10f7", { p0: styleCards.length }) : (styleCards.length + " 张卡")) : ""].filter(Boolean).join(" · ") || 0;
 				const styleBindingSection = h(ui.StageSection, { key: "style-reference", title: (globalThis.__dshTavernT?.("common.07fc1f78") ?? "文风参考"), meta: styleMeta, foldKey: "script-detail:style",
 					help: (globalThis.__dshTavernT?.("resourcesLibrary.d7b6d49c") ?? "每轮用当前输入和前情做 BM25 关键词匹配，选取最相关的一段原文供正文模仿文风，无需额外调用模型。自由游玩、剧本游玩和纯净写作均可使用。") },
-					h(ui.SwitchRow, { icon: "globe", label: (globalThis.__dshTavernT?.("common.c05aa03b") ?? "设为全局默认"), checked: isGlobalStyle, disabled: props.busy, help: globalHelp,
+					h(ui.SwitchRow, { icon: "globe", label: (globalThis.__dshTavernT?.("common.c05aa03b") ?? "设为全局默认"), checked: isGlobalStyle, disabled: props.busy, help: globalHelp, helpKind: otherGlobalTitle ? "warn" : undefined,
 						onChange: props.onToggleGlobalStyle }),
 					styleCards.length ? h("ul", { className: "dsh-wbd-cards", "aria-label": (globalThis.__dshTavernT?.("resourcesLibrary.1851abe5") ?? "已绑定文风参考的人物卡") }, styleCards.map(function (card) {
 						const label = card.name || card.path;
@@ -463,6 +463,7 @@
 				return h("div", { className: "fork-tab-scroll dsh-wbd-detail-scroll" },
 					h("section", { className: "ap-ui dsh-wbd-detail dsh-script-detail", "aria-label": item.title, tabIndex: -1, onKeyDown: keys },
 						head,
+						h("div", { className: "fork-help-bar" }, h(HelpModeSwitch)),
 						props.error ? h(ui.HintLine, { text: props.error }) : null,
 						scriptBindingSection,
 						styleBindingSection,
@@ -645,12 +646,14 @@
 				}
 
 				// ST JSONL files may have no registered MIME type, so let the importer check the file.
-				const importButton = h(packUi.IconButton, {
-					icon: "download",
-					label: (globalThis.__dshTavernT?.("resourcesLibrary.ad2b602d") ?? "导入小说或剧本"),
+				// a labelled button: the bare download glyph did not say what it imports.
+				const importButton = h("button", {
+					type: "button", className: "dsh-tavern-btn dsh-script-import",
+					title: (globalThis.__dshTavernT?.("resourcesLibrary.ad2b602d") ?? "导入小说或剧本"),
+					"aria-label": (globalThis.__dshTavernT?.("resourcesLibrary.ad2b602d") ?? "导入小说或剧本"),
 					disabled: organization.disabled,
 					onClick: function () { sourceInput.current && sourceInput.current.click(); }
-				});
+				}, h(packUi.Glyph, { name: "download" }), " ", (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入"));
 				const list = !loaded ? h(PanelLoading, { shape: "rows", label: (globalThis.__dshTavernT?.("resourcesLibrary.4fae9262") ?? "正在读取剧本库…") })
 					: !resources.length ? h(EmptyState, { noun: (globalThis.__dshTavernT?.("common.16d62386") ?? "剧本") })
 					: !organization.visible.length ? h(EmptyState, { compact: true, text: (globalThis.__dshTavernT?.("resourcesLibrary.cfae0a97") ?? "没有匹配的剧本") })
