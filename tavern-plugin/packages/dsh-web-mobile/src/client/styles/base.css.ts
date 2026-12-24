@@ -123,7 +123,7 @@ export const BASE_CSS = `
    the drawer's own button, and the confirm card is 358px wide starting at x=8). */
 @media (max-width: 1023px) and (pointer: coarse) {
   body[data-mobile-nav-drawer-open] [role="menu"] {
-    z-index: var(--dsh-z-mobile-overlay, 1400) !important;
+    z-index: var(--dsh-z-mobile-overlay, 1400);
   }
   /* Host modal dialogs (workspace rename, and any future dialog of the same
      shape) portal to a direct body child that carries the stacking context:
@@ -198,7 +198,7 @@ export const BASE_CSS = `
      host's own ordering. */
   body[data-mobile-nav-drawer-open]
     [class*="_overlayLayer"] {
-    z-index: var(--dsh-z-mobile-overlay, 1400) !important;
+    z-index: var(--dsh-z-mobile-overlay, 1400);
   }
   /* 0.1.7 fullscreen sidebar panels (the sidebar terminal / files / preview /
      browser tabs) state the dockkit cell at z 40 — the host sets
@@ -219,7 +219,7 @@ export const BASE_CSS = `
   }
   [data-mobile-nav="frame"][data-mobile-nav-right-open]
     [class*="_overlayLayer"] {
-    z-index: var(--dsh-z-mobile-overlay, 1400) !important;
+    z-index: var(--dsh-z-mobile-overlay, 1400);
   }
 }
 

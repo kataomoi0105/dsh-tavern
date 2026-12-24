@@ -7,8 +7,8 @@
     "external-plugins"
   ],
   "totals": {
-    "important": 1392,
-    "hardcodedColors": 1066,
+    "important": 1152,
+    "hardcodedColors": 1071,
     "highZIndex": 0
   },
   "cssFiles": {
@@ -23,13 +23,13 @@
       "highZIndex": 0
     },
     "tavern-plugin/lib/client-assets/tavern.css": {
-      "important": 383,
-      "hardcodedColors": 561,
+      "important": 387,
+      "hardcodedColors": 571,
       "highZIndex": 0
     },
     "tavern-plugin/lib/client-assets/theme.css": {
       "important": 63,
-      "hardcodedColors": 298,
+      "hardcodedColors": 293,
       "highZIndex": 0
     },
     "tavern-plugin/packages/dsh-dream-skin/lib/skins/paper.css": {
@@ -58,22 +58,22 @@
       "highZIndex": 0
     },
     "tavern-plugin/packages/dsh-web-mobile/src/client/styles/base.css.ts": {
-      "important": 9,
+      "important": 6,
       "hardcodedColors": 10,
       "highZIndex": 0
     },
     "tavern-plugin/packages/dsh-web-mobile/src/client/styles/compat.css.ts": {
-      "important": 38,
+      "important": 35,
       "hardcodedColors": 8,
       "highZIndex": 0
     },
     "tavern-plugin/packages/dsh-web-mobile/src/client/styles/layout.css.ts": {
-      "important": 464,
+      "important": 241,
       "hardcodedColors": 19,
       "highZIndex": 0
     },
     "tavern-plugin/packages/dsh-web-mobile/src/client/styles/misc.css.ts": {
-      "important": 71,
+      "important": 56,
       "hardcodedColors": 18,
       "highZIndex": 0
     }
@@ -145,6 +145,6 @@
     "packages/dsh-tavern-stage": 10,
     "packages/dsh-web-mobile": 12,
     "packages/other": 3,
-    "src/client": 18
+    "src/client": 19
   }
 }
