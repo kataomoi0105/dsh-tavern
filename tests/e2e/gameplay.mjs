@@ -316,6 +316,7 @@ try {
     await rm(join(root, 'profile-data'), { recursive: true, force: true })
     const { execFileSync } = await import('node:child_process')
     execFileSync('tar', ['-xzf', restoredSave, '-C', root])
+    if (process.argv.includes('--stage-probe')) await (await import('./stage-probe.mjs')).seedStagePacks(root)
   })
   await step('启动真实 DSH 与酒馆', async () => {
     async function launchServer() {

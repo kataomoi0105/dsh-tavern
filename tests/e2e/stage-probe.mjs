@@ -1,6 +1,39 @@
 // 舞台设置 / 舞台引擎 picture probe (--stage-probe, on a restored save): shoots each group at several sizes, light and dark.
 // Dark = the skin 暖陶土 · 深色 (设置 › 外观); emulating the media setting does not switch the app.
 import { join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { createAssetPackService } from '../../tavern-plugin/packages/dsh-asset-library/lib/pack-v2/service.js'
+import { png } from '../fixtures/asset-packs/pack.mjs'
+
+// Three small generated packs (pictures and tones) put straight into the isolated profile, so the pack list has real rows.
+export async function seedStagePacks(root) {
+  const service = createAssetPackService({ assetRoot: join(root, 'profile-data/tavern/asset-packs'), authorizeLease: async () => true })
+  const tone = hz => {
+    const rate = 8000, samples = rate, bytes = Buffer.alloc(44 + samples * 2)
+    bytes.write('RIFF'); bytes.writeUInt32LE(bytes.length - 8, 4); bytes.write('WAVEfmt ', 8); bytes.writeUInt32LE(16, 16)
+    bytes.writeUInt16LE(1, 20); bytes.writeUInt16LE(1, 22); bytes.writeUInt32LE(rate, 24); bytes.writeUInt32LE(rate * 2, 28)
+    bytes.writeUInt16LE(2, 32); bytes.writeUInt16LE(16, 34); bytes.write('data', 36); bytes.writeUInt32LE(samples * 2, 40)
+    for (let i = 0; i < samples; i++) bytes.writeInt16LE(Math.round(Math.sin(i * 2 * Math.PI * hz / rate) * 2000), 44 + i * 2)
+    return bytes
+  }
+  const specs = [
+    ['校园日常（教室、操场、天台）', 'backgrounds', ['教室', '操场', '天台', '图书馆'], i => png([60 + i * 40, 120, 200 - i * 30])],
+    ['雨夜与街角的环境音 · 一个名字很长很长的素材包用来检查换行', 'music', ['雨声', '街道', '风声'], i => tone(220 + i * 110)],
+    ['小包', 'backgrounds', ['夜晚'], () => png([20, 30, 60])],
+  ]
+  try {
+    for (const [name, kind, names, make] of specs) {
+      const created = await service.createPack({ name, expectedRevision: null })
+      const blobs = {}, files = new Map()
+      const assets = names.map((label, i) => {
+        const bytes = make(i), hash = createHash('sha256').update(bytes).digest('hex'), audio = kind === 'music', ext = audio ? 'wav' : 'png'
+        blobs[hash] = { ext, mime: audio ? 'audio/wav' : 'image/png', size: bytes.length }; files.set(`media/${hash}.${ext}`, bytes)
+        return { kind, id: `${kind}-${i}`, name: label, enabled: true, recall: { mode: 'keyword', keywords: [label] }, directorNote: '', media: hash }
+      })
+      await service.patchPack({ packId: created.snapshot.manifest.id, expectedRevision: created.snapshot.revision, patch: { assets, blobs }, fileUpdates: files })
+    }
+  } finally { await service.dispose() }
+}
 
 export async function stageProbe({ page, output }) {
   const sizes = [['phone', 390, 844], ['narrow', 700, 900], ['default', 1280, 860], ['wide', 1700, 960]]
@@ -56,6 +89,15 @@ export async function stageProbe({ page, output }) {
         await tabs.nth(i).click({ force: true }); await page.waitForTimeout(900)
         const file = `stage-${scheme}-${name}-${i}.png`
         await page.screenshot({ path: join(output, file) }); shots.push({ file, scheme, size: name, tab: label })
+        if (label === '素材包') {
+          const manage = page.getByRole('button', { name: '管理', exact: true }).filter({ visible: true }).first()
+          if (await manage.isVisible().catch(() => false)) {
+            await manage.click({ force: true }); await page.waitForTimeout(900)
+            const mfile = `stage-${scheme}-${name}-packs-manage.png`
+            await page.screenshot({ path: join(output, mfile) }); shots.push({ file: mfile, scheme, size: name, tab: '素材包·管理' })
+            await page.getByRole('button', { name: /^(完成|返回|关闭)$/ }).filter({ visible: true }).first().click({ force: true, timeout: 2000 }).catch(() => {})
+          }
+        }
       }
       if (!n) { const file = `stage-${scheme}-${name}-none.png`; await page.screenshot({ path: join(output, file) }); shots.push({ file, scheme, size: name, tab: null }) }
       await openTab('舞台引擎')
