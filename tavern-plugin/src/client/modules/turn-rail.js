@@ -117,6 +117,7 @@ function createStoryFloorRail(root, options) {
 	// 1500ms 留够阅读「再点一下 · 第 N 楼」并落第二指的时间，不再因 350ms 过短导致反复只闪不跳。
 	const armMs = (options && options.armMs) || 1500;
 	const hintLabel = (options && options.hintLabel) || (globalThis.__dshTavernT?.("turnRail.74287abc") ?? "再点一下 · 第 {floor} 楼");
+	let lastSyncCost = 0;
 	let rail = null, frame = 0, scrollSync = false, floorsKey = null, compact = false;
 	let undoBox = null, undoTimer = 0, flashTimer = 0, undoFrom = 0, undoRow = null;
 	let hintBox = null, armTimer = 0, armedFloor = null, armedScrollTop = 0;
@@ -486,12 +487,16 @@ function createStoryFloorRail(root, options) {
 		if (!host) return;
 		if (frame) { if (scrollOnly !== true) scrollSync = false; return; }
 		scrollSync = scrollOnly === true;
+		// 同步一次要读几何、强制排版；流式输出时每 120ms 一次会占住主线程。按上次实际耗时放宽间隔（最多 1 秒），
+		// 平时耗时小就仍是 120ms。
 		frame = host.setTimeout(function () {
 			frame = 0;
 			const fromScroll = scrollSync;
 			scrollSync = false;
+			const began = host.performance ? host.performance.now() : Date.now();
 			sync(fromScroll);
-		}, 120);
+			lastSyncCost = (host.performance ? host.performance.now() : Date.now()) - began;
+		}, Math.min(1000, Math.max(120, Math.round(lastSyncCost * 8))));
 	}
 	function sync(scrollOnly) {
 		if (frame && host) { host.clearTimeout(frame); frame = 0; }

@@ -283,6 +283,7 @@ try {
     await mkdir(join(data, 'resources/cards'), { recursive: true })
     // Deliberate continuous DOM updates: a real status card must receive new
     // variables even when it never reaches the frame's DOM-idle threshold.
+    const heavyStatus = '<div id="e2e-gold">金币：加载中</div><div id="heavy"></div><div id="extra" style="display:none;height:120px;background:#eee">extra</div><script>var h=document.getElementById("heavy"),html="";for(var i=0;i<240;i++)html+="<div class=\\"r\\" style=\\"padding:2px;margin:1px\\"><span>名</span><b>"+i+"</b><i>状态</i><u>x</u></div>";h.innerHTML=html;function refresh(){var v=getAllVariables();document.getElementById("e2e-gold").textContent="金币："+(v.stat_data?.gold??"未初始化");var rows=h.children;for(var k=0;k<30;k++){rows[(Math.random()*rows.length)|0].children[1].textContent=(Math.random()*1000)|0}}refresh();setInterval(refresh,200);setInterval(function(){var e=document.getElementById("extra");e.style.display=e.style.display==="none"?"block":"none"},3000)</script>'
     const status = '<div id="e2e-gold">金币：加载中</div><script>function refresh(){const v=getAllVariables();document.getElementById("e2e-gold").textContent="金币："+(v.stat_data?.gold??"未初始化")}refresh();setInterval(refresh,200)</script>'
     // Storage audit: borrow a real large card's worldbook (its [initvar] entries give realistic MVU state).
     const auditBook = process.env.TAVERN_E2E_AUDIT_CARD ? (raw => (raw.data || raw).character_book)(JSON.parse(await readFile(process.env.TAVERN_E2E_AUDIT_CARD, 'utf8')).raw || JSON.parse(await readFile(process.env.TAVERN_E2E_AUDIT_CARD, 'utf8'))) : null
@@ -293,7 +294,7 @@ try {
       character_book: { name: '验收初始变量', entries: [{ id: 1, keys: [], comment: '[initvar]初始值', content: process.argv.includes('--settlement-performance') || process.argv.includes('--storage-audit') ? JSON.stringify(settlementPerformanceInitialVariables()) : 'gold: 0', enabled: true, constant: true, insertion_order: 1 }, ...(auditBook ? auditBook.entries.filter(entry => !/initvar/i.test(String(entry.comment || '') + String(entry.content || '').slice(0, 200))).map((entry, index) => ({ ...entry, id: 1000 + index })) : []), ...(helperApiScenario ? [{ id: 2, keys: ['金币规则'], comment: '金币规则', content: '每次领取十枚金币。', enabled: true, insertion_order: 2 }] : [])] },
       extensions: { mvu: {}, ...(stageUserSwitch ? { dsh_tavern: { schemaVersion: 1, assetBindings: { boundPackIds: [] }, stage: { enabled: true } } } : {}),
         ...(helperApiScenario ? { TavernHelper_scripts: [{ type: 'script', value: { id: 'e2e-helper-api', name: 'E2E 助手接口', enabled: true, content: helperApiScript } }] } : {}), regex_scripts: [{ id: 'e2e-status', scriptName: '金币状态', findRegex: '<StatusPlaceHolderImpl/>',
-        replaceString: '```html\n' + status + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules() : []),
+        replaceString: '```html\n' + (process.env.PERF_HEAVY_CARD ? heavyStatus : status) + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules() : []),
         // A permanent player-input rule: the saved input differs from what was typed.
         ...(process.argv.includes('--regen-template') ? [{ id: 'e2e-input-rule', scriptName: '整理输入', findRegex: '/ZZ(\\d)/g', replaceString: '〔$1〕', placement: [1], disabled: false }] : [])] }
     } }))
@@ -1215,6 +1216,7 @@ try {
     assert.deepEqual(errors, [], '浏览器不得出现未捕获异常')
     await page.screenshot({ path: join(output, 'after-reload.png'), fullPage: true })
   })
+  if(process.argv.includes('--perf-probe')){ const {perfProbe}=await import('./perf-probe.mjs'); await step('屏幕性能探针',async()=>{await perfProbe({page,context,output})}); report.status='passed'; await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)); await browser.close(); process.exit(0) }
   if(process.argv.includes('--export-readiness'))await step('完整视图未返回时导出按钮仍可立即显示',async()=>{
     let release
     const ready=new Promise(resolve=>{release=resolve})
