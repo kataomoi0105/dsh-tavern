@@ -30,6 +30,40 @@ function tavernStoredFrameHeight(win, key) {
 function createRetainedTavernFrames(options) {
     const host = options.window, document = host.document, retention = options.retention;
     const records = new Map();
+    // A message card that scrolled away (or aged out of the newest floors) is parked with its page and
+    // timers alive, one more per floor for as long as the conversation stays open. Keep only the newest
+    // few parked; older ones are released and load again when their floor is shown (what a refresh does).
+    const maxParked = Number(host.__dshTavernMaxParkedFrames) || options.maxParkedFrames || 8;
+    // A card the player is working in must survive: focus or typed text in a field, or media playing.
+    function inUse(record) {
+        if (record.touched) return true;
+        for (const item of record.frames.values()) {
+            try {
+                // A popup this frame put on the page would be left with dead buttons.
+                if (typeof tavernCardFrameHasPopup === "function" && tavernCardFrameHasPopup(host, item.node.__dshCardFrameId)) return true;
+                const inner = item.node.contentDocument;
+                // A sandboxed (cross-origin) card cannot be inspected: keep it rather than lose what was typed in it.
+                if (!inner) return true;
+                const active = inner.activeElement;
+                if (active && active !== inner.body && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+                for (const media of inner.querySelectorAll("audio,video")) if (!media.paused && !media.ended) return true;
+                for (const field of inner.querySelectorAll("input:not([type=hidden]),textarea"))
+                    if (field.type === "checkbox" || field.type === "radio" ? field.checked !== field.defaultChecked : field.value !== field.defaultValue) return true;
+            } catch (_) { return true; }
+        }
+        return false;
+    }
+    function trimParked() {
+        // Cards in use do not count toward the cap, so the newest idle ones always stay.
+        const idle = Array.from(records.values()).filter(record => !record.persistent && !record.unmount && parking && record.node.parentNode === parking && !inUse(record));
+        let excess = idle.length - maxParked;
+        if (excess <= 0) return;
+        idle.sort((a, b) => (a.parkedAt || 0) - (b.parkedAt || 0));
+        for (const record of idle) {
+            if (excess-- <= 0) break;
+            release(record);
+        }
+    }
     let parking = null, retiring = null;
     // A trusted status panel may mount its own overlay onto the DSH page, which Tavern
     // cannot attribute to it. Leaving the conversation closes those panels so the next
@@ -61,6 +95,7 @@ function createRetainedTavernFrames(options) {
         Object.defineProperty(frame, "remove", { configurable: true, value: function () {} });
     }
     function removeFrameElement(frame) {
+        tavernForgetCardFrame(host, frame.__dshCardFrameId);
         host.Element.prototype.remove.call(frame);
     }
     // A reloaded status panel keeps its old document alive, hidden and earlier in
@@ -117,8 +152,9 @@ function createRetainedTavernFrames(options) {
         if (record.unpin) record.unpin();
         if (record.unzoom) record.unzoom();
         for (const item of record.frames.values()) item.descriptor.ref(null);
+        const frames = Array.from(record.frames.values());
         record.frames.clear();
-        if (!(replaced && retire(record))) record.node.remove();
+        if (!(replaced && retire(record))) { record.node.remove(); for (const item of frames) tavernForgetCardFrame(host, item.node.__dshCardFrameId); }
         if (!records.size && parking) { parking.remove(); parking = null; }
     }
     function paint(record, state) {
@@ -138,7 +174,9 @@ function createRetainedTavernFrames(options) {
                 const trusted = descriptor.trustedCardMode !== false;
                 frame.referrerPolicy = trusted ? "strict-origin-when-cross-origin" : "no-referrer";
                 if (!trusted) frame.setAttribute("sandbox", "allow-scripts");
-                frame.srcdoc = descriptor.html;
+                const marked = trusted ? tavernMarkCardFrameScripts(host, descriptor.html, record.sessionId) : null;
+                frame.__dshCardFrameId = marked ? marked.id : 0;
+                frame.srcdoc = marked ? marked.html : descriptor.html;
                 if (retirements.has(record.key)) frame.addEventListener("load", function () { successorLoaded(record); }, { once: true });
                 if (!hidden) frame.addEventListener("load", function () {
                     if (record.ready || record.loadReadyTimer !== null) return;
@@ -149,6 +187,15 @@ function createRetainedTavernFrames(options) {
                         notifyReady(record);
                     }, 1500);
                 }, { once: true });
+                // Same-origin cards: a click, key press or edit inside marks the card as used, so a multi-step
+                // form or wizard the player has started is never released (its step lives in script state).
+                frame.addEventListener("load", function () {
+                    try {
+                        const inner = frame.contentDocument;
+                        const mark = function () { record.touched = true; };
+                        if (inner) for (const name of ["click", "keydown", "input", "change"]) inner.addEventListener(name, mark, true);
+                    } catch (_) {}
+                });
                 item = { node: frame, descriptor: descriptor };
                 record.frames.set(descriptor.token, item);
                 record.node.appendChild(frame);
@@ -311,6 +358,8 @@ function createRetainedTavernFrames(options) {
                     if (record.unpin) { record.unpin(); record.unpin = null; }
                     move(record.node, parked());
                     if (record.unmount) { record.unmount(); record.unmount = null; }
+                    record.parkedAt = host.performance ? host.performance.now() : Date.now();
+                    trimParked();
                 }
             };
         },

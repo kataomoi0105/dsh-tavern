@@ -24,17 +24,19 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   const bubbles = page.locator('.dsh-tavern-user-bubble')
   for (let i = 0; i < turns; i++) {
     const turnStart = Date.now()
+    if (process.env.PERF_WIZARD && i === 2) { for (const f of page.frames()) { const b = f.locator('#next'); if (await b.count().catch(() => 0)) { await b.click(); break } } }
     const before = await bubbles.count()
     await composer().fill('继续第' + i + '轮'); await composer().press('Enter')
     await page.waitForTimeout(1200)
     await page.waitForFunction(() => !/(^|\s)(停止|Stop)(\s|$)/.test([...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' ')), null, { timeout: 60000 })
     await page.waitForTimeout(1800)
-    console.log('PERF_TURN', i, Date.now() - turnStart, 'ms')
+    const live = await page.evaluate(() => ({ iframes: document.querySelectorAll('iframe').length, parked: document.querySelectorAll('[data-tavern-retained-frames] iframe').length, visible: [...document.querySelectorAll('iframe')].filter(f => f.getClientRects().length).length, nodes: document.querySelectorAll('*').length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }))
+    console.log('PERF_TURN', i, Date.now() - turnStart, 'ms', JSON.stringify(live))
   }
   result.dom.nodes = await page.evaluate(() => document.querySelectorAll('*').length)
   result.dom.iframes = await page.evaluate(() => document.querySelectorAll('iframe').length)
   if (!process.env.PERF_DESKTOP) await page.setViewportSize({ width: 390, height: 844 })
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000)
+  if (!process.env.PERF_NO_RELOAD) { await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000) }
   await page.addInitScript(FRAME_PROBE); await page.evaluate(FRAME_PROBE)
   const cdp = await context.newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu })
@@ -42,6 +44,17 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   result.dom.iframesPhone = await page.evaluate(() => document.querySelectorAll('iframe').length)
   const reset = () => page.evaluate(() => { window.__perf.frames.length = 0; window.__perf.longtasks.length = 0; window.__perf.events.length = 0 })
   const read = () => page.evaluate(() => ({ frames: window.__perf.frames.slice(1), longtasks: window.__perf.longtasks.slice(), events: window.__perf.events.slice() }))
+  if (process.env.PERF_IDLE) {
+    // Responsiveness while idle: rAF frames and the lateness of a 10 ms timer over 5 s (no thread-time sums).
+    result.idle5s = await page.evaluate(() => new Promise(resolve => {
+      const start = performance.now(); let frames = 0, ticks = 0, late = 0, expected = start + 10
+      const tick = setInterval(() => { const now = performance.now(); late = Math.max(late, now - expected); expected = now + 10; ticks++ }, 10)
+      const raf = () => { frames++; if (performance.now() - start < 5000) requestAnimationFrame(raf); else { clearInterval(tick); resolve({ rafFrames: frames, meanFrameMs: +(5000 / frames).toFixed(1), timerTicksOf500: ticks, worstTimerLateMs: Math.round(late), iframes: document.querySelectorAll('iframe').length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }) } }
+      requestAnimationFrame(raf)
+    }))
+    console.log('PERF_IDLE ' + JSON.stringify(result.idle5s))
+    if (process.env.PERF_ONLY_IDLE) return result
+  }
   // 1 scroll: bottom -> top -> bottom, 40 px per frame
   await reset()
   const scrolled = await page.evaluate(async () => {
@@ -76,6 +89,21 @@ export async function perfProbe({ page, context, output, turns = Number(process.
     const heavy = profile.nodes.filter(n => /visitNode|getBoundingClientRect|clientHeight/.test(n.callFrame.functionName)).map(n => { const chain = []; for (let id = n.id, d = 0; id && d < 6; id = parent.get(id), d++) { const f = byId.get(id).callFrame; chain.push(f.functionName + '@' + f.url.slice(-50) + ':' + f.lineNumber) } return { hits: n.hitCount, chain } }).sort((a, b) => b.hits - a.hits).slice(0, 4)
     result.heavyChains = heavy
     result.topSelfMs = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => [Math.round(v), k])
+  }
+  if (process.env.PERF_WIZARD) {
+    const states = []
+    for (const f of page.frames()) { const t = await f.locator('#step').textContent({ timeout: 500 }).catch(() => null); if (t) states.push(t) }
+    result.wizardFrames = states
+    console.log('PERF_WIZARD ' + JSON.stringify(states))
+  }
+  if (process.env.PERF_REVIEW) {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    const look = async () => page.evaluate(() => { const frames = [...document.querySelectorAll('iframe')]; return { iframes: frames.length, visible: frames.filter(f => f.getClientRects().length).length, visibleWithCard: frames.filter(f => f.getClientRects().length && f.contentDocument?.getElementById('heavy')?.children.length > 0).length, scrollTop: Math.round(document.querySelector('[data-conversation-scroll]')?.scrollTop || 0) } })
+    await page.evaluate(() => { const el = document.querySelector('[data-conversation-scroll]'); el.scrollTop = 0 }); await page.waitForTimeout(4000)
+    result.reviewTop = await look()
+    await page.evaluate(() => { const el = document.querySelector('[data-conversation-scroll]'); el.scrollTop = el.scrollHeight }); await page.waitForTimeout(4000)
+    result.reviewBottom = await look()
+    console.log('PERF_REVIEW ' + JSON.stringify({ top: result.reviewTop, bottom: result.reviewBottom }))
   }
   await writeFile(join(output, `perf-${label}.json`), JSON.stringify(result, null, 2))
   console.log('PERF_RESULT ' + JSON.stringify(result))

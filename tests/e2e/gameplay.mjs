@@ -33,6 +33,7 @@ import { cardVariableUpdateChecks } from './card-variable-update.mjs'
 import { cardUpdateChecks } from './card-update.mjs'
 import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
+import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
 import { compactedEditedLegacySession } from '../fixtures/compacted-legacy-session.mjs'
@@ -54,7 +55,8 @@ import { memoryBookLifecycle } from './memory-book-lifecycle.mjs'
 
 const memoryBookScenario = process.argv.includes('--memory-book-lifecycle')
 const pinScenario = process.argv.includes('--pin-panel')
-const displayScenario = pinScenario || process.argv.includes('--display-regression')
+const popupScenario = process.argv.includes('--popup-switch')
+const displayScenario = pinScenario || popupScenario || process.argv.includes('--display-regression')
 const recoveryScenario = process.argv.includes('--surface-recovery')
 const helperApiScenario = process.argv.includes('--helper-api')
 const startupSmokeScenario = process.argv.includes('--startup-smoke')
@@ -294,7 +296,8 @@ try {
       character_book: { name: '验收初始变量', entries: [{ id: 1, keys: [], comment: '[initvar]初始值', content: process.argv.includes('--settlement-performance') || process.argv.includes('--storage-audit') ? JSON.stringify(settlementPerformanceInitialVariables()) : 'gold: 0', enabled: true, constant: true, insertion_order: 1 }, ...(auditBook ? auditBook.entries.filter(entry => !/initvar/i.test(String(entry.comment || '') + String(entry.content || '').slice(0, 200))).map((entry, index) => ({ ...entry, id: 1000 + index })) : []), ...(helperApiScenario ? [{ id: 2, keys: ['金币规则'], comment: '金币规则', content: '每次领取十枚金币。', enabled: true, insertion_order: 2 }] : [])] },
       extensions: { mvu: {}, ...(stageUserSwitch ? { dsh_tavern: { schemaVersion: 1, assetBindings: { boundPackIds: [] }, stage: { enabled: true } } } : {}),
         ...(helperApiScenario ? { TavernHelper_scripts: [{ type: 'script', value: { id: 'e2e-helper-api', name: 'E2E 助手接口', enabled: true, content: helperApiScript } }] } : {}), regex_scripts: [{ id: 'e2e-status', scriptName: '金币状态', findRegex: '<StatusPlaceHolderImpl/>',
-        replaceString: '```html\n' + (process.env.PERF_HEAVY_CARD ? heavyStatus : status) + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules() : []),
+        replaceString: '```html\n' + (process.env.PERF_HEAVY_CARD ? heavyStatus : status) + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules({lateRaiser:popupScenario}) : []),
+        ...(process.env.PERF_CARD_EVERY_FLOOR ? [{ id: 'e2e-perf-floor', scriptName: '每层卡片', findRegex: '/你获得了十枚金币。/g', replaceString: '你获得了十枚金币。\n```html\n' + (process.env.PERF_WIZARD ? '<div id="step">step1</div><input id="name"><button id="next" onclick="document.getElementById(\'step\').textContent=\'step2\'">next</button>' : heavyStatus).replace('i<240','i<' + (process.env.PERF_ROWS || 100)).replace('<div id="e2e-gold">','<div id="e2e-gold-f">').replace('getElementById("e2e-gold")','getElementById("e2e-gold-f")') + '\n```', placement: [2], markdownOnly: true, disabled: false }] : []),
         // A permanent player-input rule: the saved input differs from what was typed.
         ...(process.argv.includes('--regen-template') ? [{ id: 'e2e-input-rule', scriptName: '整理输入', findRegex: '/ZZ(\\d)/g', replaceString: '〔$1〕', placement: [1], disabled: false }] : [])] }
     } }))
@@ -397,6 +400,7 @@ try {
     context.setDefaultTimeout(timeout)
     if (!process.argv.includes('--settlement-performance')) await context.tracing.start({ screenshots: true, snapshots: true, sources: true })
     if(stageAudioLifecycle)await context.addInitScript(installStageAudioProbe)
+    if (process.env.PERF_MAXPARKED) await context.addInitScript(v => { window.__dshTavernMaxParkedFrames = Number(v) }, process.env.PERF_MAXPARKED)
     page = await context.newPage()
     // The core client is a plugin combo row; the stage client is the stage's own asset, imported on demand.
     if(stageRenderFault || stageLifecycle || stageIsolation === 'activation') await page.route(url=>/\/plugins\/.*client\.js|\/client-assets\/stage-client\.mjs$/.test(url.pathname),async route=>{
@@ -1296,6 +1300,9 @@ try {
     await mobileSidebarChecks({page,step,output,report})
   } else if (process.argv.includes('--preset-hub')) {
     await presetHubChecks({page,step,output,report})
+  } else if (popupScenario) {
+    await popupSwitchChecks({page,step,output,report})
+    await popupReturnChecks({page,step,output})
   } else if (pinScenario) {
     await pinPanelChecks({page,step,output,report})
   } else if (displayScenario) {

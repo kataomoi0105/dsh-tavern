@@ -33,7 +33,7 @@ test('permanent deletion removes a parked card iframe and prevents a stale place
   const win = dom.window
   win.Element.prototype.moveBefore = function (node, before) { this.insertBefore(node, before) }
   win.bindTavernFontZoom = () => () => {}
-  for (const name of ['session-resource-retention', 'retained-message-frames']) {
+  for (const name of ['session-resource-retention', 'card-overlay-guard', 'retained-message-frames']) {
     win.eval(readFileSync(new URL('../tavern-plugin/src/client/modules/' + name + '.js', import.meta.url), 'utf8'))
   }
   const retention = win.createTavernSessionRetention({ window: win })
