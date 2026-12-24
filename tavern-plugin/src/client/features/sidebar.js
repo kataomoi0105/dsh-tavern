@@ -366,7 +366,7 @@
 						}
 					}
 					// 桌面端侧栏不是 fixed（宿主 regionArea 自己让出了底栏），这时不需要让位。
-					if (!own || !area || !column || window.getComputedStyle(own).position !== "fixed") { clearVars(); return; }
+					if (!own || !area || !column || window.getComputedStyle(own).position !== "fixed") { clearVars(); syncWatch([own]); return; }
 					const settingsSlot = column.querySelector('[data-slot="sidebar.settings"]');
 					const footArea = column.querySelector('[class*="_footArea"]') || (settingsSlot && settingsSlot.parentElement !== column ? settingsSlot.parentElement : null);
 					const settingsButton = settingsSlot ? settingsSlot.querySelector("button") : null;
@@ -374,7 +374,7 @@
 					const areaBox = area.getBoundingClientRect();
 					// 抽屉在屏外挂载帧（content-visibility: hidden）尚无几何尺寸，保留上次缓存的让位高度，避免误删根变量触发整页样式重算与动画中途跳动。
 					if (ownBox.height <= 0 || areaBox.height <= 0) {
-						syncWatch([column, area, footArea, settingsButton]);
+						syncWatch([own, column, area, footArea, settingsButton]);
 						return;
 					}
 					const areaBottom = areaBox.bottom;
@@ -409,7 +409,7 @@
 						setPxVar("--dsh-tavern-host-settings-inset", 0);
 						setPxVar("--dsh-tavern-host-settings-h", 0);
 					}
-					syncWatch([column, area, footArea, settingsButton]);
+					syncWatch([own, column, area, footArea, settingsButton]);
 				}
 				function schedule() { if (!frame) frame = window.requestAnimationFrame(measure); }
 				// 延后到下一帧合并测量，并保留上次打开缓存的让位高度，避免点击展开第 0 帧强制同步布局与根样式重算。
