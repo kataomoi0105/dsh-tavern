@@ -4892,11 +4892,12 @@ body.dsh-tavern-shell-active [class*="_tabs"] [class*="_viewsMoreAnchor"] [class
   html.dsh-tavern-viewport-pinned body.dsh-tavern-shell-active { overflow: hidden; }
   html.dsh-tavern-viewport-pinned body.dsh-tavern-shell-active [data-slot="root"] > [class*="_frame"],
   html.dsh-tavern-viewport-pinned body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"] {
-    position: fixed !important; top: var(--dsh-vv-top, 0px) !important;
+    position: fixed !important; top: var(--dsh-ui-sheet-top, var(--dsh-vv-top, 0px)) !important;
     bottom: auto !important; left: 0; right: 0;
     /* 布局视口自己会跟着键盘变短时用 100%（同帧跟随，事件漏了也不会卡住）；
-       键盘浮在页面之上才是 --dsh-vv-height 的像素锁。 */
-    width: 100%; height: var(--dsh-shell-height, 100dvh) !important;
+       键盘浮在页面之上才是 --dsh-vv-height 的像素锁。
+       手机右栏抽屉（见文件末尾）只在面板上定义 --dsh-ui-sheet-top / --dsh-ui-sheet-height，外壳不受影响。 */
+    width: 100%; height: var(--dsh-ui-sheet-height, var(--dsh-shell-height, 100dvh)) !important;
     min-height: 0 !important; box-sizing: border-box;
   }
   /* 固定定位的外壳自成层叠上下文：better-sidebar 的底部工作台挂在 body 上（fixed, z 25），会盖住外壳里的整屏右栏、手机抽屉和宿主设置。
@@ -8606,3 +8607,34 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 /* Skill 库: a skill's description is a few lines, the full text is one tap away (it opens the skill). */
 .dsh-tavern-skill-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; text-align: left; }
 .dsh-script-import { display: inline-flex; align-items: center; gap: 4px; }
+
+/* 手机右侧面板：窄屏下宿主把右栏铺满全屏，这里改成靠底的抽屉。
+   viewport-pinned 的规则（上文）用 --dsh-ui-sheet-top / --dsh-ui-sheet-height 取位置和高度；这里只在面板上定义它们：
+   顶边 = 可视视口底边 - 抽屉高度，键盘弹出时抽屉跟着可视视口走。没有 pinned 时用普通 top/height。
+   顶部把手是面板自己的 ::before（只有它接收指针事件），高度由 features/layout-space.js 控制。 */
+@media (max-width: 767px) {
+  body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"] {
+    --dsh-tavern-sheet-px: min(var(--dsh-tavern-sheet-h, 60dvh), calc(var(--dsh-shell-height, 100dvh) - 12px));
+    --dsh-ui-sheet-top: calc(var(--dsh-vv-top, 0px) + var(--dsh-shell-height, 100dvh) - var(--dsh-tavern-sheet-px));
+    --dsh-ui-sheet-height: var(--dsh-tavern-sheet-px);
+    top: var(--dsh-ui-sheet-top);
+    bottom: auto;
+    height: var(--dsh-ui-sheet-height);
+    padding-top: 0;
+    border-radius: var(--dsh-tavern-radius-lg) var(--dsh-tavern-radius-lg) 0 0;
+  }
+  [data-sidebar-right-panel="fullscreen"][data-sidebar-right-open] {
+    background: var(--fork-surface);
+    box-shadow: 0 -8px 28px var(--fork-chip-shadow);
+  }
+  html:not(.dsh-tavern-sheet-dragging) [data-sidebar-right-panel="fullscreen"] { transition: height var(--dsh-motion-dur-fast, 160ms) var(--fork-ease); }
+  [data-sidebar-right-panel="fullscreen"]::before {
+    content: ""; flex: none; height: 30px; pointer-events: auto; touch-action: none; cursor: grab;
+    background: var(--fork-ink-3);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='6'%3E%3Crect width='48' height='6' rx='3'/%3E%3C/svg%3E") center / 48px 6px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='6'%3E%3Crect width='48' height='6' rx='3'/%3E%3C/svg%3E") center / 48px 6px no-repeat;
+    opacity: .6;
+  }
+  html.dsh-tavern-sheet-dragging [data-sidebar-right-panel="fullscreen"]::before { background: var(--fork-accent); opacity: 1; }
+  html.dsh-tavern-sheet-dragging { user-select: none; -webkit-user-select: none; }
+}

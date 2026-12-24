@@ -1390,6 +1390,8 @@ window.__ModuleLoader__.load({
 
 // @include features/disable-enter-send.js
 
+// @include features/layout-space.js
+
 // @include features/composer-selection-guard.js
 
 // @include features/send-stop-guard.js
@@ -1617,6 +1619,7 @@ function clipReplayCore() {
             installTavernPresentation(ctx);
             ctx.effect(() => installTavernUiControllers(window), "dsh-tavern: ui controllers");
             ctx.effect(() => tavernNativeComposer.install(window), "dsh-tavern: native composer");
+            ctx.effect(() => installTavernSheet(ctx), "dsh-tavern: phone panel sheet");
             followTavernPagePlugins(ctx);
             // Stage registration is deferred until its optional client plugin mounts.
             const stageRegistrations = [];
