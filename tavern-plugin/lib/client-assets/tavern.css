@@ -2131,6 +2131,11 @@ button.dsh-tavern-worldbook-add-row:disabled { cursor: default; }
 /* 主书 sits level with its row, not stretched to its height. */
 .dsh-card-fold-row > .fork-help-tip, .dsh-card-fold-row > button.fork-help-tip-face { align-self: center; }
 .ap-ui .dsh-card-fold-row button.fork-help-tip-face.dsh-tavern-worldbook-primary { min-height: 0; min-width: 0; height: 22px; }
+/* Bound books: the name sits at the row's left edge (it was centred), the 主书 tag and 解绑 stay at the right. */
+.ap-ui .dsh-card-fold-row > button.dsh-card-fold-head.dsh-card-book-link { justify-content: flex-start; text-align: left; flex: 1 1 auto; min-width: 0; }
+/* The tag is tappable (it explains 主书): its touch area stays 44px though it looks 22px high. */
+.ap-ui .dsh-card-fold-row button.fork-help-tip-face.dsh-tavern-worldbook-primary { position: relative; }
+.ap-ui .dsh-card-fold-row button.fork-help-tip-face.dsh-tavern-worldbook-primary::after { content: ""; position: absolute; inset: -11px -3px; }
 /* The search box's hint was the host's near-invisible default grey (about 1.5:1 on a light sidebar). */
 .dsh-tavern-card-search input::placeholder, .dsh-tavern-card-search .dsh-card-ui-input::placeholder { color: var(--dsw-alias-label-secondary); opacity: 1; }
 /* Narrow panel (a phone, a thin sidebar): the search takes its own full row, so the controls and the labelled 导入 sit
