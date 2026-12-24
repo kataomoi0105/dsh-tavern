@@ -161,6 +161,26 @@
             };
         }
 
+        // Runs the open 试运行 panel again a moment after its input, position, layer or regex changes, so the result is always the
+        // current one without pressing 运行 (which stays). Nothing runs while the panel is folded; opening it runs it once.
+        function RegexLiveRun(props) {
+            const mark = React.useRef(null), run = React.useRef(props.run);
+            run.current = props.run;
+            React.useEffect(function () {
+                const details = mark.current && mark.current.closest("details");
+                if (!details) return undefined;
+                const go = function () { if (details.open) run.current(); };
+                details.addEventListener("toggle", go);
+                return function () { details.removeEventListener("toggle", go); };
+            }, []);
+            React.useEffect(function () {
+                const details = mark.current && mark.current.closest("details");
+                if (!details || !details.open) return undefined;
+                const timer = setTimeout(function () { run.current(); }, 450);
+                return function () { clearTimeout(timer); };
+            }, [props.signature]);
+            return React.createElement("span", { ref: mark, hidden: true });
+        }
         function RegexLibraryTab(props) {
             const h = React.createElement;
             const sessionId = props.scope?.sessionId;
@@ -468,13 +488,15 @@
                 });
             }
 
-            async function runPreview(scripts, state, options, done) {
-                setBusy(true); setError("");
+            // `quiet` (the live re-run): the page is not locked, so typing in the sample is never interrupted.
+            async function runPreview(scripts, state, options, done, quiet) {
+                if (!quiet) setBusy(true);
+                setError("");
                 try {
                     const result = await rpc("previewRegexScripts", { text: state.input ?? REGEX_SAMPLE, scripts, ...options }, sessionId);
                     done(result);
                 } catch (err) { setError(String(err && err.message || err)); }
-                finally { setBusy(false); }
+                finally { if (!quiet) setBusy(false); }
             }
 
             function enabledScripts() {
@@ -635,15 +657,19 @@
                 }));
             }
 
+            // 作用层: the two flags make four combinations; one choice says which, and its line says what it does.
             function layerBox(draft, entry) {
+                const md = draft.markdownOnly === true, pr = draft.promptOnly === true;
+                const current = md && pr ? "split" : md ? "display" : pr ? "context" : "all";
+                const choices = [
+                    { key: "all", label: "永久替换", flags: { markdownOnly: false, promptOnly: false }, text: "显示和上下文都改。" },
+                    { key: "display", label: (globalThis.__dshTavernT?.("regexLibrary.c223013e") ?? "仅显示层"), flags: { markdownOnly: true, promptOnly: false }, text: (globalThis.__dshTavernT?.("regexLibrary.40720b14") ?? "只改玩家看到的正文") },
+                    { key: "context", label: (globalThis.__dshTavernT?.("regexLibrary.bbc1d0f2") ?? "仅上下文层"), flags: { markdownOnly: false, promptOnly: true }, text: (globalThis.__dshTavernT?.("regexLibrary.15ed137a") ?? "只改发给模型的历史") },
+                    { key: "split", label: "两层分别", flags: { markdownOnly: true, promptOnly: true }, text: "两层分别替换，原始输出仍留档。" }];
                 return h("div", { className: "dsh-tavern-rx-layers" },
-                    h("label", { className: "dsh-tavern-rx-check" },
-                        h(Switch, { bare: true, label: (globalThis.__dshTavernT?.("regexLibrary.c223013e") ?? "仅显示层"), checked: draft.markdownOnly === true, disabled: busy, onChange: function (on) { patchDraft(entry, { markdownOnly: on }); } }),
-                        h("span", null, h("b", null, (globalThis.__dshTavernT?.("regexLibrary.c223013e") ?? "仅显示层")), (globalThis.__dshTavernT?.("regexLibrary.40720b14") ?? " 只改玩家看到的正文"))),
-                    h("label", { className: "dsh-tavern-rx-check" },
-                        h(Switch, { bare: true, label: (globalThis.__dshTavernT?.("regexLibrary.bbc1d0f2") ?? "仅上下文层"), checked: draft.promptOnly === true, disabled: busy, onChange: function (on) { patchDraft(entry, { promptOnly: on }); } }),
-                        h("span", null, h("b", null, (globalThis.__dshTavernT?.("regexLibrary.bbc1d0f2") ?? "仅上下文层")), (globalThis.__dshTavernT?.("regexLibrary.15ed137a") ?? " 只改发给模型的历史"))),
-                    h("p", { className: "dsh-tavern-rx-hint" }, (globalThis.__dshTavernT?.("regexLibrary.d5365270") ?? "两个都不勾＝永久替换（显示和上下文都改）；两个都勾＝两层分别替换，原始输出仍留档。"))
+                    h(packUi.Segmented, { className: "dsh-tavern-rx-layer-seg", label: (globalThis.__dshTavernT?.("regexLibrary.5bfbe824") ?? "作用层"), value: current, disabled: busy, items: choices.map(function (item) { return { key: item.key, label: item.label }; }),
+                        onChange: function (key) { patchDraft(entry, choices.find(function (item) { return item.key === key; }).flags); } }),
+                    h("p", { className: "dsh-tavern-rx-hint" }, choices.find(function (item) { return item.key === current; }).text)
                 );
             }
 
@@ -696,6 +722,7 @@
                             className: "dsh-tavern-rx-code", rows: 4, value: state.input ?? REGEX_SAMPLE, spellCheck: false, disabled: busy, label: (globalThis.__dshTavernT?.("regexLibrary.54dcc3b7") ?? "试运行文本"),
                             onChange: input => patchTest(key, { input })
                         }),
+                        h(RegexLiveRun, { signature: JSON.stringify([state.input ?? REGEX_SAMPLE, options, script]), run: () => runPreview([script], state, options, result => setTests(current => ({ ...current, [key]: { ...state, result } })), true) }),
                         h("div", { className: "dsh-tavern-rx-test-actions" },
                             h("button", {
                                 className: "dsh-tavern-btn", type: "button", disabled: busy,
@@ -858,9 +885,9 @@
                     setChainTest(current => ({ ...current, ...patch }));
                     setChainResult(null);
                 }
-                function runChain() {
+                function runChain(quiet) {
                     const items = enabledScripts();
-                    return runPreview(items.map(item => regexEntryScript(item.entry)), chainTest, options, result => setChainResult({ result, items }));
+                    return runPreview(items.map(item => regexEntryScript(item.entry)), chainTest, options, result => setChainResult({ result, items }), quiet === true);
                 }
                 return h("details", {
                     className: "dsh-tavern-rx-chain", open: chainOpen,
@@ -873,6 +900,7 @@
                             className: "dsh-tavern-rx-code", rows: 5, value: chainTest.input ?? REGEX_SAMPLE, spellCheck: false, disabled: busy, label: (globalThis.__dshTavernT?.("regexLibrary.789960fa") ?? "全链路试运行文本"),
                             onChange: input => patchChain({ input })
                         }),
+                        h(RegexLiveRun, { signature: JSON.stringify([chainTest.input ?? REGEX_SAMPLE, options, enabledScripts().map(item => item.entry.key + ":" + regexDraftSignature(regexDraftFromEntry(item.entry)))]), run: () => runChain(true) }),
                         h("div", { className: "dsh-tavern-rx-chain-tools" },
                             h("button", { className: "dsh-tavern-btn", type: "button", disabled: busy, onClick: function () { void runChain(); } }, (globalThis.__dshTavernT?.("common.0c3acd44") ?? "运行")),
                             result ? h("span", { className: "dsh-tavern-rx-test-meta" }, result.result.applied.length + (globalThis.__dshTavernT?.("regexLibrary.6ed75c34") ?? " 条命中") + (result.result.warnings.length ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("regexLibrary.0930c9be", { p0: result.result.warnings.length }) : (" · " + result.result.warnings.length + " 个警告")) : "")) : null
