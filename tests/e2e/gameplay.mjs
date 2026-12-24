@@ -1200,6 +1200,7 @@ try {
     assert.deepEqual(errors, [], '浏览器不得出现未捕获异常')
     await page.screenshot({ path: join(output, 'after-reload.png'), fullPage: true })
   })
+  if(process.argv.includes('--perf-probe')){ const {perfProbe}=await import('./perf-probe.mjs'); await step('屏幕性能探针',async()=>{await perfProbe({page,context,output})}); report.status='passed'; await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)); await browser.close(); process.exit(0) }
   if(process.argv.includes('--export-readiness'))await step('完整视图未返回时导出按钮仍可立即显示',async()=>{
     let release
     const ready=new Promise(resolve=>{release=resolve})
