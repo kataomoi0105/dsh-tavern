@@ -18,16 +18,11 @@ button:hover{background:var(--hover)}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .btn{border:1px solid var(--line);background:var(--raised)}
 .btn.on,.seg .on{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
-/* 原型控制条（不属于应用本身） */
-#ctl{flex:none;border-bottom:1px dashed var(--ink3);background:var(--hover);padding:6px 10px;font-size:12px}
-#ctl .r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-#ctl b.tag{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px;font-size:11px}
-#ctl .btn{min-height:28px;font-size:12px}
-#modes small{color:var(--ink3);font-weight:400}
-#hint{color:var(--ink2);margin-top:4px}
+#themeBtn{position:fixed;right:6px;bottom:6px;z-index:200;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;opacity:.45;background:var(--raised);border:1px solid var(--line)}
+#themeBtn:hover{opacity:1}
 /* 应用壳 */
 #app{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
-#side{width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 12px 8px;min-width:0;overflow:hidden;transition:width .2s}
+#side{position:relative;width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 12px 8px;min-width:0;overflow:hidden;transition:width .2s}
 #side.mini{width:56px;padding:12px 6px}
 #side.mini .full{display:none}
 #side .rail{display:none}#side.mini .rail{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:10px;flex:1}
@@ -77,14 +72,19 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #zR2{border-left:1px solid var(--line)}
 #zB{border-left:0;border-top:1px solid var(--line)}
 .tabs{display:flex;align-items:center;gap:2px;padding:8px 8px 0;flex:none;border-bottom:1px solid var(--line);overflow-x:auto}
-.tab{display:flex;align-items:center;gap:3px;border-radius:var(--rm) var(--rm) 0 0;padding:0 8px;min-height:32px;white-space:nowrap;color:var(--ink2);cursor:pointer;user-select:none}
+.tab.dragging{opacity:.4}
+.tab{touch-action:none;display:flex;align-items:center;gap:3px;border-radius:var(--rm) var(--rm) 0 0;padding:0 8px;min-height:32px;white-space:nowrap;color:var(--ink2);cursor:pointer;user-select:none}
 .tab.act{background:var(--raised);color:var(--ink);font-weight:600}
 .tab .x{padding:0 3px;color:var(--ink3);font-size:12px}
 .grip{display:none;cursor:grab;touch-action:none;color:var(--ink3);padding:0 2px;user-select:none}
-body.dock .grip{display:inline}
+
 .mv{display:none;min-height:24px;padding:0 3px;font-size:11px;color:var(--ink3)}
-body.dock .tab.act .mv{display:inline-block}
+
 .tabs .sp{flex:1}
+.tabs .wb2{display:flex;flex:none;padding-bottom:2px}.tabs .wb2 button{min-width:30px;padding:0;color:var(--ink2);font-size:17px;line-height:1}
+.plus{position:relative}
+.menu{position:absolute;right:8px;top:44px;z-index:50;background:var(--raised);border:1px solid var(--line);border-radius:var(--rl);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:150px}
+.menu button{display:block;width:100%;text-align:left}
 .pb{flex:1;overflow:auto;padding:12px 14px}
 .pb h3{margin:0 0 4px;font-size:18px}
 .pb .lk{color:var(--acc);font-size:12px;margin-right:10px}
@@ -101,69 +101,49 @@ body.dock .tab.act .mv{display:inline-block}
 .sw{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.sw span{flex:1}
 .sw i{font-style:normal;font-size:11px;border-radius:99px;padding:0 8px;background:var(--accs);color:var(--acc)}
 .wb li{list-style:none;padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}.wb ul{margin:0;padding:0}.wb li span{flex:1}
-/* 分隔线 */
+/* 分隔线：始终可见的小把手 */
 .dv{flex:none;position:relative;touch-action:none;z-index:2}
 .dv.v{width:0;cursor:col-resize}.dv.h{height:0;cursor:row-resize}
 .dv::before{content:"";position:absolute}
-.dv.v::before{left:-5px;width:10px;top:0;bottom:0}.dv.h::before{top:-5px;height:10px;left:0;right:0}
-.dv::after{content:"";position:absolute;background:transparent;border-radius:3px}
-.dv.v::after{left:-2px;width:4px;top:calc(50% - 18px);height:36px}.dv.h::after{top:-2px;height:4px;left:calc(50% - 18px);width:36px}
-.dv:hover::after,.dv.drag::after,body.edit .dv::after{background:var(--acc)}
-body.noresize .dv{pointer-events:none}body.noresize .dv::after{display:none}
+.dv.v::before{left:-7px;width:14px;top:0;bottom:0}.dv.h::before{top:-7px;height:14px;left:0;right:0}
+.dv::after{content:"";position:absolute;background:var(--ink3);opacity:.55;border-radius:3px;transition:background .15s,opacity .15s}
+.dv.v::after{left:-2px;width:4px;top:calc(50% - 20px);height:40px}.dv.h::after{top:-2px;height:4px;left:calc(50% - 20px);width:40px}
+.dv:hover::after,.dv.drag::after{background:var(--acc);opacity:1}
 .dv.hide{display:none}
+.dv.drag{}
 #ov{position:absolute;inset:0;pointer-events:none;display:none;z-index:20}
 #ov.show{display:block}
-.dz{position:absolute;border:2px dashed var(--acc);border-radius:var(--rl);background:var(--accs);display:grid;place-items:center;color:var(--acc);font-weight:700;opacity:.55;text-align:center}
-.dz.hot{opacity:1;background:rgba(196,98,63,.3)}
+#drop{position:absolute;border:2px solid var(--acc);border-radius:var(--rl);background:var(--accs);transition:all .12s;display:none}
 #ghost{position:fixed;z-index:60;pointer-events:none;background:var(--raised);border:1px solid var(--acc);border-radius:8px;padding:4px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
-/* 抽屉（平板、手机） */
-#scrim,#fab,#sheetbar{display:none}
+/* 手机/平板：侧栏抽屉 + 底部面板抽屉 */
+#scrim,#sheet,#menuBtn{display:none}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:0;z-index:45;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.2);flex-direction:column;overflow:hidden}
+#sheet.snap{transition:height .22s}
+#shd{flex:none;touch-action:none;cursor:grab;padding:10px 0 6px}
+#shd i{display:block;width:44px;height:5px;border-radius:3px;background:var(--ink3);opacity:.6;margin:0 auto}
 @media(max-width:1023px){
- #side{position:absolute;left:0;top:0;bottom:0;z-index:40;width:280px;transform:translateX(-102%);transition:transform .22s;box-shadow:6px 0 24px rgba(0,0,0,.2)}
- #side.mini{width:280px;padding:12px}#side.mini .full{display:revert}#side.mini .rail{display:none}
- #side.gone{width:280px;padding:12px;border-right:1px solid var(--line)}
+ #menuBtn{display:inline-block}
+ #side,#side.mini,#side.gone{position:absolute;left:0;top:0;bottom:0;z-index:40;width:280px;padding:12px;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .22s;box-shadow:6px 0 24px rgba(0,0,0,.2)}
+ #side.mini .full{display:revert}#side.mini .rail{display:none}
  body.sideopen #side{transform:none}
- body.sideopen #scrim,body.panelopen #scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:35}
- #zR,#zR2,#zB,.dv,#ov{display:none!important}
- body #drawer{display:flex}
- .only-d{display:none}
- #fab{display:flex;position:absolute;right:10px;top:8px;z-index:10;gap:4px}
- .chd{padding-left:50px;padding-right:100px}
+ body.sideopen #scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:35}
+ #zR,#zR2,#zB,.dv,#ov,#sideDv{display:none!important}
+ #sheet{display:flex}
+ .chd{padding-left:50px}
+ #exBtn{display:none}
+ .vt{overflow-x:auto;gap:14px}
+ #sideTog{display:none}
 }
-#drawer{display:none;position:absolute;top:0;bottom:0;right:0;width:min(420px,92%);z-index:45;background:var(--panel);border-left:1px solid var(--line);box-shadow:-6px 0 24px rgba(0,0,0,.2);transform:translateX(102%);transition:transform .22s,height .2s;flex-direction:column}
-body.panelopen #drawer{transform:none}
-#drawer .hd{display:none;touch-action:none;padding:8px;text-align:center;cursor:grab}
-#drawer .hd i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
-@media(max-width:767px){
- #ctl .r{flex-wrap:nowrap;overflow-x:auto}#ctl .btn{flex:none}#ctl{padding:4px 8px}
- #drawer{width:100%;top:auto;height:55%;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(102%)}
- #drawer.d0{height:30%}#drawer.d2{height:92%}
- #drawer .hd{display:block}
- .vt{gap:12px;overflow-x:auto}.chd{padding-right:90px}
- #modes small{display:none}#hint{display:none}
- #ctl .full-d{display:none}
-}
-@media(min-width:1024px){#fab{display:none!important}}
-#menuBtn{display:none}
-@media(max-width:1023px){#menuBtn{display:inline-block}}
+@media(max-width:767px){.chd .t small{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="ctl">
- <div class="r" id="modes"><b class="tag">原型控制条</b>
-  <button class="btn on" data-m="rec">C 组合 <small>推荐</small></button>
-  <button class="btn" data-m="preset">A 换装 <small>只选预设</small></button>
-  <button class="btn" data-m="resize">B 拉缝 <small>预设 + 拖线</small></button>
-  <button class="btn" data-m="dock">D 搬家 <small>拖标签到任意位置</small></button>
-  <button class="btn" id="themeBtn">深/浅</button></div>
- <div class="r" style="margin-top:4px"><span class="full-d">布局预设：</span><span id="presets" class="r"></span><button class="btn" id="editBtn">✎ 编辑布局</button></div>
- <div id="hint"></div>
-</div>
+<button id="themeBtn" aria-label="深浅色">◐</button>
 <div id="app">
  <aside id="side">
   <div class="brand"><div class="full"><span class="logo">DSH Tavern</span><small>酒馆</small></div><span class="sp full"></span><button class="ico" id="sideTog" aria-label="折叠侧栏">◧</button></div>
-  <div class="rail"><button class="on" title="游玩">▶</button><button title="新开游玩">＋</button><button title="游玩历史">🕘</button><button title="设置" style="margin-top:auto">⚙</button></div>
+  <div class="rail"><button class="on">▶</button><button>＋</button><button>🕘</button><button style="margin-top:auto">⚙</button></div>
   <div class="seg full"><button class="on">游玩</button><button>卡片</button></div>
   <button class="newbtn full">＋ 选择人物卡 · 新开游玩</button>
   <div class="hist full"><h5><span>游玩历史</span><span>管理</span></h5>
@@ -173,13 +153,13 @@ body.panelopen #drawer{transform:none}
    <div class="grp"><span>▸ 北境旅店</span><i>3</i></div></div>
   <div class="sfoot full"><span>DSH Tavern v2.5.0</span><button class="btn" style="min-height:26px">检查更新</button></div>
   <div class="full" style="padding:4px 4px 0">⚙ 设置</div>
+  <div class="dv v" id="sideDv" aria-label="拖动调整侧栏宽度" style="position:absolute;right:0;top:0;bottom:0"></div>
  </aside>
  <section id="main">
-  <div id="fab"><button class="btn stbtn" id="openPanel">酒馆状态</button></div>
   <div class="mrow">
    <div id="chatcol">
     <div id="chat">
-     <div class="chd"><button class="ico" id="menuBtn" aria-label="打开侧栏" style="position:absolute;left:8px;top:8px">☰</button><span class="t">雨夜来信 <small>/ 1 个子代理 ⌄</small></span><span class="sp"></span><button class="stbtn only-d" id="stBtn">酒馆状态</button><button class="btn only-d">导出</button></div>
+     <div class="chd"><button class="ico" id="menuBtn" aria-label="打开侧栏" style="position:absolute;left:8px;top:8px">☰</button><span class="t">雨夜来信 <small>/ 1 个子代理 ⌄</small></span><span class="sp"></span><button class="stbtn" id="stBtn">酒馆状态</button><button class="btn" id="exBtn">导出</button></div>
      <div class="vt"><span class="on">对话</span><span>轨迹</span><span>完整上下文</span><span>画廊</span></div>
      <div class="story"><div class="in">
       <p><q>是周姨。</q>林澄俯身看了一眼，声音轻了下来，<q>她以前在石板路尽头开花店。每年开放日，灯塔门口的花都是她送的。</q></p>
@@ -195,110 +175,115 @@ body.panelopen #drawer{transform:none}
     <div class="dv h" id="dB" aria-label="拖动调整底部面板高度"></div>
     <aside class="zone" id="zB"></aside>
    </div>
-   <div class="dv v" id="dR" aria-label="拖动调整右侧面板宽度"></div>
-   <aside class="zone" id="zR"></aside>
    <div class="dv v" id="dR2" aria-label="拖动调整分栏宽度"></div>
    <aside class="zone" id="zR2"></aside>
+   <div class="dv v" id="dR" aria-label="拖动调整右侧面板宽度"></div>
+   <aside class="zone" id="zR"></aside>
   </div>
-  <div id="ov"><div class="dz" id="dzR">右侧面板</div><div class="dz" id="dzR2">分栏<br>（并排）</div><div class="dz" id="dzB">底部面板</div><div class="dz" id="dzH">收起标签</div></div>
+  <div id="ov"><div id="drop"></div></div>
+  <div id="sheet"><div id="shd"><i></i></div><div id="sz" class="zone" style="border:0;flex:1;display:flex"></div></div>
  </section>
  <div id="scrim"></div>
- <div id="drawer"><div class="hd" id="dHd"><i></i></div><div id="dz" class="zone" style="border:0;flex:1;display:flex"></div></div>
 </div>
 <div id="ghost"></div>
 <script>
-/* 标签名与顺序取自 tavern-plugin/src/client/main.js、modules/conversation-settings.js 的注册 */
+/* 标签名取自 tavern-plugin/src/client 里的注册标题 */
 const T={
  conv:{n:'本局设置',body:()=>`<h3 style="font-size:15px">本局设置</h3><div class="fld"><label>玩家称呼</label><div>旅人</div></div><div class="fld"><label>本局预设</label><div>不使用酒馆预设 ⌄</div></div><div class="sw"><span>舞台设置</span><i>已开启</i> ›</div><div class="sw"><span>联网搜索</span><i>关闭</i></div><div class="fld"><label>候选项数量</label><div>少量候选 ⌄</div></div>`},
  status:{n:'酒馆状态',body:()=>`<h3>灯塔小镇 · 雨夜来信</h3><div><a class="lk">打开人物卡 ↗</a><a class="lk">打开世界书 ↗</a></div><p><span class="chip">公开样例</span><span class="chip">日常</span><span class="chip">轻悬疑</span><span class="chip">MVU</span></p><div style="color:var(--ok);font-size:12px">● 后台结算已完成</div><div class="mvu"><small style="margin:0 0 6px">LIGHTHOUSE TOWN · DEMO</small><b style="color:var(--acc);font-size:17px">灯塔镇值班簿</b><small>时间与天气</small><b>初秋 · 傍晚 · 雨停</b><small>当前位置</small><b>旧花店门口</b><small>同行人物</small><b>林澄 · 灯塔管理员</b><div class="q">开放日照片里的周姨可能认识收件人。</div></div><div class="card"><h4>Guide <small style="float:right;color:var(--ink3);font-weight:400">1 条</small></h4><p>本局持续生效的要求，可用来引导剧情走向、文风和数值尺度。</p></div>`},
  cards:{n:'人物卡库',body:()=>`<h3 style="font-size:15px">人物卡库</h3><div class="lib">${['灯塔小镇 · 雨夜来信','北境旅店','星港信使','雾城侦探','山海客栈','夜航列车'].map(x=>`<div class="cv">${x}</div>`).join('')}</div>`},
  worlds:{n:'世界书库',body:()=>`<h3 style="font-size:15px">世界书库</h3><div class="wb"><ul>${['灯塔小镇设定 · 24 条','灯塔居民 · 12 条','北境风物 · 40 条'].map(x=>`<li><span>${x}</span><span class="chip" style="flex:none">主书</span></li>`).join('')}</ul></div>`},
  detail:{n:'人物卡详情',body:()=>`<h3 style="font-size:15px">基本信息</h3><div class="fld"><label>角色名称</label><div>灯塔小镇 · 雨夜来信</div></div><div class="fld"><label>标签</label><div>公开样例, 日常, 轻悬疑, MVU</div></div><div class="fld"><label>角色描述</label><div style="min-height:120px">一段温暖、轻悬疑的海边小镇故事……</div></div>`},
- bubbles:{n:'舞台设置',body:()=>`<h3 style="font-size:15px">舞台设置</h3><div class="sw"><span>对话气泡</span><i>开</i></div><div class="sw"><span>立绘</span><i>开</i></div><div class="sw"><span>背景音乐</span><i>关</i></div><div class="card"><h4>舞台素材</h4><p>形象、CG、语音等素材包。</p></div>`},
- stage:{n:'舞台引擎',body:()=>`<h3 style="font-size:15px">舞台引擎</h3><div class="sw"><span>演出效果</span><i>全局</i></div><div class="sw"><span>入场动画</span><i>全局</i></div><div class="card"><h4>引擎模组</h4><p>管理舞台引擎使用的模组与配置。</p></div>`},
+ bubbles:{n:'舞台设置',body:()=>`<h3 style="font-size:15px">舞台设置</h3><div class="sw"><span>对话气泡</span><i>开</i></div><div class="sw"><span>立绘</span><i>开</i></div><div class="sw"><span>背景音乐</span><i>关</i></div>`},
+ stage:{n:'舞台引擎',body:()=>`<h3 style="font-size:15px">舞台引擎</h3><div class="sw"><span>演出效果</span><i>全局</i></div><div class="sw"><span>入场动画</span><i>全局</i></div>`},
  presets:{n:'预设库',body:()=>`<h3 style="font-size:15px">预设库</h3><div class="card"><h4>默认预设</h4><p>3 个提示词模块</p></div>`}
 };
-const ZONES=['R','R2','B'];
-const PRESETS={
- play:{n:'游玩（默认）',side:'full',R:['conv','status'],R2:[],B:[],wr:340,wr2:300,hb:180,act:{R:'status'}},
- read:{n:'沉浸阅读',side:'gone',R:[],R2:[],B:[],wr:340,wr2:300,hb:180},
- card:{n:'写卡',side:'mini',R:['cards','worlds'],R2:['detail'],B:[],wr:300,wr2:360,hb:180,act:{R:'cards'}},
- stage:{n:'调舞台',side:'mini',R:['bubbles'],R2:['stage'],B:[],wr:320,wr2:320,hb:180}
-};
-let S={side:'full',R:[],R2:[],B:[],wr:340,wr2:300,hb:180,act:{}};
-let mode='rec',editing=false,preset='play',drawerId='status';
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),Z=['R2','R','B'];
 const wide=()=>innerWidth>=1024;
-const caps=()=>({resize:mode!=='preset'&&mode!=='rec'||(mode==='rec'&&editing),dock:mode==='dock'||(mode==='rec'&&editing)});
-function applyPreset(k){preset=k;const p=PRESETS[k];Object.assign(S,{side:p.side,R:[...p.R],R2:[...p.R2],B:[...p.B],wr:p.wr,wr2:p.wr2,hb:p.hb,act:{...(p.act||{})}});render()}
-function moveTo(id,z){for(const k of ZONES)S[k]=S[k].filter(x=>x!==id);if(z){S[z].push(id);S.act[z]=id}preset='';render()}
-function zoneHTML(z,el,withDock){
- const ids=S[z];el.innerHTML='';if(!ids.length)return false;
+let S={side:272,R:['conv','status'],R2:[],B:[],wr:340,wr2:300,hb:180,act:{R:'status'},hidden:false,full:false,sheetOpen:false,sheetH:.55,sheetTab:'status'};
+const openIds=()=>[...S.R2,...S.R,...S.B];
+function moveTo(id,z){Z.forEach(k=>S[k]=S[k].filter(x=>x!==id));if(z){S[z].push(id);S.act[z]=id}S.hidden=false;render()}
+function openTab(id){if(openIds().includes(id)){const z=Z.find(k=>S[k].includes(id));S.act[z]=id}else{S.R.push(id);S.act.R=id}S.hidden=false;S.sheetTab=id;render()}
+function zoneHTML(z,el){
+ const ids=S[z];el.innerHTML='';if(!ids.length||S.hidden)return false;
  if(!ids.includes(S.act[z]))S.act[z]=ids[0];
- const c=caps(),tb=document.createElement('div');tb.className='tabs';
- ids.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.act[z]?' act':'');
-  t.innerHTML=(withDock?`<span class="grip" data-id="${id}" title="拖动到别处">⠿</span>`:'')+`<span>${T[id].n}</span><span class="x" data-x="${id}" aria-label="关闭标签">×</span>`+(withDock?['R','R2','B'].filter(k=>k!==z).map(k=>`<button class="mv" data-id="${id}" data-z="${k}" title="移到${k==='B'?'底部':k==='R'?'右栏':'分栏'}">${k==='B'?'▼':k==='R'?'▶':'◨'}</button>`).join(''):''),
-  t.onclick=e=>{if(e.target.closest('.grip,.mv'))return;if(e.target.dataset.x){moveTo(e.target.dataset.x,'');return}S.act[z]=id;render()};tb.append(t)});
- const sp=document.createElement('span');sp.className='sp';tb.append(sp);
- const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.act[z]].body();
- el.append(tb,b);return true}
+ const tb=document.createElement('div');tb.className='tabs';
+ ids.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.act[z]?' act':'');t.dataset.id=id;
+  t.innerHTML=`<span>${T[id].n}</span><span class="x" data-x="${id}" aria-label="关闭">×</span>`;tb.append(t)});
+ tb.insertAdjacentHTML('beforeend',`<button class="plus-b" data-plus aria-label="打开更多面板" style="min-width:30px;padding:0">＋</button><span class="sp"></span>`);
+ const w=document.createElement('div');w.className='wb2';
+ w.innerHTML=(z!=='B'?`<button data-w="split" aria-label="分栏">◫</button>`:'')+`<button data-w="full" aria-label="${S.full?'还原':'全屏'}">${S.full?'⤡':'⤢'}</button><button data-w="hide" aria-label="收起">▯</button>`;tb.append(w);
+ const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.act[z]].body();el.append(tb,b);return true}
 function render(){
- const c=caps();
- document.body.classList.toggle('noresize',!c.resize);
- document.body.classList.toggle('dock',c.dock);
- document.body.classList.toggle('edit',mode==='rec'&&editing||mode==='dock'||mode==='resize');
- const sd=$('#side');sd.className=S.side==='mini'?'mini':S.side==='gone'?'gone':'';
+ const sd=$('#side');sd.className=S.side<150?'mini':S.side<=0?'gone':'';sd.style.width=wide()?S.side+'px':'';
+ sd.querySelectorAll('.full').forEach(()=>{});
  const has={};
- for(const z of ZONES){const el=$('#z'+z);has[z]=zoneHTML(z,el,c.dock&&wide());el.className='zone'+(has[z]?'':' empty')}
- $('#zR').style.width=Math.min(S.wr,innerWidth*.45)+'px';$('#zR2').style.width=Math.min(S.wr2,innerWidth*.35)+'px';$('#zB').style.height=S.hb+'px';
- $('#dR').classList.toggle('hide',!has.R);$('#dR2').classList.toggle('hide',!has.R2);$('#dB').classList.toggle('hide',!has.B);
- document.querySelectorAll('#modes [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
- document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.k===preset));
- $('#editBtn').style.display=mode==='rec'?'':'none';$('#editBtn').classList.toggle('on',editing);$('#editBtn').textContent=editing?'✓ 完成':'✎ 编辑布局';
- const H={rec:'日常点预设就够；想细调点「编辑布局」，分隔线和标签上的 ⠿ 才出现，改完点「完成」。',preset:'只有现成布局，点一下就换，不能拖。最简单，但不算自由。',resize:'在预设上直接拖分隔线改大小，但标签放哪里是预设定好的。',dock:'最自由：拖标签上的 ⠿ 到右栏 / 分栏 / 底部 / 收起，也可点 ▶ ◨ ▼。上手最难。'};
- $('#hint').textContent=H[mode]+(wide()?'':(innerWidth>767?' （平板：侧栏和右面板是抽屉，沿用现有行为。）':' （手机：右面板变底部抽屉，拖手柄切 3 档高度；点右上「酒馆状态」打开。）'));
- // 抽屉里放：右栏全部标签合并
- const all=[...S.R,...S.R2,...S.B];const dz=$('#dz');dz.innerHTML='';
- if(all.length){if(!all.includes(drawerId))drawerId=all[0];
-  const tb=document.createElement('div');tb.className='tabs';all.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===drawerId?' act':'');t.textContent=T[id].n;t.onclick=()=>{drawerId=id;render()};tb.append(t)});
-  const b=document.createElement('div');b.className='pb';b.innerHTML=T[drawerId].body();dz.style.flexDirection='column';dz.append(tb,b)}
- else dz.innerHTML='<div class="pb" style="color:var(--ink3)">这个布局没有放面板。切换预设后再打开。</div>';
+ if(wide()){for(const z of Z){const el=$('#z'+z);has[z]=zoneHTML(z,el);el.className='zone'+(has[z]?'':' empty')}
+  $('#zR').style.width=Math.min(S.wr,innerWidth*.45)+'px';$('#zR2').style.width=Math.min(S.wr2,innerWidth*.35)+'px';$('#zB').style.height=S.hb+'px';
+  $('#chatcol').style.display=S.full?'none':'';
+  if(S.full){const z=['R2','R'].find(k=>has[k]);if(z)$('#z'+z).style.width='auto',$('#z'+z).style.flex='1'}
+  else{$('#zR').style.flex='none';$('#zR2').style.flex='none'}
+  $('#dR').classList.toggle('hide',!has.R||S.full);$('#dR2').classList.toggle('hide',!has.R2||S.full);$('#dB').classList.toggle('hide',!has.B||S.full);}
+ else renderSheet();
 }
-function divider(id,key,zone,axis,sign,min,max){
- const d=$(id);d.addEventListener('pointerdown',e=>{if(!caps().resize)return;d.setPointerCapture(e.pointerId);d.classList.add('drag');const s=e[axis],v=S[key];
-  const mv=ev=>{const lim=(axis==='clientX'?innerWidth:innerHeight)*max;S[key]=Math.max(min,Math.min(lim,v+sign*(ev[axis]-s)));preset='';$(zone).style[axis==='clientX'?'width':'height']=S[key]+'px';document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))};
-  const up=()=>{d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up)};
-  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)})}
-divider('#dR','wr','#zR','clientX',-1,200,.45);divider('#dR2','wr2','#zR2','clientX',-1,200,.35);divider('#dB','hb','#zB','clientY',-1,90,.5);
-let drag=null;
-document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();drag={id:g.dataset.id};const gh=$('#ghost');gh.textContent=T[drag.id].n;gh.style.display='block';$('#ov').classList.add('show');mvG(e)});
-function zoneAt(e){const r=$('#main').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
- if(x>.78)return'R';if(x>.55&&y<.75)return'R2';if(y>.72)return'B';if(y<.12)return'';return null}
-function mvG(e){const gh=$('#ghost');gh.style.left=e.clientX+8+'px';gh.style.top=e.clientY+8+'px';const z=zoneAt(e);
- [['R','dzR'],['R2','dzR2'],['B','dzB'],['','dzH']].forEach(([k,id])=>$('#'+id).classList.toggle('hot',z===k))}
-document.addEventListener('pointermove',e=>{if(drag)mvG(e)});
-document.addEventListener('pointerup',e=>{if(!drag)return;const z=zoneAt(e),id=drag.id;drag=null;$('#ghost').style.display='none';$('#ov').classList.remove('show');if(z!==null)moveTo(id,z)});
-document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(b)moveTo(b.dataset.id,b.dataset.z)});
-// dz 位置
-Object.assign($('#dzR').style,{right:0,top:0,bottom:0,width:'22%'});Object.assign($('#dzR2').style,{left:'55%',right:'22%',top:0,height:'72%'});Object.assign($('#dzB').style,{left:0,right:'45%',bottom:0,height:'28%'});Object.assign($('#dzH').style,{left:0,right:0,top:0,height:'12%',zIndex:0});$('#dzH').style.right='22%';$('#dzH').style.left='55%';$('#dzH').style.height='0';$('#dzH').style.display='none';
-/* 控制 */
-Object.entries(PRESETS).forEach(([k,p])=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.textContent=p.n;b.onclick=()=>applyPreset(k);$('#presets').append(b)});
-$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;editing=false;render()};
-$('#editBtn').onclick=()=>{editing=!editing;render()};
+function renderSheet(){
+ const el=$('#sz'),all=openIds();el.innerHTML='';el.style.flexDirection='column';
+ if(!all.includes(S.sheetTab))S.sheetTab=all[0]||'status';
+ const tb=document.createElement('div');tb.className='tabs';
+ all.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.sheetTab?' act':'');t.dataset.id=id;t.innerHTML=`<span>${T[id].n}</span><span class="x" data-x="${id}">×</span>`;tb.append(t)});
+ tb.insertAdjacentHTML('beforeend','<button data-plus style="min-width:34px;padding:0" aria-label="打开更多面板">＋</button>');
+ const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.sheetTab].body();el.append(tb,b);
+ const sh=$('#sheet');sh.classList.add('snap');sh.style.height=S.sheetOpen?(S.sheetH*100)+'%':'0';
+}
+/* ---- 事件：点标签、关闭、＋、窗口按钮 ---- */
+let menuEl=null;const closeMenu=()=>{menuEl&&menuEl.remove();menuEl=null};
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-x]');if(x){const id=x.dataset.x;Z.forEach(k=>S[k]=S[k].filter(v=>v!==id));if(!wide()&&!openIds().length)S.sheetOpen=false;render();return}
+ const t=e.target.closest('.tab');if(t&&!t.classList.contains('dragging')&&!drag){const id=t.dataset.id;const z=Z.find(k=>S[k].includes(id));if(z&&wide())S.act[z]=id;S.sheetTab=id;render();return}
+ const p=e.target.closest('[data-plus]');if(p){closeMenu();const rest=Object.keys(T).filter(id=>!openIds().includes(id));const r=p.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='menu';menuEl.style.cssText=`position:fixed;left:${Math.min(r.left,innerWidth-170)}px;top:${r.bottom+4}px;z-index:100`;rest.forEach(id=>{const b=document.createElement('button');b.textContent=T[id].n;b.onclick=()=>{closeMenu();openTab(id)};menuEl.append(b)});if(!rest.length)menuEl.innerHTML='<button disabled>已全部打开</button>';document.body.append(menuEl);e.stopPropagation();return}
+ closeMenu();
+ const w=e.target.closest('[data-w]');if(w){const k=w.dataset.w;
+  if(k==='hide'){S.hidden=true;S.full=false}
+  if(k==='full')S.full=!S.full;
+  if(k==='split'){const act=S.act.R;if(S.R.length>1&&S.R2.length===0){const id=act||S.R[0];moveTo(id,'R2');return}else if(S.R2.length){[...S.R2].forEach(id=>{S.R2=S.R2.filter(v=>v!==id);S.R.push(id)})}}
+  render();return}
+ if(e.target.closest('#stBtn')){if(wide()){if(S.hidden)S.hidden=false;else openTab('status');render()}else{S.sheetTab='status';if(!openIds().includes('status'))S.R.push('status');S.sheetOpen=true;render()}}
+});
 $('#themeBtn').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#151517';r.dataset.t=dk?'light':'dark'};
-$('#sideTog').onclick=()=>{if(!wide()){document.body.classList.remove('sideopen');return}S.side=S.side==='full'?'mini':'full';preset='';render()};
+$('#sideTog').onclick=()=>{S.side=S.side<150?272:56;render()};
 $('#menuBtn').onclick=()=>document.body.classList.add('sideopen');
-$('#stBtn').onclick=()=>{if(wide()){const z=['R','R2','B'].find(k=>S[k].includes('status'));if(!z)moveTo('status','R')}};
-$('#openPanel').onclick=()=>{drawerId='status';render();document.body.classList.add('panelopen')};
-$('#scrim').onclick=()=>document.body.classList.remove('sideopen','panelopen');
-(()=>{let y0,d0,mv=false,det=1;const h=$('#dHd'),dr=$('#drawer');
- const set=d=>{det=Math.max(0,Math.min(2,d));dr.classList.remove('d0','d2');if(det!==1)dr.classList.add('d'+det)};
- h.addEventListener('pointerdown',e=>{y0=e.clientY;d0=det;mv=false;h.setPointerCapture(e.pointerId)});
- h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>30){mv=true;set(d0+(dy<0?1:-1))}});
- h.addEventListener('pointerup',()=>{y0=null;if(!mv)set((det+1)%3)})})();
-const q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.t=q.get('theme');if(q.get('mode'))mode=q.get('mode');
-addEventListener('resize',render);
-applyPreset(q.get('preset')||'play');
+$('#scrim').onclick=()=>document.body.classList.remove('sideopen');
+/* ---- 拖分隔线：实时 ---- */
+function divider(id,get,set,axis,sign,min,max,after){
+ const d=$(id);d.addEventListener('pointerdown',e=>{d.setPointerCapture(e.pointerId);d.classList.add('drag');const s=e[axis],v=get();
+  const mv=ev=>{const lim=(axis==='clientX'?innerWidth:innerHeight)*max;set(Math.max(min,Math.min(lim,v+sign*(ev[axis]-s))),false)};
+  const up=()=>{d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);set(get(),true)};
+  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)});
+ d.addEventListener('dblclick',()=>{});}
+divider('#dR',()=>S.wr,(v)=>{S.wr=v;$('#zR').style.width=v+'px'},'clientX',-1,220,.45);
+divider('#dR2',()=>S.wr2,(v)=>{S.wr2=v;$('#zR2').style.width=v+'px'},'clientX',-1,220,.35);
+divider('#dB',()=>S.hb,(v)=>{S.hb=v;$('#zB').style.height=v+'px'},'clientY',-1,90,.5);
+divider('#sideDv',()=>S.side,(v,end)=>{if(end){S.side=v<150?56:Math.max(220,v);render()}else{S.side=v;$('#side').style.width=v+'px';$('#side').classList.toggle('mini',v<150)}},'clientX',1,56,.4);
+/* ---- 拖标签：松手前就显示落点 ---- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tab');if(!t||e.target.closest('[data-x]')||!wide())return;drag={id:t.dataset.id,el:t,x:e.clientX,y:e.clientY,on:false}});
+function zoneAt(e){const r=$('#main').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x>.7)return'R';if(x>.42&&y<.7)return'R2';if(y>.72)return'B';return null}
+const RECT={R:{left:'70%',right:'0',top:'0',bottom:'0'},R2:{left:'42%',right:'30%',top:'0',bottom:'30%'},B:{left:'0',right:'30%',top:'72%',bottom:'0'}};
+document.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;drag.el.classList.add('dragging');const g=$('#ghost');g.textContent=T[drag.id].n;g.style.display='block';$('#ov').classList.add('show')}
+ const g=$('#ghost');g.style.left=e.clientX+8+'px';g.style.top=e.clientY+8+'px';
+ const z=zoneAt(e),d=$('#drop');if(z){Object.assign(d.style,{display:'block',left:'auto',right:'auto',top:'auto',bottom:'auto'},RECT[z])}else d.style.display='none';drag.z=z});
+document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;$('#ghost').style.display='none';$('#ov').classList.remove('show');$('#drop').style.display='none';d.el.classList.remove('dragging');if(d.on&&d.z)moveTo(d.id,d.z)});
+/* ---- 底部抽屉：手指跟随，松手吸附 ---- */
+(()=>{const h=$('#shd'),sh=$('#sheet');let y0,hh,sp=[.3,.55,.92];
+ h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);sh.classList.remove('snap');y0=e.clientY;hh=sh.offsetHeight});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const H=$('#main').offsetHeight;sh.style.height=Math.max(0,Math.min(H*.95,hh+(y0-e.clientY)))+'px'});
+ h.addEventListener('pointerup',()=>{if(y0==null)return;y0=null;const H=$('#main').offsetHeight,f=sh.offsetHeight/H;sh.classList.add('snap');
+  if(f<.18){S.sheetOpen=false}else{S.sheetOpen=true;S.sheetH=sp.reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a)}sh.style.height=S.sheetOpen?S.sheetH*100+'%':'0'});
+})();
+const q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.t=q.get('theme');
+addEventListener('resize',render);render();
 </script>
 </body>
 </html>
