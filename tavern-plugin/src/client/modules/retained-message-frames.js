@@ -36,29 +36,32 @@ function createRetainedTavernFrames(options) {
     const maxParked = Number(host.__dshTavernMaxParkedFrames) || options.maxParkedFrames || 8;
     // A card the player is working in must survive: focus or typed text in a field, or media playing.
     function inUse(record) {
+        if (record.touched) return true;
         for (const item of record.frames.values()) {
             try {
+                // A popup this frame put on the page would be left with dead buttons.
+                if (typeof tavernCardFrameHasPopup === "function" && tavernCardFrameHasPopup(host, item.node.__dshCardFrameId)) return true;
                 const inner = item.node.contentDocument;
-                if (!inner) continue;
+                // A sandboxed (cross-origin) card cannot be inspected: keep it rather than lose what was typed in it.
+                if (!inner) return true;
                 const active = inner.activeElement;
                 if (active && active !== inner.body && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
                 for (const media of inner.querySelectorAll("audio,video")) if (!media.paused && !media.ended) return true;
                 for (const field of inner.querySelectorAll("input:not([type=hidden]),textarea"))
                     if (field.type === "checkbox" || field.type === "radio" ? field.checked !== field.defaultChecked : field.value !== field.defaultValue) return true;
-            } catch (_) {}
+            } catch (_) { return true; }
         }
         return false;
     }
     function trimParked() {
-        const parkedRecords = Array.from(records.values()).filter(record => !record.persistent && !record.unmount && parking && record.node.parentNode === parking);
-        let excess = parkedRecords.length - maxParked;
+        // Cards in use do not count toward the cap, so the newest idle ones always stay.
+        const idle = Array.from(records.values()).filter(record => !record.persistent && !record.unmount && parking && record.node.parentNode === parking && !inUse(record));
+        let excess = idle.length - maxParked;
         if (excess <= 0) return;
-        parkedRecords.sort((a, b) => (a.parkedAt || 0) - (b.parkedAt || 0));
-        for (const record of parkedRecords) {
-            if (excess <= 0) break;
-            if (inUse(record)) continue;
+        idle.sort((a, b) => (a.parkedAt || 0) - (b.parkedAt || 0));
+        for (const record of idle) {
+            if (excess-- <= 0) break;
             release(record);
-            excess--;
         }
     }
     let parking = null, retiring = null;
@@ -184,6 +187,15 @@ function createRetainedTavernFrames(options) {
                         notifyReady(record);
                     }, 1500);
                 }, { once: true });
+                // Same-origin cards: a click, key press or edit inside marks the card as used, so a multi-step
+                // form or wizard the player has started is never released (its step lives in script state).
+                frame.addEventListener("load", function () {
+                    try {
+                        const inner = frame.contentDocument;
+                        const mark = function () { record.touched = true; };
+                        if (inner) for (const name of ["click", "keydown", "input", "change"]) inner.addEventListener(name, mark, true);
+                    } catch (_) {}
+                });
                 item = { node: frame, descriptor: descriptor };
                 record.frames.set(descriptor.token, item);
                 record.node.appendChild(frame);

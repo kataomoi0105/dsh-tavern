@@ -24,6 +24,7 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   const bubbles = page.locator('.dsh-tavern-user-bubble')
   for (let i = 0; i < turns; i++) {
     const turnStart = Date.now()
+    if (process.env.PERF_WIZARD && i === 2) { for (const f of page.frames()) { const b = f.locator('#next'); if (await b.count().catch(() => 0)) { await b.click(); break } } }
     const before = await bubbles.count()
     await composer().fill('继续第' + i + '轮'); await composer().press('Enter')
     await page.waitForTimeout(1200)
@@ -52,6 +53,7 @@ export async function perfProbe({ page, context, output, turns = Number(process.
       requestAnimationFrame(raf)
     }))
     console.log('PERF_IDLE ' + JSON.stringify(result.idle5s))
+    if (process.env.PERF_ONLY_IDLE) return result
   }
   // 1 scroll: bottom -> top -> bottom, 40 px per frame
   await reset()
@@ -87,6 +89,12 @@ export async function perfProbe({ page, context, output, turns = Number(process.
     const heavy = profile.nodes.filter(n => /visitNode|getBoundingClientRect|clientHeight/.test(n.callFrame.functionName)).map(n => { const chain = []; for (let id = n.id, d = 0; id && d < 6; id = parent.get(id), d++) { const f = byId.get(id).callFrame; chain.push(f.functionName + '@' + f.url.slice(-50) + ':' + f.lineNumber) } return { hits: n.hitCount, chain } }).sort((a, b) => b.hits - a.hits).slice(0, 4)
     result.heavyChains = heavy
     result.topSelfMs = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => [Math.round(v), k])
+  }
+  if (process.env.PERF_WIZARD) {
+    const states = []
+    for (const f of page.frames()) { const t = await f.locator('#step').textContent({ timeout: 500 }).catch(() => null); if (t) states.push(t) }
+    result.wizardFrames = states
+    console.log('PERF_WIZARD ' + JSON.stringify(states))
   }
   if (process.env.PERF_REVIEW) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })

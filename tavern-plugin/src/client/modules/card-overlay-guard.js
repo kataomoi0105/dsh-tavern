@@ -25,7 +25,15 @@ function tavernMarkCardFrameScripts(host, html, sessionId) {
     return { id: id, html: marked };
 }
 function tavernForgetCardFrame(host, id) {
-    if (id && host.__dshTavernCardFrames) host.__dshTavernCardFrames.sessions.delete(id);
+    if (id && host.__dshTavernCardFrames) { host.__dshTavernCardFrames.sessions.delete(id); if (host.__dshTavernCardFrames.popups) host.__dshTavernCardFrames.popups.delete(id); }
+}
+
+// A card frame that has a popup on the page must stay alive while the popup is there.
+function tavernCardFrameHasPopup(host, id) {
+    const nodes = id && host.__dshTavernCardFrames && host.__dshTavernCardFrames.popups && host.__dshTavernCardFrames.popups.get(id);
+    if (!nodes) return false;
+    for (const node of Array.from(nodes)) { if (node.isConnected) return true; nodes.delete(node); }
+    return false;
 }
 
 function createCardOverlayGuard(options) {
@@ -35,6 +43,7 @@ function createCardOverlayGuard(options) {
     if (!body) return { dispose: function () {} };
     const methods = ["appendChild", "append", "prepend", "insertBefore"];
     const natives = new Map();
+    let lastFrameId = 0;
     // Returns null (not from a card frame), "" (a card frame, owner unknown) or the
     // conversation of the frame named in the stack.
     function cardFrameSession() {
@@ -43,6 +52,7 @@ function createCardOverlayGuard(options) {
             ErrorType.stackTraceLimit = 60;
             const stack = String(new ErrorType().stack);
             const named = /dsh-card-frame-(\d+)\.js/.exec(stack);
+            lastFrameId = named ? Number(named[1]) : 0;
             if (named) return host.__dshTavernCardFrames?.sessions.get(Number(named[1])) || "";
             return /about:srcdoc/.test(stack) ? "" : null;
         }
@@ -106,6 +116,11 @@ function createCardOverlayGuard(options) {
             if (owner !== null) {
                 const sessionId = owner || selectedSession();
                 for (const node of Array.from(this.childNodes)) if (!before.has(node)) claim(sessionId, node);
+                if (lastFrameId && host.__dshTavernCardFrames) {
+                    const registry = host.__dshTavernCardFrames.popups || (host.__dshTavernCardFrames.popups = new Map());
+                    let popups = registry.get(lastFrameId);
+                    for (const node of Array.from(this.childNodes)) if (!before.has(node) && node.nodeType === 1 && !appMarked(node)) { if (!popups) registry.set(lastFrameId, popups = new Set()); popups.add(node); }
+                }
                 // A background conversation's frame raised it: keep it off the open one.
                 if (sessionId !== selectedSession() && claimed.has(sessionId)) hide(claimed.get(sessionId));
             }
