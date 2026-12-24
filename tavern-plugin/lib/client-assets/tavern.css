@@ -875,6 +875,8 @@ body.dsh-tavern-shell-active span:has(.dsh-tavern-hero-lockup) + span { display:
 .dsh-tavern-card-picker-title { font-size: var(--dsh-ui-fs-title); font-weight: 600; letter-spacing: -0.01em; color: var(--dsh-ui-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsh-tavern-card-picker-count { flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .dsh-tavern-card-picker-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+/* Touch: the picker's header buttons (导入人物卡, 导入存档, 关闭) reach 44px. */
+@media (pointer: coarse) { .dsh-tavern-card-picker-actions :is(button, .dsh-card-ui-btn) { min-height: 44px; min-width: 44px; } }
 .dsh-tavern-picker-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; margin-bottom: 8px; border-radius: var(--dsw-radius-md, 10px); background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l2); color: var(--dsw-alias-label-secondary); font-size: 12px; }
 .dsh-tavern-card-picker-help { margin: 4px 0 12px; color: var(--dsw-alias-text-l2); font-size: 13px; }
 .dsh-tavern-card-pick { width: 100%; padding: 9px; margin-top: 5px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
