@@ -6742,6 +6742,34 @@ body .dsh-tavern-picker-error { background: linear-gradient(color-mix(in srgb, v
 /* 跳到的楼层闪一下浅底（turn-rail.js 的 flash）：点歪了也一眼看出跳到了哪。 */
 [data-story-row][data-floor-flash] { border-radius: 10px; background-color: color-mix(in srgb, var(--dsh-tavern-accent) 9%, transparent); }
 /* 「回到刚才」：挂在刻度列下面 1.8 秒，误触一键回原处。 */
+/* 「查找楼层」：刻度列最上面的放大镜 + 它打开的面板（features/story-transcript-list.js 的 TavernFloorFinder）。
+   面板的底色与字色都取自同一组主题变量，任何皮肤下都不会深字配深底。 */
+.dsh-tavern-turn-rail-finder { flex: none; display: inline-flex; align-items: center; justify-content: center; align-self: flex-end; box-sizing: border-box; width: 26px; height: 26px; margin: 0 0 4px; padding: 0; border: 0; border-radius: 13px; background: none; color: var(--dsw-alias-label-tertiary, rgba(128, 128, 128, .8)); cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.dsh-tavern-turn-rail-finder:hover, .dsh-tavern-turn-rail-finder:focus-visible { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, .16)); outline: none; }
+.dsh-tavern-floor-finder-scrim { position: fixed; inset: 0; z-index: 8; background: transparent; }
+.dsh-tavern-floor-finder { position: fixed; z-index: 9; right: 52px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; width: min(340px, calc(100vw - 72px)); max-height: min(70vh, 520px); padding: 12px; border-radius: 14px; background: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base, #fff))); color: var(--dsw-alias-label-primary, #1b1b1b); box-shadow: 0 6px 28px rgba(0, 0, 0, .22); font-size: 14px; animation: dsh-tavern-menu-in 150ms var(--dsh-motion-ease-out); }
+.dsh-tavern-floor-finder input, .dsh-tavern-floor-finder button { font: inherit; color: inherit; }
+.dsh-tavern-floor-finder-jump { display: flex; align-items: center; gap: 8px; }
+.dsh-tavern-floor-finder-number { box-sizing: border-box; width: 76px; min-height: 40px; padding: 0 10px; border: 1px solid var(--dsw-alias-border-primary, rgba(128, 128, 128, .4)); border-radius: 10px; background: var(--dsw-alias-bg-base, transparent); font-size: 16px; text-align: center; }
+.dsh-tavern-floor-finder-total { flex: 1; min-width: 0; color: var(--dsw-alias-label-secondary, inherit); }
+.dsh-tavern-floor-finder-go, .dsh-tavern-floor-finder-latest { min-height: 40px; padding: 0 14px; border: 0; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+.dsh-tavern-floor-finder-go { background: var(--dsh-tavern-accent, #4b6bfb); color: var(--dsh-tavern-on-accent, #fff); }
+.dsh-tavern-floor-finder-go:disabled { opacity: .45; cursor: default; }
+.dsh-tavern-floor-finder-latest { background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, .16)); }
+.dsh-tavern-floor-finder-slider { width: 100%; margin: 0; height: 28px; accent-color: var(--dsh-tavern-accent, #4b6bfb); touch-action: pan-y; }
+.dsh-tavern-floor-finder-search { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--dsw-alias-border-primary, rgba(128, 128, 128, .4)); border-radius: 10px; background: var(--dsw-alias-bg-base, transparent); font-size: 16px; }
+.dsh-tavern-floor-finder-results { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
+.dsh-tavern-floor-finder-results button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.dsh-tavern-floor-finder-results button:hover, .dsh-tavern-floor-finder-results button:focus-visible { background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, .16)); outline: none; }
+.dsh-tavern-floor-finder-results b { flex: none; min-width: 2.4em; color: var(--dsw-alias-label-secondary, inherit); font-variant-numeric: tabular-nums; }
+.dsh-tavern-floor-finder-results span { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.dsh-tavern-floor-finder-results mark { background: color-mix(in srgb, var(--dsh-tavern-accent, #4b6bfb) 28%, transparent); color: inherit; border-radius: 3px; }
+.dsh-tavern-floor-finder-note { padding: 10px 8px; color: var(--dsw-alias-label-secondary, inherit); }
+/* 手机：面板贴屏幕上沿（软键盘从下面升起，不会盖住输入框和结果）。 */
+@media (max-width: 700px) {
+  .dsh-tavern-floor-finder { right: 8px; left: 8px; width: auto; top: calc(8px + env(safe-area-inset-top, 0px)); transform: none; max-height: min(62vh, 480px); }
+}
+:root[data-dsh-motion="reduced"] .dsh-tavern-floor-finder { animation: none; }
 .dsh-tavern-turn-rail-undo, .dsh-tavern-turn-rail-hint { position: fixed; z-index: 7; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--dsw-specific-input-major, var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-base))); color: var(--dsw-alias-label-primary); box-shadow: 0 2px 10px color-mix(in srgb, var(--dsw-alias-label-primary) 16%, transparent); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; animation: dsh-tavern-menu-in 150ms var(--dsh-motion-ease-out); }
 /* 「再点一下 · 第 N 楼」：只是提示，不吃点击，第二下照样落在刻度上。 */
 .dsh-tavern-turn-rail-hint { pointer-events: none; transform: translateY(-50%); color: var(--dsw-alias-label-secondary); }

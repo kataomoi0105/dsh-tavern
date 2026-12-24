@@ -1463,10 +1463,14 @@ function createTavernStoryTranscriptFeature(deps) {
 			if (!transcript || !Number.isInteger(transcript.from) || transcript.from <= 0) return
 			setRequested({ sessionId: sessionId, from: Math.max(0, transcript.from - 60) })
 		}, [sessionId, state.transcript])
+		const loadFrom = React.useCallback(function (from) {
+			if (Number.isSafeInteger(from) && from >= 0) setRequested({ sessionId: sessionId, from: from })
+		}, [sessionId])
 		return {
 			state: state,
 			historyFrom: historyFrom,
 			loadOlder: loadOlder,
+			loadFrom: loadFrom,
 			showPlayProcess: showPlayProcess && state.sessionId === sessionId,
 			showDamperStatus: showDamperStatus !== false
 		}
@@ -1555,6 +1559,177 @@ function createTavernStoryTranscriptFeature(deps) {
 			h('span', { style: ready ? { opacity: 0 } : undefined }, (globalThis.__dshTavernT?.("storyTranscriptList.0bd4a0aa") ?? "正在读取故事…")))
 	}
 
+	// 「查找楼层」：按楼号拖/输入，或搜这段对话里记得的字，直接去那一楼；不必一屏屏往上翻。
+	// 全文只在面板打开时读一次（historyFrom: 0），按版本缓存；跳到还没载入的楼层时，
+	// 把可见窗口的起点挪到那一楼附近，载入后由刻度列（modules/turn-rail.js）滚过去。
+	const floorIndexCache = new Map()
+	// 等待载入后再滚的目标：放在模块里而不是组件里，载入途中组件重挂也不会丢。
+	const floorJumpPending = new Map()
+	function floorSnippet(text, at, length) {
+		const start = Math.max(0, at - 18)
+		return (start > 0 ? '…' : '') + text.slice(start, at + length + 36).replace(/\s+/g, ' ')
+	}
+	function floorPlainText(message) {
+		const raw = typeof tavernStoryTranscriptMessageText === 'function' ? tavernStoryTranscriptMessageText(message) : ''
+		const stripped = typeof tavernStripHiddenProtocolBlocks === 'function' ? tavernStripHiddenProtocolBlocks(raw) : raw
+		return stripped.replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim()
+	}
+	function buildFloorIndex(transcript) {
+		const floors = []
+		let pendingUser = ''
+		let pendingAt = -1
+		for (const row of (transcript && transcript.messages) || []) {
+			if (!row || !row.message) continue
+			if (row.floorNo === null || row.floorNo === undefined) {
+				if (row.message.role === 'user') {
+					if (pendingAt < 0) pendingAt = row.absoluteIndex
+					pendingUser += (pendingUser ? '\n' : '') + floorPlainText(row.message)
+				}
+				continue
+			}
+			const body = floorPlainText(row.message)
+			floors[row.floorNo - 1] = {
+				floor: row.floorNo,
+				index: pendingAt >= 0 ? pendingAt : row.absoluteIndex,
+				text: pendingUser ? pendingUser + '\n' + body : body
+			}
+			pendingUser = ''
+			pendingAt = -1
+		}
+		return floors
+	}
+	function useFloorIndex(sessionId, revision, enabled) {
+		const [version, setVersion] = React.useState(0)
+		const cached = floorIndexCache.get(sessionId)
+		React.useEffect(function () {
+			if (!enabled || !sessionId) return undefined
+			const hit = floorIndexCache.get(sessionId)
+			if (hit && hit.revision === revision) return undefined
+			let alive = true
+			data.fetchStoryTranscript(sessionId, { historyFrom: 0 }).then(function (result) {
+				if (!result || !result.transcript) return
+				floorIndexCache.set(sessionId, { revision: revision, floors: buildFloorIndex(result.transcript) })
+				if (floorIndexCache.size > 4) floorIndexCache.delete(floorIndexCache.keys().next().value)
+				if (alive) setVersion(function (n) { return n + 1 })
+			}).catch(function () {})
+			return function () { alive = false }
+		}, [sessionId, revision, enabled])
+		return cached ? cached.floors : null
+	}
+	// 「加载更早」那一行：读者离它还有一屏多时就自动把更早的楼层读进来，往上翻不用再点按钮。
+	// 按钮留着（读取失败或没有 IntersectionObserver 时仍能手动点）。
+	function TavernOlderSentinel(props) {
+		const ref = React.useRef(null)
+		const latest = React.useRef(props)
+		latest.current = props
+		React.useEffect(function () {
+			const node = ref.current
+			if (!node || typeof IntersectionObserver !== 'function') return undefined
+			const root = typeof node.closest === 'function' ? node.closest('[data-conversation-scroll]') : null
+			const observer = new IntersectionObserver(function (entries) {
+				const hit = entries.some(function (entry) { return entry.isIntersecting })
+				if (hit && !latest.current.busy) latest.current.loadOlder()
+			}, { root: root, rootMargin: '900px 0px 0px 0px' })
+			observer.observe(node)
+			return function () { observer.disconnect() }
+		}, [props.busy])
+		return h('div', { ref: ref, className: 'dsh-tavern-story-transcript-row dsh-tavern-story-older' }, props.children)
+	}
+	function TavernFloorFinder(props) {
+		const sessionId = props.sessionId
+		const transcript = props.transcript
+		const [open, setOpen] = React.useState(false)
+		const [value, setValue] = React.useState('')
+		const [query, setQuery] = React.useState('')
+		const [needle, setNeedle] = React.useState('')
+		const total = Number(transcript && transcript.floorCount) || 0
+		const floors = useFloorIndex(sessionId, transcript && transcript.revision, open)
+		React.useEffect(function () {
+			function onToggle(event) {
+				const detail = event && event.detail ? event.detail : {}
+				if (detail.sessionId && String(detail.sessionId) !== sessionId) return
+				setOpen(function (was) { return !was })
+				if (Number.isInteger(detail.current) && detail.current > 0) setValue(String(detail.current))
+			}
+			window.addEventListener('dsh-tavern-floor-panel', onToggle)
+			return function () { window.removeEventListener('dsh-tavern-floor-panel', onToggle) }
+		}, [sessionId])
+		React.useEffect(function () { setOpen(false); setQuery(''); setNeedle('') }, [sessionId])
+		React.useEffect(function () {
+			const id = window.setTimeout(function () { setNeedle(query.trim()) }, 160)
+			return function () { window.clearTimeout(id) }
+		}, [query])
+		const jumpEvent = function (floor) {
+			window.dispatchEvent(new CustomEvent('dsh-tavern-story-floor-jump', { detail: { sessionId: sessionId, floor: floor } }))
+		}
+		// 目标楼层的窗口读进来之后再滚：窗口起点落到位，刻度列自己会重试到那一行画出来。
+		React.useEffect(function () {
+			const wait = floorJumpPending.get(sessionId)
+			if (!wait || !transcript || transcript.from > wait.from) return
+			floorJumpPending.delete(sessionId)
+			jumpEvent(wait.floor)
+		}, [transcript && transcript.from, transcript && transcript.revision])
+		function go(floor) {
+			if (!Number.isInteger(floor) || floor < 1 || !transcript) return
+			const target = Math.min(floor, total || floor)
+			setOpen(false)
+			const loadedFrom = transcript.floorOffset + 1
+			if (target >= loadedFrom || transcript.from <= 0) { jumpEvent(target); return }
+			const entry = floors && floors[target - 1]
+			// 还没有全文索引：楼层 N 的消息序号至少是 N-1，从那里往前留一点余量。
+			const from = Math.max(0, (entry ? entry.index : target - 1) - 6)
+			floorJumpPending.set(sessionId, { floor: target, from: from })
+			props.loadFrom(from)
+		}
+		const matches = React.useMemo(function () {
+			if (!needle || !floors) return []
+			const low = needle.toLowerCase()
+			const out = []
+			for (const entry of floors) {
+				if (!entry) continue
+				const at = entry.text.toLowerCase().indexOf(low)
+				if (at >= 0) out.push({ floor: entry.floor, at: at, text: entry.text })
+				if (out.length >= 60) break
+			}
+			return out
+		}, [needle, floors])
+		if (!open || !total || typeof ReactDOM === 'undefined' || !document.body) return null
+		const shown = Number(value) || 1
+		const close = function () { setOpen(false) }
+		const sheet = h('div', { className: 'dsh-tavern-floor-finder', role: 'dialog', 'aria-label': (globalThis.__dshTavernT?.("common.2096e45f") ?? "查找楼层"),
+			onKeyDown: function (event) { if (event.key === 'Escape') close() } },
+			h('div', { className: 'dsh-tavern-floor-finder-jump' },
+				h('input', { className: 'dsh-tavern-floor-finder-number', type: 'number', inputMode: 'numeric', min: 1, max: total, value: value,
+					placeholder: String(total), 'aria-label': (globalThis.__dshTavernT?.("storyTranscriptList.40d893d1") ?? "楼号"),
+					onChange: function (event) { setValue(event.target.value) },
+					onKeyDown: function (event) { if (event.key === 'Enter') go(Number(value)) } }),
+				h('span', { className: 'dsh-tavern-floor-finder-total' }, '/ ' + total),
+				h('button', { type: 'button', className: 'dsh-tavern-floor-finder-go', disabled: !Number(value),
+					onClick: function () { go(Number(value)) } }, (globalThis.__dshTavernT?.("storyTranscriptList.23926d61") ?? "前往")),
+				h('button', { type: 'button', className: 'dsh-tavern-floor-finder-latest',
+					onClick: function () { setOpen(false); jumpEvent('latest') } }, (globalThis.__dshTavernT?.("assetPackVoiceUi.7e805a12") ?? "最新"))),
+			total > 1 ? h('input', { className: 'dsh-tavern-floor-finder-slider', type: 'range', min: 1, max: total, step: 1, value: shown,
+				'aria-label': (globalThis.__dshTavernT?.("storyTranscriptList.40d893d1") ?? "楼号"),
+				onChange: function (event) { setValue(event.target.value) },
+				onPointerUp: function () { go(shown) },
+				onKeyUp: function (event) { if (event.key.indexOf('Arrow') === 0) go(shown) } }) : null,
+			h('input', { className: 'dsh-tavern-floor-finder-search', type: 'search', value: query, enterKeyHint: 'search',
+				placeholder: (globalThis.__dshTavernT?.("storyTranscriptList.57237a85") ?? "搜这段对话里的字"), 'aria-label': (globalThis.__dshTavernT?.("storyTranscriptList.57237a85") ?? "搜这段对话里的字"),
+				onChange: function (event) { setQuery(event.target.value) } }),
+			needle ? h('ul', { className: 'dsh-tavern-floor-finder-results' },
+				!floors ? h('li', { className: 'dsh-tavern-floor-finder-note' }, (globalThis.__dshTavernT?.("common.fcabadb2") ?? "正在读取…"))
+				: !matches.length ? h('li', { className: 'dsh-tavern-floor-finder-note' }, (globalThis.__dshTavernT?.("storyTranscriptList.c5d3aa44") ?? "没有找到"))
+				: matches.map(function (match) {
+					const snippet = floorSnippet(match.text, match.at, needle.length)
+					const hit = snippet.toLowerCase().indexOf(needle.toLowerCase())
+					return h('li', { key: match.floor }, h('button', { type: 'button', onClick: function () { go(match.floor) } },
+						h('b', null, String(match.floor)),
+						h('span', null, hit < 0 ? snippet : [snippet.slice(0, hit), h('mark', { key: 'm' }, snippet.slice(hit, hit + needle.length)), snippet.slice(hit + needle.length)])))
+				})) : null)
+		return ReactDOM.createPortal(h(React.Fragment, null,
+			h('div', { className: 'dsh-tavern-floor-finder-scrim', onPointerDown: close }), sheet), document.body)
+	}
+
 	function TavernStoryTranscriptContent(props) {
 		const state = props.state
 		const transcript = props.transcript || state.transcript
@@ -1569,10 +1744,11 @@ function createTavernStoryTranscriptFeature(deps) {
 		const scene = transcript || state.status === 'idle' || state.status === 'loading'
 			? h(StoryLoading, { key: props.sessionId, sessionId: props.sessionId, ready: Boolean(transcript) }) : null
 		if (!transcript && (scene || error)) return h(React.Fragment, null, scene, error)
-		const older = transcript && transcript.from > 0 ? h('div', { className: 'dsh-tavern-story-transcript-row dsh-tavern-story-older' },
+		const older = transcript && transcript.from > 0 ? h(TavernOlderSentinel, { loadOlder: props.loadOlder, busy: state.status === 'refreshing' },
 			h('button', { type: 'button', className: 'dsh-tavern-btn', disabled: state.status === 'refreshing', onClick: props.loadOlder },
 				state.status === 'refreshing' ? (globalThis.__dshTavernT?.("storyTranscriptList.2358991e") ?? "正在加载更早…") : (globalThis.__dshTavernT?.("storyTranscriptList.b6cea080") ?? "加载更早"))) : null
 		return h(React.Fragment, null, scene, error, older,
+			props.loadFrom && transcript ? h(TavernFloorFinder, { sessionId: props.sessionId, transcript: transcript, loadFrom: props.loadFrom }) : null,
 			h(TavernStoryTranscriptList, { transcript: transcript, partial: props.partial, running: props.running,
 				runningCalls: props.runningCalls, pendingInputs: props.pendingInputs, emptyLabel: props.emptyLabel, sessionId: props.sessionId, view: props.view,
 				executeSlash: props.executeSlash, frameOwner: props.frameOwner, loadImage: props.loadImage, renderFactorySlot: props.renderFactorySlot,
@@ -1597,6 +1773,7 @@ function createTavernStoryTranscriptFeature(deps) {
 			state: controller.state,
 			historyFrom: controller.historyFrom,
 			loadOlder: controller.loadOlder,
+			loadFrom: controller.loadFrom,
 			showPlayProcess: controller.showPlayProcess,
 			showDamperStatus: props.showDamperStatus !== undefined ? props.showDamperStatus : controller.showDamperStatus,
 			transcript: props.transcript || controller.state.transcript,
@@ -1684,6 +1861,7 @@ function createTavernStoryTranscriptFeature(deps) {
 			state: state,
 			historyFrom: controller.historyFrom,
 			loadOlder: controller.loadOlder,
+			loadFrom: controller.loadFrom,
 			showPlayProcess: controller.showPlayProcess,
 			showDamperStatus: controller.showDamperStatus,
 			transcript: transcript,
