@@ -674,6 +674,12 @@ button.fork-help-tip-face{min-height:0!important;height:20px;min-width:20px;padd
 .dsh-wbd-entry.is-drag{opacity:.4}
 .ap-empty{padding:16px;color:var(--fork-ink-2);text-align:center}
 .wbx-bar>i.wbx-seg{display:block;min-width:4px}
+body.demo-after .demo-tabroot .demo-sw::after{left:3px;top:3px;width:18px;height:18px;transform:none}
+body.demo-after .demo-tabroot .demo-sw[aria-checked=true]::after{transform:translateX(16px)}
+body:not(.demo-after) .demo-tabroot .dsh-tavern-wblib-row{flex-wrap:wrap;row-gap:2px}
+body:not(.demo-after) .demo-tabroot .dsh-tavern-wblib-row>.ap-pack-title{flex:1 1 120px;min-width:0;flex-wrap:wrap}
+body.demo-after .wbx-btn{white-space:nowrap}
+body.demo-after .wbx-grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))!important}
 `);
 
   DemoTabs.register({

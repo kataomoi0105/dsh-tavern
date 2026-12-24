@@ -70,9 +70,8 @@
   D.afterCss(`
 body.demo-after .pg{padding:8px 16px 32px;font-size:14px}
 body.demo-after .pg-head h3{font-size:18px}
-body.demo-after .pg-sw{width:52px;height:32px;border-radius:16px}
-body.demo-after .pg-sw::after{width:26px;height:26px;top:3px;left:3px}
-body.demo-after .pg-sw[aria-checked=true]::after{transform:translateX(20px)}
+body.demo-after .pg-sw{width:52px;height:32px;min-width:52px;min-height:32px;box-sizing:border-box;border-radius:16px;background:var(--dsw-alias-border-l2,#c9c2b8)}body.demo-after .pg-sw[aria-checked=true]{background:var(--dsh-ui-accent,#b8553f)}body[data-ds-dark-theme].demo-after .pg-sw[aria-checked=false]{background:#4a4642}
+body.demo-after .demo-tabroot .pg-sw::after{width:26px!important;height:26px!important;top:3px!important;left:3px!important;transform:none!important}body.demo-after .demo-tabroot .pg-sw[aria-checked=true]::after{transform:translateX(20px)!important}
 body.demo-after .pg-seg button,body.demo-after .pg-btn,body.demo-after .pg-pill,body.demo-after .pg-chip{min-height:44px}
 body.demo-after .pg-btn,body.demo-after .pg-pill{font-size:14px;padding:8px 14px;border-radius:12px}
 body.demo-after .pg-chip{border-radius:22px;padding:8px 14px;font-size:14px}

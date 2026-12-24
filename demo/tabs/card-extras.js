@@ -28,7 +28,8 @@
   D.afterCss(`body.demo-after .fork-scripts-tab{max-width:720px;margin:0 auto;padding:16px}
 body.demo-after .fork-scripts-row{padding:6px 12px;min-height:56px;border-radius:14px}
 body.demo-after .fork-scripts-open{min-height:44px}
-body.demo-after .fork-scripts-row .dsh-tavern-settings-switch{min-width:48px;min-height:44px;display:inline-flex;align-items:center}
+body.demo-after .fork-scripts-row .dsh-tavern-settings-switch{flex:none;position:relative}
+body.demo-after .fork-scripts-row .dsh-tavern-settings-switch::before{content:"";position:absolute;inset:-10px -4px}
 body.demo-after .fork-scripts-row.is-off{background:var(--dsh-ui-surface-sunken,rgba(127,127,127,.08))}
 body.demo-after .fork-scripts-state{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 body.demo-after .fork-scripts-state::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dsh-ui-success,#2e9e5b)}
@@ -83,7 +84,8 @@ body.demo-after .fork-scripts-row.is-off .fork-scripts-state::before{background:
 body.demo-after .dm-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 body.demo-after .dm-sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 6px}
 body.demo-after .dm-sec h4{margin:0;font-size:15px}
-body.demo-after .dm-btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--dsh-ui-border,rgba(0,0,0,.14));background:var(--dsh-ui-surface,#fff);color:var(--dsh-ui-text,#222);font:inherit;cursor:pointer;transition:transform .12s}
+body.demo-after .dsh-tavern-card-memory .dsh-tavern-memory-actions input{min-height:44px;border-radius:12px;padding:0 12px}
+body.demo-after .dm-btn{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--dsh-ui-border,rgba(0,0,0,.14));background:var(--dsh-ui-surface,#fff);color:var(--dsh-ui-text,#222);font:inherit;cursor:pointer;transition:transform .12s}
 body.demo-after .dm-btn:active{transform:scale(.97)}
 body.demo-after .dm-btn.is-primary{background:var(--dsh-ui-accent,#b5502f);color:var(--dsh-ui-on-accent,#fff);border-color:transparent}
 body.demo-after .dm-btn.is-danger{color:var(--dsh-ui-error,#c0392b)}

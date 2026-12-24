@@ -99,20 +99,7 @@
     const v = s.mvu;
     body.append(h('div', 'fork-status-card', null, h('div', 'dm-mvu-bar', null,
       Object.entries(v).map(([k, val]) => h('span', null, k + ' ', h('b', null, String(val)))))));
-    // script progress (real: ScriptNavigation, 剧本进度 — block list / 跳到第 N 块 / 每轮推进字数)
-    const total = 12, from = Math.max(1, Math.min(total - 3, s.scriptCursor - 1)), to = Math.min(total, from + 3);
-    const goTo = n => { s.scriptCursor = Math.max(1, Math.min(total, n)); s.scriptNote = '下一轮从第 ' + s.scriptCursor + ' 块继续。'; ctx.rerender(); };
-    const jump = h('input', { type: 'number', min: 1, max: total, step: 1, 'aria-label': '跳到第几块', placeholder: String(s.scriptCursor) });
-    body.append(section(ctx, 'script', '剧本进度', h('span', 'fork-status-count', null, s.scriptCursor + ' / ' + total),
-      h('div', 'dm-pad', null,
-        h('div', null, null, Array.from({ length: to - from + 1 }, (_, k) => from + k).map(n => h('div', 'fork-status-card', { style: { padding: '8px', marginBottom: '6px' } },
-          h('div', 'dm-row', null, h('span', null, '第 ' + n + ' 块', n === s.scriptCursor ? h('span', 'dsh-script-nav-badge', null, ' 当前') : null),
-            n === s.scriptCursor ? h('span', 'dsh-script-nav-here', null, '下一轮从这里继续') : h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => goTo(n) }, '从这里继续'))))),
-        s.scriptNote ? h('p', { role: 'status', style: { fontSize: '12px', opacity: .8 } }, s.scriptNote) : null,
-        h('div', 'dm-row', null, h('button', { type: 'button', disabled: from <= 1, onclick: () => goTo(from - 4) }, '‹ 上一页'),
-          h('span', null, h('label', null, '跳到第 ', jump, ' 块'), ' ', h('button', { type: 'button', onclick: () => { const v = Number(jump.value); if (v >= 1 && v <= total) goTo(v); else ctx.toast('请输入 1–' + total + ' 的整数'); } }, '跳转'), ' ', h('button', { type: 'button', onclick: () => ctx.toast('已回到当前') }, '回到当前')),
-          h('button', { type: 'button', disabled: to >= total, onclick: () => goTo(to + 1) }, '下一页 ›')),
-        h('details', null, null, h('summary', null, '每轮推进字数：500'), h('p', { style: { fontSize: '12px', opacity: .75 } }, '可填 100–10000。保存后当前局下一轮生效，新建剧本会话也会沿用，已读到的位置不变。')))));
+    body.append(scriptNav(ctx, A));
     // story graph summary
     body.append(section(ctx, 'graph', '剧情图', h('span', 'fork-status-count', null, G.visited.length + ' / ' + G.nodes.length + ' 阶段'),
       h('div', 'dsh-sg-summary-card', null,
@@ -147,6 +134,69 @@
     if (A) { aside.append(h('div', 'dm-st-top', null, links, settleDot)); } else body.prepend(links);
     aside.append(body);
     root.append(h('div', 'fork-tab-scroll', null, aside));
+  }
+
+  // ---------- 剧本进度 (real: ScriptNavigation in src/client/script-navigation.js; in-memory mock) ----------
+  const CHUNKS = [
+    '雾港的冬天来得早。十一月刚过一半，码头上的煤气灯便从下午四点起亮，灯罩里的火苗被潮气压得发蓝。侦探社在三楼，楼梯第七级会响。',
+    '委托人是在雨夜到的。她没有带伞，大衣下摆滴着水，怀里抱着一只旧皮箱，像抱着一个睡着的孩子。「我想请你们找一个人。」她说。',
+    '皮箱里没有信，只有一张褪色的船票和半枚铜纽扣。船票的目的地被烟熏黑了，只能辨出「白鹭」两个字。老板娘把纽扣举到灯下，皱了皱眉。',
+    '第二天清晨，你沿着栈桥走向十七号仓库。海雾很浓，脚步声像是被谁吞掉了一半。仓库门锁完好，门缝里却渗出一线暖黄的光。',
+    '仓库里有人生过火。灰烬还是温的，旁边摆着三只空茶杯，其中一只的杯沿留着淡红色的唇印。墙角堆着没拆封的木箱，箱盖上盖着「白鹭号」的印章。',
+    '守夜人老周从阴影里走出来，手里提着马灯。「这里半年没人来了，」他说，「可上周起，每到后半夜就有人在里面走动。」他没有看你的眼睛。',
+    '你翻开最底下的木箱，里面是一叠航海日志。最后一页被撕掉了，撕口很新。页脚用铅笔写着一行小字：「别相信港务长。」',
+    '回到侦探社时天已经黑透。老板娘把日志摊在桌上，用放大镜一页页对照。「字迹有两种，」她说，「后半本是另一个人补写的。」',
+    '委托人的住处在旧城区。门牌号对得上，门却是虚掩的。屋里的陈设整齐得过分，茶几上放着一只和仓库里一模一样的茶杯，杯底还有水。',
+    '壁橱后面藏着一道窄门。门后是向下的石阶，空气里有潮湿的铁锈味。你数到第三十一级时，脚下传来了海浪拍打石壁的闷响。',
+    '石阶尽头是一间半淹没的船坞。一艘没有挂旗的小艇系在木桩上，艇里放着另一半铜纽扣，与你口袋里的那半严丝合缝。',
+    '港务长站在船坞入口，身后是两名沉默的水手。「你比我想的来得快，」他说，「不过既然来了，不妨听我把「白鹭」的故事讲完。」',
+  ];
+  function sn(ctx) {
+    const s = st(ctx);
+    return s.sn = s.sn || { cursor: 2, pos: null, chunkSize: 500, draft: null, notice: '', error: '', chunkError: '', open: {}, pending: '', settingsOpen: false };
+  }
+  function scriptNav(ctx, A) {
+    const S = sn(ctx), total = CHUNKS.length;
+    const sec = h('section', 'dsh-tavern-status-section dsh-script-nav' + (A ? ' dm-script-nav' : ''), { 'aria-label': '剧本块列表' });
+    const winFrom = () => { const pos = S.pos == null ? S.cursor + 1 : S.pos; return Math.max(1, Math.min(total - 3, pos - 1)); };
+    const draw = () => {
+      const from = winFrom(), to = Math.min(total, from + 3), current = S.cursor + 1;
+      const chunkSize = S.draft == null ? String(S.chunkSize) : S.draft, changed = Number(chunkSize) !== S.chunkSize;
+      const point = n => { S.cursor = n - 1; S.notice = '下一轮从第 ' + (S.cursor + 1) + ' 块继续。'; S.error = ''; S.pos = n; draw(); };
+      const load = n => { S.pos = n == null ? null : Math.max(1, Math.min(total, n)); S.error = ''; if (n == null) S.pending = ''; draw(); };
+      const jumpIn = h('input', { type: 'number', min: 1, max: total, step: 1, 'aria-label': '剧本块号', value: S.pending !== '' ? S.pending : String(current), onchange: e => { S.pending = e.target.value; } });
+      const jump = e => { e.preventDefault(); const v = jumpIn.value.trim() === '' ? current : Number(jumpIn.value); if (!Number.isSafeInteger(v) || v < 1 || v > total) { S.error = '请输入 1–' + total + ' 的块号'; draw(); return; } S.pending = String(v); load(v); };
+      const save = e => { e.preventDefault(); const v = Number(chunkSize); if (!Number.isSafeInteger(v) || v < 100 || v > 10000) { S.chunkError = '请输入 100–10000 的整数'; S.settingsOpen = true; draw(); return; } S.chunkSize = v; S.draft = null; S.chunkError = ''; S.notice = '已保存为用户默认值，下一轮生效。'; draw(); };
+      const items = [];
+      for (let n = from; n <= to; n++) {
+        const txt = CHUNKS[n - 1], isCur = n === current;
+        items.push(h('details', 'dsh-script-nav-item', { 'aria-current': isCur ? 'step' : null, open: !!S.open[n], ontoggle: e => { S.open[n] = e.target.open; } },
+          h('summary', null, h('span', 'dsh-script-nav-number', null, String(n).padStart(2, '0')), isCur ? h('span', 'dsh-script-nav-badge', null, '当前') : null, h('span', 'dsh-script-nav-preview', null, txt.replace(/\s+/g, ' ').trim())),
+          h('div', 'dsh-tavern-script-chunk-text', null, txt),
+          isCur ? h('p', 'dsh-script-nav-here', null, '下一轮从这里继续') : h('button', { type: 'button', class: 'dsh-script-nav-choose', 'aria-label': '从第 ' + n + ' 块继续', onclick: () => point(n) }, '从这里继续')));
+      }
+      sec.textContent = '';
+      sec.append(...[
+        h('div', 'dsh-script-nav-head', null, h('div', 'dsh-tavern-status-label', null, '剧本进度'), h('span', 'dsh-script-nav-count', null, '第 ' + current + ' / ' + total + ' 块')),
+        h('div', 'dsh-script-nav-progress', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': S.cursor }, h('span', null, { style: { width: Math.round(S.cursor / total * 100) + '%' } })),
+        S.error ? h('p', { role: 'alert' }, S.error) : null,
+        S.notice ? h('p', { role: 'status', class: 'dsh-script-nav-notice' }, S.notice) : null,
+        h('div', 'dsh-script-nav-list', null, items),
+        h('div', 'dsh-script-nav-pages', null,
+          h('button', { type: 'button', disabled: from <= 1, onclick: () => load(Math.max(1, from - 4)) }, '‹ 上一页'),
+          h('form', 'dsh-script-nav-jump', { onsubmit: jump }, h('label', null, '跳到第', jumpIn, '块'), h('button', { type: 'button', onclick: () => load(null) }, '回到当前')),
+          h('button', { type: 'button', disabled: to >= total, onclick: () => load(Math.min(total, to + 4)) }, '下一页 ›')),
+        h('details', 'dsh-script-nav-settings', { open: S.settingsOpen, ontoggle: e => { S.settingsOpen = e.target.open; } },
+          h('summary', null, '每轮推进字数：' + S.chunkSize + (changed ? '（有未保存的修改）' : '')),
+          h('form', 'dsh-script-nav-toolbar', { onsubmit: save },
+            h('input', { type: 'number', min: 100, max: 10000, step: 1, 'aria-label': '每轮推进字数', value: chunkSize, oninput: e => { S.draft = e.target.value; S.chunkError = ''; }, onchange: () => draw() }),
+            h('button', { type: 'submit', disabled: !changed }, '保存')),
+          S.chunkError ? h('p', { role: 'alert' }, S.chunkError) : null,
+          h('p', 'dsh-script-nav-hint', null, '可填 100–10000。保存后当前局下一轮生效，新建剧本会话也会沿用，已读到的位置不变。')),
+      ].filter(Boolean));
+    };
+    draw();
+    return sec;
   }
   function runSettle(ctx, _) {
     const s = st(ctx); s.settle = 'running'; ctx.rerender();
@@ -373,7 +423,7 @@
       h('button', { type: 'button', class: 'dsh-sg-current-pill', onclick: () => { s.sel = G.current; ctx.rerender(); } }, h('span', 'dsh-sg-dot'), nodeById[G.current].title),
       h('span', 'dsh-sg-live-stat', null, '已访 ' + G.visited.length + ' / ' + G.nodes.length)),
       h('div', 'dsh-sg-trail', null, h('span', 'dsh-sg-trail-label', null, '轨迹:'), G.visited.flatMap((id, i) => [i ? h('span', 'dsh-sg-trail-arrow', null, '→') : null, h('button', { type: 'button', class: 'dsh-sg-trail-chip' + (id === s.sel ? ' is-active' : ''), onclick: () => { s.sel = id; ctx.rerender(); } }, nodeById[id].title)]))) : null;
-    const zoomBar = A ? h('div', 'dm-zoom', null, [['−', () => zoom(s, .8)], ['＋', () => zoom(s, 1.25)], ['适应', () => { s.view = fitView(vp); }]].map(([l, f]) => h('button', { type: 'button', 'aria-label': l, onclick: () => { f(); applyView(stage, s); } }, l))) : null;
+    const zoomBar = A ? h('div', 'dm-zoom', null, [['−', () => zoom(s, .8)], ['＋', () => zoom(s, 1.25)], ['适应', () => { s.panned = false; s.view = fitView(vp); }]].map(([l, f]) => h('button', { type: 'button', 'aria-label': l, onclick: () => { f(); applyView(stage, s); } }, l))) : null;
     const map = h('section', 'dsh-sg-map-section', null, h('div', 'dsh-sg-map-bar', null,
       h('div', 'dsh-sg-map-title', null, h('strong', null, '阶段图谱'), A ? null : h('span', 'dsh-sg-map-hint', null, '点击任意节点查看其世界书与准入条件')),
       h('button', { type: 'button', class: 'dsh-sg-global-pill' + (s.sel === '__global__' ? ' is-selected' : ''), onclick: () => { s.sel = '__global__'; s.tab = 'worldbook'; if (A) s.sheet = true; ctx.rerender(); } }, '全局世界书（1 本 · 1 条）')),
@@ -385,15 +435,20 @@
       shell.append(sheet);
     } else shell.append(insp);
     root.append(h('div', 'fork-tab-scroll dsh-sg-panel', null, shell));
-    if (A) { if (!s.fitted) { s.view = fitView(vp); s.fitted = true; } applyView(stage, s); }
+    if (A) {
+      const refit = () => { if (s.panned || !vp.clientWidth) return; s.view = fitView(vp); vp.style.height = Math.ceil(GH * s.view.k + 8) + 'px'; vp.style.minHeight = '0'; applyView(stage, s); };
+      if (!s.fitted) { s.fitted = true; s.view = fitView(vp); }
+      applyView(stage, s); refit();
+      if (window.ResizeObserver) { const ro = new ResizeObserver(refit); ro.observe(vp); }
+    }
   }
   function fitView(vp) { const w = vp.clientWidth || 330; const k = Math.min(1, (w - 8) / GW); return { x: Math.max(0, (w - GW * k) / 2), y: 0, k }; }
-  function zoom(s, f) { s.view.k = Math.min(2, Math.max(.5, s.view.k * f)); }
+  function zoom(s, f) { s.panned = true; s.view.k = Math.min(2, Math.max(.5, s.view.k * f)); }
   function applyView(stage, s) { stage.style.transform = `translate(${s.view.x}px,${s.view.y}px) scale(${s.view.k})`; stage.style.transformOrigin = '0 0'; }
   function attachPan(vp, stage, s) {
     let d = null;
     vp.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, vx: s.view.x, vy: s.view.y, moved: false }; });
-    vp.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return; d.moved = true; s._moved = true; s.view.x = d.vx + dx; s.view.y = d.vy + dy; applyView(stage, s); });
+    vp.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.hypot(dx, dy) < 6) return; d.moved = true; s._moved = true; s.panned = true; s.view.x = d.vx + dx; s.view.y = d.vy + dy; applyView(stage, s); });
     const end = () => { if (d && d.moved) setTimeout(() => { s._moved = false; }, 0); d = null; };
     vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end); vp.addEventListener('pointerleave', end);
     vp.addEventListener('wheel', e => { e.preventDefault(); zoom(s, e.deltaY < 0 ? 1.1 : .9); applyView(stage, s); }, { passive: false });
@@ -545,19 +600,17 @@ body.demo-after .dm-sel{min-height:44px}body.demo-after .dm-swl{height:28px;widt
 body.demo-after .dsh-session-settings .dsh-tavern-settings-row{min-height:52px}
 body.demo-after .ap-stage.dsh-session-settings .ap-section{margin:12px 0;padding:4px 16px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px}
 body.demo-after .dsh-session-bar{position:sticky;top:0;z-index:3;background:var(--dsw-alias-bg-base);padding:8px 0}
-body.demo-after .dm-sg-after{width:100%;box-sizing:border-box}body.demo-after .dm-sg-after,body.demo-after .dm-sg-after>*,body.demo-after .dm-sg-after .dm-vpwrap{min-width:0}body.demo-after .dm-sg-after .dm-vpwrap{position:relative}
+body.demo-after .dm-sg-after{width:100%;box-sizing:border-box}body.demo-after .dm-sg-after,body.demo-after .dm-sg-after>*,body.demo-after .dm-sg-after .dm-vpwrap{min-width:0}body.demo-after .dm-sg-after .dm-vpwrap{position:relative;display:flex;flex-direction:column}
 body.demo-after .dm-sg-after .dsh-sg-graph-viewport{overflow:hidden;touch-action:none;height:46vh;min-height:300px;border-radius:14px;border:1px solid var(--dsw-alias-border-l2);cursor:grab}
 body.demo-after .dm-sg-after .dsh-sg-graph-stage{will-change:transform}
-body.demo-after .dm-zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
+body.demo-after .dm-zoom{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
 body.demo-after .dm-zoom button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit}
 body.demo-after .dm-sg-after .dsh-sg-node{min-height:44px}
-body.demo-after .dm-sheet{position:sticky;bottom:0;z-index:4;margin-top:12px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:18px 18px 0 0;max-height:34vh;overflow:hidden;transition:transform .2s}
-body.demo-after .dm-sheet.is-open{max-height:62vh;overflow:auto}
-body.demo-after .dm-sheet:not(.is-open) .dsh-sg-tab-body,body.demo-after .dm-sheet:not(.is-open) .dsh-sg-tabs{display:none}
-body.demo-after .dm-sheet-grab{display:block;width:100%;min-height:44px;background:none;border:0;cursor:pointer}
+body.demo-after .dm-sheet{position:static;margin-top:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:14px;min-width:0}
+body.demo-after .dm-sheet-grab{display:none;width:100%;min-height:44px;background:none;border:0;cursor:pointer}
 body.demo-after .dm-sheet-grab span{display:block;width:40px;height:4px;border-radius:2px;margin:0 auto;background:var(--dsw-alias-border-l1)}
-@media(min-width:1024px){body.demo-after .dm-sg-after{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}body.demo-after .dm-sg-after>header,body.demo-after .dm-sg-after>.dsh-sg-live-bar{grid-column:1/-1}
-body.demo-after .dm-sheet{position:sticky;top:0;max-height:none;border-radius:14px;margin:0}body.demo-after .dm-sheet-grab{display:none}body.demo-after .dm-sheet:not(.is-open) .dsh-sg-tab-body,body.demo-after .dm-sheet:not(.is-open) .dsh-sg-tabs{display:block}}
+body.demo-after .dsh-sg-panel{container-type:inline-size;container-name:sgp}
+@container sgp (min-width:760px){body.demo-after .dm-sg-after{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}body.demo-after .dm-sg-after>header,body.demo-after .dm-sg-after>.dsh-sg-live-bar{grid-column:1/-1}body.demo-after .dm-sheet{position:sticky;top:0}}
 body.demo-after .dsh-tavern-transfer-bar.dm-sticky{position:sticky;bottom:0;background:var(--dsw-alias-bg-base);padding:12px;border-top:1px solid var(--dsw-alias-border-l2);z-index:3}
 body.demo-after .dsh-tavern-transfer-part{min-height:52px}body.demo-after .dsh-tavern-transfer-part input[type=checkbox]{width:22px;height:22px}
 body.demo-after .dsh-tavern-transfer-mode{min-height:44px}
@@ -565,6 +618,12 @@ body.demo-after .dsh-tavern-transfer-mode{min-height:44px}
 
   DemoTabs.register({ id: 'status', title: '酒馆状态', render: renderStatus });
   DemoTabs.css(`
+.dsh-sg-panel{min-width:0}.dsh-sg-shell{width:100%;box-sizing:border-box;min-width:0}.dsh-sg-shell>*{min-width:0;max-width:100%}
+.dsh-sg-header,.dsh-sg-header-main,.dsh-sg-header-actions,.dsh-sg-title-line{min-width:0}.dsh-sg-header{flex-wrap:wrap}.dsh-sg-header-actions{flex-wrap:wrap}.dsh-sg-header-actions select{max-width:100%;min-width:0}
+.dsh-sg-map-title,.dsh-sg-live-row,.dsh-sg-trail{min-width:0;flex-wrap:wrap}.dsh-sg-inspector{min-width:0;box-sizing:border-box}.dsh-sg-inspector *{min-width:0}
+.dsh-sg-wb-toolbar,.dsh-sg-filter-row,.dsh-sg-segmented{max-width:100%;box-sizing:border-box}.dsh-sg-segmented{flex-wrap:wrap}.dsh-sg-filter-row input{flex:1 1 100%;min-width:0;box-sizing:border-box;max-width:100%}
+.dsh-sg-tabs{flex-wrap:wrap;max-width:100%}.dsh-sg-entry-body,.dsh-sg-entry-body.is-code{white-space:pre-wrap;overflow-wrap:anywhere}
+.dsh-sg-graph-viewport{max-width:100%;overflow-y:hidden}
 body:not(.demo-after) .dsh-session-settings{font-size:12px;padding:0 4px}
 body:not(.demo-after) .dsh-session-settings .dsh-session-bar{margin:0 0 6px!important;font-size:11px;color:var(--dsh-ui-text-muted,#777);display:flex;justify-content:space-between;align-items:center}
 body:not(.demo-after) .dsh-session-settings .dm-help{width:12px;height:12px;min-width:0;padding:0;border:0;background:none;font-size:9px;color:#999;margin-left:6px}
@@ -614,4 +673,29 @@ body.demo-after .dm-after-status .fork-status-section>header h3{color:var(--dsw-
 body.demo-after .dm-after-status .fork-status-section>:not(header){margin:0 12px 12px}
 body.demo-after .dm-after-status .fork-status-alert,body.demo-after .dm-after-status .fork-status-card{margin:8px 12px}
 body.demo-after .dm-after-status .dm-pad{padding:0}
+`);
+DemoTabs.afterCss(`
+body.demo-after .dm-script-nav{margin:8px 12px;padding:12px 14px;border:1px solid var(--dsw-alias-border-l2);border-radius:14px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-sizing:border-box}
+body.demo-after .dm-script-nav .dsh-tavern-status-label{font-size:15px;font-weight:600;color:var(--dsw-alias-label-primary)}
+body.demo-after .dm-script-nav .dsh-script-nav-progress{height:6px;border-radius:3px}
+body.demo-after .dm-script-nav .dsh-script-nav-item{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;margin-bottom:8px;overflow:hidden;background:var(--dsw-alias-bg-base)}
+body.demo-after .dm-script-nav .dsh-script-nav-list{border-top:0}
+body.demo-after .dm-script-nav .dsh-script-nav-item>summary{min-height:44px;padding:8px 12px;box-sizing:border-box}
+body.demo-after .dm-script-nav button,body.demo-after .dm-script-nav input{min-height:44px;border-radius:10px;font-size:14px;padding:0 14px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);box-sizing:border-box;appearance:none;-webkit-appearance:none}
+body.demo-after .dm-script-nav input{width:72px;padding:0 8px;text-align:center;font-size:16px;-moz-appearance:textfield}
+body.demo-after .dm-script-nav .dsh-script-nav-toolbar input{width:110px}
+body.demo-after .dm-script-nav button:disabled{opacity:.4}
+body.demo-after .dm-script-nav .dsh-script-nav-choose{margin:0 12px 12px auto;color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary)}
+body.demo-after .dm-script-nav .dsh-script-nav-toolbar button[type=submit]:not(:disabled){background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:#fff}
+body.demo-after .dm-script-nav .dsh-script-nav-pages{gap:8px}
+body.demo-after .dm-script-nav .dsh-script-nav-jump{flex-wrap:wrap}
+body.demo-after .dm-script-nav .dsh-script-nav-settings>summary{min-height:44px;display:flex;align-items:center}
+body.demo-after .dm-script-nav button:active{transform:scale(.97)}
+body.demo-after .dm-script-nav .dsh-script-nav-badge{background:var(--dsw-alias-brand-primary);color:#fff}
+`);
+DemoTabs.css(`
+.dsh-script-nav-pages button,.dsh-script-nav-toolbar button{white-space:nowrap}.dsh-script-nav{box-sizing:border-box;max-width:100%}
+`);
+DemoTabs.css(`
+.dsh-tavern-transfer-part-head{flex-wrap:wrap}.dsh-tavern-transfer-part-main{flex:1 1 150px;min-width:0}.dsh-tavern-transfer-part-side{margin-left:auto}
 `);

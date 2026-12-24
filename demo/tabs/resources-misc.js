@@ -287,7 +287,14 @@ body.demo-after .dm-search, body.demo-after .dm-select, body.demo-after .dsh-tav
 body.demo-after .dsh-tavern-prompt-state.is-toggle { min-height: 44px; min-width: 44px; }
 body.demo-after .dsh-tavern-wblib-row { min-height: 60px; }
 body.demo-after .dm-toolbar .dm-search { flex: 1 1 100%; }
-body.demo-after .dm-toolbar .dm-select { flex: 1 1 0; min-width: 0; }
+body.demo-after .dm-toolbar .dm-select { flex: 1 1 88px; min-width: 88px; }
+body.demo-after .dm-toolbar .dsh-tavern-btn { white-space: nowrap; flex: none; }
+body.demo-after .dm-seg-b { min-width: 0; padding: 0 4px; font-size: 13px; white-space: nowrap; }
+body.demo-after .dm-seg-n { margin-left: 4px; padding: 1px 5px; }
+body.demo-after .dm-desc { max-width: 100%; }
+body.demo-after .dsh-tavern-wblib-row { flex-wrap: wrap; row-gap: 2px; }
+body.demo-after .dsh-tavern-wblib-row > .ap-pack-title { flex: 1 1 120px; min-width: 0; }
+body.demo-after .dsh-tavern-wblib-where, body.demo-after .dsh-tavern-wblib-count { white-space: nowrap; }
 body.demo-after .dsh-tavern-script-row { flex-wrap: nowrap; gap: 8px; }
 body.demo-after .dsh-tavern-script-row .ap-pack-title { flex: 1; min-width: 0; flex-wrap: wrap; }
 body.demo-after .dsh-tavern-script-badge { color: var(--dsh-ui-text); }

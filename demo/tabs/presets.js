@@ -86,7 +86,7 @@
       btn('新建', '', () => setAct('create'), { title: after ? null : '新建一套默认内容的方案' }), btn('复制', '', () => setAct('duplicate')), btn('重命名', '', () => setAct('rename')), btn('导出', '', () => setAct('export')),
       btn('删除', 'danger', () => setAct('delete'), { disabled: sets.sets.length < 2, title: sets.sets.length < 2 ? '至少保留一个方案' : null }));
     const body = h('div', 'dsh-tavern-preset-detail dsh-tavern-system-prompt-body',
-      h('div', 'dsh-tavern-system-prompt-warning', { role: 'note' }, after ? '⚠ 修改可能导致生成异常，出问题请恢复默认。' : '修改系统提示词可能导致正文生成异常、人物卡指令冲突、后台任务失败或输出格式失效。不了解其作用时请保持默认；出现问题时请恢复默认。'),
+      h('div', 'dsh-tavern-system-prompt-warning', { role: 'note' }, after ? '修改可能导致生成异常，出问题请恢复默认。' : '修改系统提示词可能导致正文生成异常、人物卡指令冲突、后台任务失败或输出格式失效。不了解其作用时请保持默认；出现问题时请恢复默认。'),
       h('div', 'dsh-tavern-preset-detail-actions', btn('当前方案全部恢复默认', 'danger', restoreAll, { disabled: !anyCustom })),
       s.promptNotice ? h('div', 'dsh-tavern-system-prompt-status', { role: 'status' }, s.promptNotice) : null,
       s.prompts.map(row));
@@ -277,9 +277,11 @@
 
   window.DemoTabs.css(`
 .dm-select { min-height: 32px; max-width: 100%; border: 1px solid var(--dsw-alias-border-l2, var(--dsh-ui-border)); border-radius: 6px; background: var(--dsw-specific-input-major, var(--dsh-ui-surface-lowest)); color: var(--dsw-alias-label-primary, var(--dsh-ui-text)); font: inherit; padding: 4px 8px; }
-.dm-chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--dsh-ui-accent-soft); color: var(--dsh-ui-accent); }
+.dm-chip { align-self: center; justify-self: end; white-space: nowrap; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--dsh-ui-accent-soft); color: var(--dsh-ui-accent); }
 .dsh-tavern-preset-hub-body .dm-select { width: 100%; }
-.dsh-tavern-preset-selector-controls .dm-select { flex: 1; min-width: 0; }
+.dsh-tavern-preset-selector-controls .dm-select { flex: 1 1 120px; min-width: 0; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar, body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar .dsh-tavern-btn { flex-wrap: wrap; white-space: nowrap; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar .dm-select { flex: 1 1 100%; min-width: 0; }
 `);
   window.DemoTabs.afterCss(`
 body.demo-after .dm-hubcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
@@ -302,6 +304,8 @@ body.demo-after .dm-chip, body.demo-after .dm-seg-n, body.demo-after .dm-kind { 
 body.demo-after .dsh-tavern-preset-row-actions { flex-wrap: wrap; gap: 8px; }
 body.demo-after .dsh-tavern-prompt-editor textarea, body.demo-after .dsh-tavern-prompt-editor input, body.demo-after .dsh-tavern-prompt-editor select { font-size: 16px; }
 body.demo-after .dsh-tavern-prompt-state.is-toggle { min-height: 44px; min-width: 44px; }
+@media (pointer:coarse) { body.demo-after .demo-tabroot button.dsh-tavern-prompt-state.is-toggle::after { top: 50%; left: 7px; width: 16px; height: 16px; transform: translateY(-50%); } body.demo-after .demo-tabroot button.dsh-tavern-prompt-state.is-toggle.on::after { transform: translate(16px, -50%); } }
+body.demo-after .dm-default-row, body.demo-after .dsh-tavern-preset-selector-controls { flex-wrap: wrap; gap: 8px; }
 body.demo-after .dsh-tavern-preset-phase { border-radius: 14px; }
 body.demo-after .dsh-tavern-prompt-set-bar { flex-wrap: wrap; gap: 8px; }
 body.demo-after .dsh-tavern-prompt-set-bar .dm-select { flex: 1 1 100%; }

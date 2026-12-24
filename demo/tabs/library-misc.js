@@ -25,6 +25,10 @@
 .lm-ico{display:inline-flex;flex:none;width:20px;height:20px}.lm-ico svg{width:100%;height:100%}
 .lm-mi{min-height:36px}
 button.dsh-tavern-rx-switch{min-height:0}
+body:not(.demo-after) .demo-tabroot .dsh-tavern-status-head{flex-wrap:wrap;gap:6px 8px}
+body:not(.demo-after) .demo-tabroot .dsh-tavern-status-title{white-space:nowrap}
+body:not(.demo-after) .dsh-tavern-guide-actions,body:not(.demo-after) .dsh-tavern-guide-heading{flex-wrap:wrap;gap:6px}
+body:not(.demo-after) .dsh-tavern-guide-actions .dsh-tavern-btn{white-space:nowrap}
 `);
 
   // =========================== GUIDE 库 ===========================
@@ -79,6 +83,9 @@ body.demo-after .lmx button,body.demo-after .lmx input,body.demo-after .lmx text
 body.demo-after .lmx-top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 body.demo-after .lmx-top h2{flex:1;margin:0;font-size:20px;font-weight:650;color:var(--fork-ink);background:transparent}
 body.demo-after .lmx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:14px;border:1px solid var(--fork-hairline);background:var(--fork-surface-2);color:var(--fork-ink);cursor:pointer;transition:transform .12s var(--fork-ease)}
+body.demo-after .lmx-btn{white-space:nowrap;flex:none}
+body.demo-after .lmx-row{flex-wrap:wrap}
+body.demo-after .lmx-row>h3{min-width:0;overflow-wrap:anywhere}
 body.demo-after .lmx-btn:active{transform:scale(.97)}
 body.demo-after .lmx-btn.primary{background:var(--fork-accent);border-color:var(--fork-accent);color:var(--fork-on-accent,#fff);font-weight:600}
 body.demo-after .lmx-btn.ghost{background:transparent;border-color:transparent}
@@ -94,7 +101,7 @@ body.demo-after .lmx-in:focus{outline:2px solid var(--fork-accent);outline-offse
 body.demo-after .lmx-code{font-family:var(--dsw-font-mono,monospace);font-size:14px}
 body.demo-after .lmx-lbl{font-size:13px;color:var(--fork-ink-2);margin-bottom:6px;display:block}
 body.demo-after .lmx-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:12px;background:var(--fork-hover);border:1px solid var(--fork-hairline)}
-body.demo-after .lmx-seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--fork-ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.demo-after .lmx-seg button{min-width:0;padding:0 4px;white-space:nowrap;font-size:13px;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--fork-ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 body.demo-after .lmx-seg button[aria-pressed=true]{background:var(--fork-surface);color:var(--fork-ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 body.demo-after .lmx-seg b{font-weight:600;color:inherit;font-variant-numeric:tabular-nums}
 body.demo-after .lmx-chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--fork-hairline);background:var(--fork-surface-2);color:var(--fork-ink-2);cursor:pointer}
@@ -104,6 +111,8 @@ body.demo-after .lmx-sw{position:relative;width:52px;height:32px;border-radius:1
 body.demo-after .lmx-sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--fork-surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s var(--fork-ease)}
 body.demo-after .lmx-sw[aria-checked=true]{background:var(--fork-accent);border-color:var(--fork-accent)}
 body.demo-after .lmx-sw[aria-checked=true]::after{transform:translateX(20px)}
+body.demo-after .lmx .lmx-sw::after{left:3px;top:3px;width:24px;height:24px;transform:none}
+body.demo-after .lmx .lmx-sw[aria-checked=true]::after{transform:translateX(20px)}
 body.demo-after .lmx-rule{background:var(--fork-surface-2);border:1px solid var(--fork-hairline);border-radius:14px;margin-bottom:8px;color:var(--fork-ink);overflow:hidden}
 body.demo-after .lmx-rule[data-on=false] .lmx-rh{opacity:.6}
 body.demo-after .lmx-rh{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:60px;cursor:pointer}

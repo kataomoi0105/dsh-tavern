@@ -113,11 +113,15 @@
     const tabs = h('div', 'demo-tabs', { role: 'tablist' }), panel = h('div', 'demo-panel');
     const bar = h('div', 'demo-tabbar');
     right.append(handle, bar, panel);
+    function fade() { const e = 2; tabs.classList.toggle('of-l', tabs.scrollLeft > e); tabs.classList.toggle('of-r', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - e); }
+    tabs.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade);
+    tabs.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     function renderBar() {
       tabs.textContent = '';
       for (const id of S.tabs) tabs.append(h('button', 'demo-tab' + (id === S.active ? ' on' : ''), { role: 'tab', 'aria-selected': String(id === S.active), 'data-tab': id, onclick: () => activate(id) },
         icon(id, 15), TITLE[id] || id, h('span', 'x', { role: 'button', 'aria-label': '关闭 ' + (TITLE[id] || id), onclick: (e) => { e.stopPropagation(); closeTab(id); } }, '×')));
-      const on = tabs.querySelector('.on'); if (on) setTimeout(() => on.scrollIntoView({ inline: 'nearest', block: 'nearest' }), 0);
+      const on = tabs.querySelector('.on'); if (on) setTimeout(() => { on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); fade(); }, 0);
+      setTimeout(fade, 50);
       bar.textContent = '';
       const after = ctx.isAfter();
       const full = h('button', 'demo-ib demo-btn-full', { title: '全屏', 'aria-label': '全屏', onclick: () => { shell.classList.toggle('r-full'); } }, sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'));
@@ -165,7 +169,7 @@
     }
     function collapse() { if (wide()) shell.classList.add('r-hidden'); else shell.classList.remove('sheet'); shell.classList.remove('r-full'); }
 
-    D.css('.demo-panel.demo-split{display:grid;grid-template-columns:1fr 1fr;gap:1px}.demo-panel.demo-split>.demo-tabroot{min-width:0;overflow:auto}.demo-btn-split[aria-pressed=true]{background:var(--dsw-alias-interactive-bg-active,rgba(128,128,128,.2))}');
+    D.css('.demo-panel.demo-split{display:grid;grid-template-columns:1fr 1fr;gap:1px}.demo-panel.demo-split>.demo-tabroot{min-width:0;overflow:auto;position:relative;inset:auto}.demo-panel.demo-split{overflow:hidden}.demo-panel.demo-split>.demo-tabroot[hidden]{display:none}.demo-btn-split[aria-pressed=true]{background:var(--dsw-alias-interactive-bg-active,rgba(128,128,128,.2))}');
     // ---- sheet / resize
     function applySheet() { right.style.setProperty('--sheet-h', S.sheetH + '%'); }
     let drag = null;

@@ -606,7 +606,7 @@
         hl('发给导演的内容', '正文写完后发给导演的全部内容，导演按它安排背景、人物、BGM 和演出。'),
         hl('决策模型', '导演选用素材前，决策模型会根据本轮剧情，从触发词未命中的绿灯素材中补选候选项。以下是实际发送的请求。'),
         hl('提示词列表', '按发送顺序原样列出舞台设置加进去的内容，带铅笔的可以修改。')));
-      main.append(h('div', 'stg-a-links', null, btn('设置向导', () => ctx.stub('设置向导')), btn('开场设置 ›', open('opening')), btn('提示词 ›', open('dialogue'))));
+      main.append(h('div', 'stg-a-links', null, btn('设置向导', () => wizard(ctx, S)), btn('开场设置 ›', open('opening')), btn('提示词 ›', open('dialogue'))));
     } else if (t === 'skin') {
       main.append(h('div', 'stg-skins', null, SKINS.map(([id, nm]) => h('button', 'stg-skin', { type: 'button', 'aria-pressed': String((S.cardSkin || S.theme) === id), onclick: () => { S.cardSkin = id; S.dirty = true; re(); } }, h('i', '', { 'data-sk': id }), nm))), h('div', 'stg-a-links', null, S.cardSkin ? btn('用默认皮肤', () => { S.cardSkin = ''; re(); }) : h('small', '', null, '当前跟随默认皮肤：' + SKINS.find((s) => s[0] === S.theme)[1]), btn('默认皮肤…', open('engine'))));
     } else if (['text', 'sound', 'screen', 'mods'].includes(t)) { S.cfgTab = t; const c = configPanel(ctx, S, [t]); c.querySelector('.stg-cfg-tabs').remove(); main.append(c); }
@@ -615,8 +615,10 @@
     wrap.append(pvBox, nav, main); ui.append(wrap);
   }
   D.afterCss(`
+body.demo-after .dsh-stage-models-sub{margin:12px 0 4px;font-size:12px;font-weight:600;letter-spacing:.04em;opacity:.7}
 body.demo-after .stg-after{display:flex;flex-direction:column;gap:12px}
 body.demo-after .stg-after-pv{position:sticky;top:0;z-index:5;background:var(--fork-bg,var(--dsh-ui-surface,#fff));padding:4px 0}
+@media (max-width:767px){body.demo-after .stg-after-pv{position:static}}
 body.demo-after .stg-after-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 body.demo-after .stg-after-nav button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--fork-line,rgba(0,0,0,.18));background:var(--fork-bg,#fff);color:var(--fork-ink,#222);font-size:15px;transition:transform .12s}
 body.demo-after .stg-after-nav button:active{transform:scale(.97)}

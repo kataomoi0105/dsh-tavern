@@ -338,8 +338,10 @@ body.demo-after .dm-search-set{margin:0 0 10px}
  body.demo-after .dm-sbody{padding:12px}
  body.demo-after .dm-sbody .dsh-tavern-settings-row{flex-wrap:wrap;gap:8px}
  body.demo-after .dm-row .dsh-tavern-settings-control{max-width:100%}
+ body.demo-after .dm-sbody .dsh-tavern-settings-copy,body.demo-after .dm-sbody .dsh-tavern-settings-desc{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;flex:1 1 140px}
 }
 `);
+  D.css(`.demo-ov .dsh-tavern-btn.primary{background:var(--dsh-tavern-accent-active,var(--dsh-tavern-accent,#cc785c));color:#fff;border-color:transparent}.demo-ov .dsh-tavern-btn.primary:disabled{opacity:.5}body.demo-after .dm-bh2first{display:none}body[data-ds-dark-theme] .demo-ov .dsh-tavern-btn.primary{color:#1a1410}`);
   D.css(`@media(max-width:767px){body:not(.demo-after) .dm-snav{width:56px}body:not(.demo-after) .dm-snav button span.t{display:none}}`);
 
   D.registerModal({

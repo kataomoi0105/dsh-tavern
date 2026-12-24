@@ -49,8 +49,8 @@
 .dc-sep{color:${V('label-tertiary','#999')}}
 .dc-sub{position:relative}
 .dc-sub>button{background:none;border:0;color:${V('label-secondary','#666')};padding:6px 4px;border-radius:8px;font-size:13px;white-space:nowrap}
-.dc-btn{border:1px solid ${V('border-l2','#ddd')};padding:7px 12px;background:${V('bg-base','#fff')};color:${V('label-primary','#222')};border-radius:8px;font-size:13px;white-space:nowrap}
-.dc-btn.accent{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')});border-color:transparent;color:${V('button-info-fill','#d9694a')}}
+.dcc-btn{border:1px solid ${V('border-l2','#ddd')};padding:7px 12px;background:${V('bg-base','#fff')};color:${V('label-primary','#222')};border-radius:8px;font-size:13px;white-space:nowrap}
+.dcc-btn.accent{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')});border-color:transparent;color:${V('button-info-fill','#d9694a')}}
 .dc-sp{flex:1}
 .dc-menu{position:absolute;top:100%;left:0;z-index:30;min-width:180px;background:${V('bg-layer-2','#fff')};border:1px solid ${V('border-l2','#ddd')};border-radius:10px;padding:4px;box-shadow:0 8px 24px #0003}
 .dc-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;border-radius:6px;color:${V('label-primary','#222')};font-size:13px}
@@ -75,15 +75,15 @@
 .dc-receipt table{border-collapse:collapse;margin:4px 0 8px;border:1px solid ${V('border-l2','#ddd')}}
 .dc-receipt td{padding:5px 12px;border-bottom:1px solid ${V('border-l1','#eee')}}
 .dc-receipt td:first-child{color:${V('label-tertiary','#999')}}
-.dc-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative}
-.dc-bar>button{background:${V('bg-base','#fff')};border:1px solid ${V('border-l2','#ddd')};border-radius:6px;padding:5px 10px;font-size:12px}
+.dc-actbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative}
+.dc-actbar>button{background:${V('bg-base','#fff')};border:1px solid ${V('border-l2','#ddd')};border-radius:6px;padding:5px 10px;font-size:12px}
 .dc-cand{border:1px solid ${V('border-l2','#ddd')};border-radius:12px;background:${V('bg-layer-1','#f9fafb')}}
 .dc-cand>button.hd{display:flex;width:100%;align-items:baseline;gap:8px;background:none;border:0;padding:10px 12px;text-align:left}
 .dc-cand b{font-size:15px}.dc-cand small{color:${V('label-tertiary','#999')}}
 .dc-cand .list{display:flex;flex-direction:column;padding:0 8px 8px}
 .dc-cand .list button{text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;line-height:1.5}
 .dc-cand .list button:hover{background:${V('interactive-bg-hover','#f1f2f4')}}
-.dc-foot{padding:6px 16px calc(10px + env(safe-area-inset-bottom));background:${V('bg-base','#fff')}}
+.dcc-foot{padding:6px 16px calc(10px + env(safe-area-inset-bottom));background:${V('bg-base','#fff')}}
 .dc-comp{max-width:760px;margin:0 auto;border:1px solid ${V('border-l2','#ddd')};border-radius:18px;background:${V('bg-base','#fff')};padding:10px 12px;box-shadow:0 2px 10px #0000000d}
 .dc-comp textarea{width:100%;box-sizing:border-box;border:0;outline:0;resize:none;background:none;color:inherit;font:inherit;min-height:44px;max-height:160px}
 .dc-tools{display:flex;align-items:center;gap:6px;margin-top:6px}
@@ -167,14 +167,18 @@
 .dcs-after .dsh-script-reader-count{display:none}
 .dcs .dsh-script-reader-heading{display:block;font-weight:600;font-size:1.15em;margin:.6em 0}
 @media(max-width:767px){.dcb-head{padding:10px 12px 0}.dcb-tabs{padding:6px 12px 0}.dcb-floor,.dcb-msg{padding-left:0}.dcb-msg{padding-left:0}.dcb-comp textarea{font-size:16px}.dcb-usr{max-width:90%}}
-@media(max-width:767px){.dc-head{padding:10px 12px 0}.dc-title{max-width:34%}.dc-hide-m{display:none}.dc-col{padding:16px 12px 8px}.dc-tabs{padding:4px 12px 0;gap:16px;overflow-x:auto}.dc-comp textarea{font-size:16px}}
+@media(max-width:767px){.dc-head{padding:10px 12px 0;gap:6px}.dc-title{max-width:none;flex:1 1 auto;min-width:3.5em}.dc-sp{display:none}.dcc-btn{padding:7px 10px}.dc-sub>button{padding:6px 2px}.dc-hide-m{display:none}.dc-col{padding:16px 12px 8px}.dc-tabs{padding:4px 12px 0;gap:16px;overflow-x:auto}.dc-comp textarea{font-size:16px}}
+.dcb-pw{position:relative;display:inline-flex}.dcb-pw>.dcb-pop{white-space:nowrap}.dcb-pw>button{display:inline-flex;align-items:center;gap:6px;background:${V('bg-base','#fff')};border:1px solid ${V('border-l2','#ddd')};border-radius:6px;padding:5px 10px;font-size:12px}
+.dcb-tools>button,.dcb-pills button{white-space:nowrap;flex:none}.dcb-tools{min-width:0}.dcb-tools>.dc-sp{min-width:0}
+@media(max-width:420px){.dcb-tools>button{padding:4px 6px;font-size:12px}.dcb-tools{gap:4px}}
+@media(max-height:500px){.dcb-pills,.dc-actbar,.dc-cand,.dc-status,.dcb-status{display:none!important}.dcb-comp textarea,.dc-comp textarea{min-height:28px;max-height:56px}.dcb-comp,.dc-comp{padding:6px 10px}.dcb-head,.dc-head{padding-top:4px}.dc-col,.dcb .dc-col{padding-top:8px}.dcb-foot,.dcc-foot{padding-top:2px}.dcb-tools,.dc-tools{margin-top:2px}.dc-body{min-height:90px}}
 `);
   DemoTabs.afterCss(`
 body.demo-after .dc-tabs{gap:4px;padding:8px 12px;border:0}
 body.demo-after .dc-tabs button{border:0;border-radius:999px;padding:8px 14px;min-height:36px}
 body.demo-after .dc-tabs button.on{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')})}
 body.demo-after .dc-macts button{min-height:32px;color:${V('label-secondary','#666')}}
-body.demo-after .dc-bar>button{border-radius:999px;padding:8px 14px;min-height:36px}
+body.demo-after .dc-actbar>button{border-radius:999px;padding:8px 14px;min-height:36px}
 body.demo-after .dc-comp{border-radius:22px;box-shadow:0 4px 18px #0000001a}
 body.demo-after .dc-tools button,body.demo-after .dc-tools select{min-height:36px}
 body.demo-after .dc-tools .dc-send{flex:none;width:40px;height:40px}
@@ -190,7 +194,7 @@ body.demo-after .dc-comp .dc-tools .dc-send{order:2;margin-bottom:0}
 body.demo-after .dc-comp .dc-inl,body.demo-after .dc-comp .dc-sp{display:none}
 body.demo-after .dc-pop{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;bottom:calc(100% + 8px);z-index:20;width:min(280px,88vw);padding:12px;border-radius:14px;background:${V('bg-layer-2','#fff')};border:1px solid ${V('border-l2','#ddd')};box-shadow:0 8px 28px #0004}
 body.demo-after .dc-pop label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:${V('label-secondary','#666')}}
-body.demo-after .dc-pop select{flex:1;max-width:none;min-height:40px;border:1px solid ${V('border-l2','#ddd')};color:${V('label-primary','#222')}}
+body.demo-after .dc-pop select{flex:1;max-width:none;min-height:40px;border:1px solid ${V('border-l2','#ddd')};border-radius:8px;padding:0 8px;background:${V('bg-base','#fff')};color:${V('label-primary','#222')};color-scheme:inherit}
 body.demo-after .dc-pop button{min-height:40px;text-align:left;color:${V('label-primary','#222')};border:1px solid ${V('border-l2','#ddd')};border-radius:8px;background:none;padding:0 10px}
 }
 @media(pointer:coarse){body.demo-after .dc-macts button,body.demo-after .dc-tools button{min-height:44px;min-width:44px}}
@@ -471,21 +475,21 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
       const subItems = ['调查员 · 空闲', '记录员 · 运行中'];
       const hb = $('div', 'dcb-head', null, $('span', 't', null, sess.name), $('button', null, { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, ico('full')),
         $('span', 'dc-sub', null, $('button', null, { onclick: () => { st.sub = !st.sub; rr(); } }, ico('agent'), '子代理'), st.sub ? $('div', 'dc-menu', null, subItems.map(x => $('button', null, { onclick: () => { st.sub = false; ctx.toast(x); rr(); } }, x))) : null),
-        $('span', 'dc-sp'), $('button', 'dc-btn dc-stg', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'), $('span', 'dc-sub', { style: { position: 'relative' } }, $('button', null, { title: '更多', onclick: () => { st.hm = !st.hm; rr(); } }, ico('more')),
+        $('span', 'dc-sp'), $('button', 'dcc-btn dc-stg', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'), $('span', 'dc-sub', { style: { position: 'relative' } }, $('button', null, { title: '更多', onclick: () => { st.hm = !st.hm; rr(); } }, ico('more')),
           st.hm ? $('div', 'dc-menu', { style: { left: 'auto', right: 0 } }, [['存档', () => ctx.stub('导出存档')], ['日志（用于排查错误）', () => ctx.stub('导出日志')], ['故事正文', () => ctx.stub('导出故事正文')], ['SillyTavern 聊天记录（.jsonl）', () => ctx.stub('导出 SillyTavern 记录')]].map(([l, f]) => $('button', null, { onclick: () => { st.hm = false; f(); rr(); } }, l))) : null));
       el.append(hb);
     } else el.append($('div', 'dc-head', null,
       $('span', 'dc-title', null, st.noSession ? '未选择对局' : sess.name), st.noSession ? null : $('span', 'dc-sep dc-hide-m', null, '/'),
       st.noSession ? null : subWrap, $('span', 'dc-sp'),
-      st.noSession ? null : $('button', 'dc-btn dc-hide-m', { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, '⛶'),
-      $('button', 'dc-btn', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'),
-      $('button', 'dc-btn accent', { onclick: () => ctx.openTab('status') }, '酒馆状态'),
-      $('button', 'dc-btn', { onclick: () => ctx.stub('导出对话') }, '导出')));
+      st.noSession ? null : $('button', 'dcc-btn dc-hide-m', { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, '⛶'),
+      $('button', 'dcc-btn', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'),
+      $('button', 'dcc-btn accent', { onclick: () => ctx.openTab('status') }, '酒馆状态'),
+      $('button', 'dcc-btn demo-export', { onclick: () => ctx.stub('导出对话') }, '导出')));
 
     if (st.noSession) {
       el.append($('div', 'dc-body', null, $('div', 'dc-empty', null, $('div', null, { style: { fontSize: '40px' } }, '🍺'),
         $('b', null, null, '还没有进行中的游玩'),
-        $('button', 'dc-btn accent', { onclick: () => { st.noSession = false; rr(); } }, '＋ 选择人物卡 · 新开游玩'))));
+        $('button', 'dcc-btn accent', { onclick: () => { st.noSession = false; rr(); } }, '＋ 选择人物卡 · 新开游玩'))));
       return;
     }
 
@@ -575,7 +579,7 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
       if (st.mode === 'script') {
         col.append($('div', 'dc-script', null,
           SCRIPT.slice(0, st.script + 1).map(l => l.choice ? l.choice.map(c => $('button', 'ch', { onclick: () => { ctx.toast('选择:' + c); st.script = 0; rr(); } }, c)) : $('div', 'line', null, $('div', 'who', null, l.who), l.text)),
-          st.script < SCRIPT.length - 1 ? $('button', 'dc-btn', { onclick: () => { st.script++; rr(); } }, '点击继续 ▸') : null));
+          st.script < SCRIPT.length - 1 ? $('button', 'dcc-btn', { onclick: () => { st.script++; rr(); } }, '点击继续 ▸') : null));
         return;
       }
       st.msgs.forEach((m, i) => col.append(msgNode(m, i)));
@@ -588,7 +592,7 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
         const vars = ctx.data.variables, open = st.open.rc;
         if (!B) col.append($('div', 'dc-receipt', null, $('button', null, { onclick: () => { st.open.rc = !open; rr(); } }, $('span', 'dc-dot'), '变量已更新 · ' + Object.keys(vars).length + ' 项', open ? ' ▴' : ' ▾'),
           open ? $('table', null, null, Object.entries(vars).map(([k, v]) => $('tr', null, null, $('td', null, null, k), $('td', null, null, String(v))))) : null));
-        const bar = B ? null : $('div', 'dc-bar', null, $('button', null, { onclick: () => { st.cand = true; ctx.toast('候选项已重新生成'); rr(); } }, '重新生成候选项'), $('button', null, { onclick: () => stream() }, '重新生成正文'),
+        const bar = B ? null : $('div', 'dc-actbar', null, $('button', null, { onclick: () => { st.cand = true; ctx.toast('候选项已重新生成'); rr(); } }, '重新生成候选项'), $('button', null, { onclick: () => stream() }, '重新生成正文'),
           $('button', null, { onclick: () => { st.more = !st.more; rr(); } }, '更多 ▾'));
         if (!B && st.more) bar.append($('div', 'dc-menu', { style: { top: '100%', right: '0', left: 'auto' } }, [['回退', () => rollback(st.msgs.length - 2 < 0 ? 0 : st.msgs.length - 2)], ['压缩上下文', () => ctx.stub('压缩上下文')]].map(([l, f]) => $('button', null, { onclick: () => { st.more = false; f(); rr(); } }, l))));
         if (bar) col.append(bar);
@@ -615,8 +619,8 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
       const pillsRow = st.view === 'chat' && !st.stream ? $('div', 'dcb-pills', null,
         $('button', null, { onclick: () => { st.cand = true; ctx.toast('候选项已生成'); rr(); } }, ico('list', 14), '生成候选项'),
         $('button', null, { onclick: () => stream() }, ico('regen', 14), '重新生成正文'),
-        $('button', null, { onclick: () => { st.pop = st.pop === 'more' ? null : 'more'; rr(); } }, '更多', ico('chev', 12)),
-        pop('more', [['编辑正文', () => ctx.stub('编辑正文')], ['回退本轮', () => rollback(Math.max(0, st.msgs.length - 2))], ['遇到问题？交给调试 Agent', () => ctx.stub('调试 Agent')], ['压缩上下文', () => ctx.stub('压缩上下文')]])) : null;
+        $('span', 'dcb-pw', null, $('button', null, { onclick: () => { st.pop = st.pop === 'more' ? null : 'more'; rr(); } }, '更多', ico('chev', 12)),
+        pop('more', [['编辑正文', () => ctx.stub('编辑正文')], ['回退本轮', () => rollback(Math.max(0, st.msgs.length - 2))], ['遇到问题？交给调试 Agent', () => ctx.stub('调试 Agent')], ['压缩上下文', () => ctx.stub('压缩上下文')]]))) : null;
       const permWrap = $('button', null, { onclick: () => { st.pop = st.pop === 'perm' ? null : 'perm'; rr(); } }, ico('shield', 14), st.perm, ico('chev', 12), pop('perm', ['完全权限', '询问后执行', '只读'].map(o => [o, () => { st.perm = o; }])));
       const modelWrap = $('button', null, { onclick: () => { st.pop = st.pop === 'model' ? null : 'model'; rr(); } }, st.model || '请选择模型', ico('chev', 12), pop('model', ['模型 A (示例)', '模型 B (示例)'].map(o => [o, () => { st.model = o; }])));
       if (st.pop === 'model') modelWrap.lastChild.style.right = '0', modelWrap.lastChild.style.left = 'auto';
@@ -628,7 +632,7 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
         $('div', 'dcb-status', null, ico('gauge', 12), st.stream ? `${st.stream.round} 轮 ${st.stream.step} 步 · ${st.stream.tps} tok/s` : `1 轮 1 步`)));
       return;
     }
-    el.append($('div', 'dc-foot', null, $('div', 'dc-comp', null, ta, $('div', 'dc-tools', null,
+    el.append($('div', 'dcc-foot', null, $('div', 'dc-comp', null, ta, $('div', 'dc-tools', null,
       $('button', 'dc-plus', { title: '更多', onclick: () => { if (ctx.isAfter() && innerWidth < 768) { st.pop = st.pop === 'plus' ? null : 'plus'; rr(); } else ctx.stub('＋ 菜单'); } }, '＋'), $('button', 'dc-inl', { title: '附件', onclick: () => ctx.stub('添加附件') }, '📎'),
       sel(['完全权限', '询问后执行', '只读'], 'perm', 'dc-inl'), $('span', 'dc-sp'),
       sel([...new Set((ctx.data.cards || []).map(c => c.name))], 'card', 'dc-inl'),

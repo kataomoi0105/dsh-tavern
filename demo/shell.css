@@ -110,7 +110,7 @@ body.demo-after .dsh-tavern-sidebar-about-link{min-height:36px;padding:0 10px}
 body.demo-after .demo-settings-btn{min-height:48px;font-weight:600}
 @media(max-width:700px){.demo-top .sub,.demo-export{display:none}.demo-top{gap:4px;padding:6px 8px}.demo-chip.acc{padding:0 8px}.demo-seg button{padding:0 8px}}
 /* integration fixes */
-.dc-foot{box-sizing:border-box;max-width:100%;min-width:0}
+.dcc-foot{box-sizing:border-box;max-width:100%;min-width:0}
 .dc-comp{box-sizing:border-box;width:100%;min-width:0}
 .dc-tools{min-width:0;flex-wrap:nowrap}
 .dc-tools select{min-width:0;max-width:34vw;text-overflow:ellipsis}
@@ -166,3 +166,13 @@ body.demo-after .dm-seg-b[aria-checked=true]{color:var(--dsk-on,#1a1a1a)!importa
 }
 /* demo chrome: dark scheme text on accent fill */
 html[data-dsh-color-scheme=dark] .demo-seg button.on,html[data-dsh-color-scheme=dark] .demo-chip.acc{color:#2b140c}
+
+/* shell-chat sweep fixes */
+@media(max-height:500px){.demo-top{min-height:36px;padding-top:2px;padding-bottom:2px}.demo-ib{height:30px;min-height:30px}body.demo-after .demo-top{min-height:38px}body.demo-after .demo-ib{min-height:32px}.demo-seg button{height:26px;min-height:26px}}
+@media(max-width:1023px){
+ body:not(.demo-after) .demo-left .demo-foot-before .demo-settings-btn{position:static!important;left:auto!important;bottom:auto!important;pointer-events:auto!important;margin:2px 0 8px;padding:6px 8px}
+}
+.demo-tabs.of-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px);mask-image:linear-gradient(to right,transparent,#000 28px)}
+.demo-tabs.of-r{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
+.demo-tabs.of-l.of-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+@media (pointer:coarse){body.demo-after .demo-left button.demo-drawer-close{position:absolute}body.demo-after .demo-left button.demo-drawer-close::after{display:none}}
