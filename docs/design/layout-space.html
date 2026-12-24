@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自由分配界面空间 · 原型</title>
+<style>
+:root{--bg:#f6f6f4;--surf:#fff;--surf2:#efefec;--ink:#1d1d1b;--ink2:#5c5c57;--line:#d9d9d3;--acc:#2f6fed;--accsoft:rgba(47,111,237,.13);--ok:#1f8a4c;--r:10px}
+:root[data-t=dark]{--bg:#121214;--surf:#1c1c1f;--surf2:#26262a;--ink:#ececea;--ink2:#a2a29c;--line:#37373c;--acc:#7aa2ff;--accsoft:rgba(122,162,255,.16);--ok:#5fcf8c}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#121214;--surf:#1c1c1f;--surf2:#26262a;--ink:#ececea;--ink2:#a2a29c;--line:#37373c;--acc:#7aa2ff;--accsoft:rgba(122,162,255,.16);--ok:#5fcf8c}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+button:hover{background:var(--surf2)}
+button[aria-pressed=true],button.on{background:var(--accsoft);border-color:var(--acc);color:var(--acc);font-weight:600}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header.top{padding:10px 12px 8px;border-bottom:1px solid var(--line);background:var(--surf);flex:none}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.modes button{flex:1 1 150px;text-align:left;line-height:1.3}
+.modes small{display:block;color:var(--ink2);font-weight:400;font-size:12px}
+.modes .rec::after{content:"推荐";margin-left:6px;font-size:11px;background:var(--ok);color:#fff;border-radius:99px;padding:0 6px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar .lbl{color:var(--ink2);font-size:12px}
+.hint{font-size:12px;color:var(--ink2);margin-top:6px}
+#app{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px;gap:0;position:relative}
+.row{display:flex;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+.zone{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.zone.empty{display:none}
+#zL{width:240px;flex:none}#zR{width:280px;flex:none}#zB{height:170px;flex:none}
+.tabs{display:flex;gap:2px;padding:4px 4px 0;background:var(--surf2);border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.tab{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:8px 8px 0 0;font-size:13px;white-space:nowrap;border:0;min-height:32px;background:none}
+.tab.act{background:var(--surf);font-weight:600}
+.grip{cursor:grab;touch-action:none;color:var(--ink2);padding:0 4px;user-select:none}
+.mv{display:none;border:0;background:none;padding:0 4px;min-height:28px;color:var(--ink2)}
+.editing .mv{display:inline-block}
+.pbody{flex:1;overflow:auto;padding:10px 12px;min-height:0}
+.pbody ul{list-style:none;margin:0;padding:0}
+.pbody li{padding:8px;border-radius:8px;display:flex;gap:8px;align-items:center}
+.pbody li:hover{background:var(--surf2)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--accsoft);color:var(--acc);display:grid;place-items:center;font-weight:700;flex:none}
+.center{flex:1;min-width:0;min-height:0}
+.chat{display:flex;flex-direction:column;height:100%}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:min(560px,86%);padding:8px 12px;border-radius:14px;background:var(--surf2)}
+.m.me{align-self:flex-end;background:var(--accsoft)}
+.input{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.input div{flex:1;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink2)}
+.dv{flex:none;position:relative;touch-action:none}
+.dv.v{width:8px;cursor:col-resize}.dv.h{height:8px;cursor:row-resize}
+.dv::after{content:"";position:absolute;inset:0;margin:auto;background:transparent;border-radius:4px;transition:background .15s}
+.dv.v::after{width:3px;height:36px}.dv.h::after{height:3px;width:36px}
+.dv:hover::after,.dv.drag::after{background:var(--acc)}
+.noresize .dv{pointer-events:none}.noresize .dv::after{display:none}
+.editing .dv::after{background:var(--ink2);opacity:.6}
+.dv.hide{display:none}
+#ov{position:absolute;inset:8px;pointer-events:none;display:none;z-index:20}
+#ov.show{display:block}
+.dz{position:absolute;border:2px dashed var(--acc);border-radius:var(--r);background:var(--accsoft);display:grid;place-items:center;color:var(--acc);font-weight:700;opacity:.45}
+.dz.hot{opacity:1;background:rgba(47,111,237,.3)}
+#dzL{left:0;top:0;bottom:0;width:26%}#dzR{right:0;top:0;bottom:0;width:26%}#dzB{left:26%;right:26%;bottom:0;height:30%}#dzH{left:26%;right:26%;top:0;height:20%}
+#ghost{position:fixed;z-index:50;pointer-events:none;background:var(--surf);border:1px solid var(--acc);border-radius:8px;padding:6px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+/* 手机：底部抽屉 */
+#phoneBar,#sheet{display:none}
+@media(max-width:720px){
+ #zL,#zR,#zB,.dv,#ov{display:none!important}
+ #phoneBar{display:flex;gap:4px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surf);flex:none}
+ #phoneBar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:0;font-size:12px;padding:4px 2px;min-height:44px}
+ #phoneBar button.on{background:var(--accsoft)}
+ #app{padding:0}
+ .zone,.center{border-radius:0;border-left:0;border-right:0}
+ #sheet{display:flex;flex-direction:column;position:absolute;left:0;right:0;bottom:0;background:var(--surf);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.22);z-index:30;height:50%;transform:translateY(105%);transition:transform .25s,height .2s}
+ #sheet.open{transform:none}
+ #sheet.d0{height:28%}#sheet.d1{height:55%}#sheet.d2{height:92%}
+ #sheet .hd{touch-action:none;padding:8px;text-align:center;cursor:grab;flex:none}
+ #sheet .hd i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 4px}
+ #sheet .sh-t{font-weight:600}
+ .modes{flex-wrap:nowrap;overflow-x:auto}.modes button{flex:none;padding:4px 10px;min-height:34px}.modes small{display:none}.hint{display:none}
+ .desk-only{display:none}
+}
+@media(min-width:721px){.phone-only{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="modes" id="modes">
+  <button data-m="rec" class="rec" aria-pressed="true">C 组合<small>预设 + 点「编辑布局」后再拖</small></button>
+  <button data-m="preset" aria-pressed="false">A 换装<small>只选预设，不用拖</small></button>
+  <button data-m="resize" aria-pressed="false">B 拉缝<small>预设 + 拖分隔线改大小</small></button>
+  <button data-m="dock" aria-pressed="false">D 搬家<small>拖面板到任意边</small></button>
+ </div>
+ <div class="bar">
+  <span class="lbl desk-only">预设：</span><span class="lbl phone-only">预设：</span>
+  <span id="presets" class="bar"></span>
+  <button id="editBtn" aria-pressed="false">✎ 编辑布局</button>
+  <button id="themeBtn" aria-label="切换深浅色">深浅</button>
+ </div>
+ <div class="hint" id="hint"></div>
+</header>
+<main id="app">
+ <div class="row">
+  <aside class="zone" id="zL"></aside>
+  <div class="dv v" id="dL" aria-label="拖动调整左栏宽度"></div>
+  <div class="col">
+   <section class="zone center"><div class="chat">
+    <div class="msgs">
+     <div class="m">夜深了，酒馆里只剩壁炉的火光。</div>
+     <div class="m me">我推门走了进去。</div>
+     <div class="m">吧台后的老板抬了抬眼：“这么晚还有客人？”</div>
+     <div class="m me">来一杯热的。</div>
+    </div>
+    <div class="input"><div>输入消息…</div><button>发送</button></div>
+   </div></section>
+   <div class="dv h" id="dB" aria-label="拖动调整底栏高度"></div>
+   <aside class="zone" id="zB"></aside>
+  </div>
+  <div class="dv v" id="dR" aria-label="拖动调整右栏宽度"></div>
+  <aside class="zone" id="zR"></aside>
+ </div>
+ <div id="ov"><div class="dz" id="dzL">放到左边</div><div class="dz" id="dzR">放到右边</div><div class="dz" id="dzB">放到底部</div><div class="dz" id="dzH">收起</div></div>
+</main>
+<nav id="phoneBar"></nav>
+<div id="sheet"><div class="hd" id="sheetHd"><i></i><span class="sh-t" id="sheetT"></span><button id="sheetX" aria-label="关闭" style="position:absolute;right:8px;top:4px;border:0;background:none">✕</button></div><div class="pbody" id="sheetB"></div></div>
+<div id="ghost"></div>
+<script>
+const P={
+ chars:{n:'人物卡',ic:'👤',body:()=>'<ul>'+['艾琳 · 酒馆老板','雷恩 · 游侠','莉亚 · 吟游诗人','＋ 新建人物卡'].map((x,i)=>`<li><span class="av">${x[0]}</span>${x}</li>`).join('')+'</ul>'},
+ world:{n:'世界书',ic:'📖',body:()=>'<ul>'+['酒馆「余烬」','北境王国','魔法的代价','＋ 新条目'].map(x=>`<li><span class="av">书</span>${x}</li>`).join('')+'</ul>'},
+ card:{n:'人物详情',ic:'🪪',body:()=>'<b>艾琳</b><p style="color:var(--ink2)">三十岁，沉默寡言，擅长调酒。</p><p>性格：谨慎、嘴硬心软<br>开场白：这么晚还有客人？</p>'},
+ mem:{n:'记忆',ic:'🧠',body:()=>'<ul><li>你是第一次来这家酒馆</li><li>艾琳不信任陌生人</li><li>壁炉旁坐着一位吟游诗人</li></ul>'}
+};
+const PRESETS={
+ focus:{n:'专注聊天',L:[],R:[],B:[],wl:240,wr:280,hb:170},
+ chat:{n:'聊天＋人物',L:['chars'],R:[],B:[],wl:240,wr:280,hb:170},
+ write:{n:'写卡',L:['chars'],R:['card','world'],B:[],wl:200,wr:340,hb:170},
+ full:{n:'全开',L:['chars'],R:['card','world'],B:['mem'],wl:200,wr:300,hb:150}
+};
+let S={L:[],R:[],B:[],wl:240,wr:280,hb:170,act:{L:null,R:null,B:null}};
+let mode='rec',editing=false,preset='chat';
+const $=s=>document.querySelector(s);
+const caps=()=>({
+ resize: mode==='resize'||mode==='dock'||(mode==='rec'&&editing),
+ dock: mode==='dock'||(mode==='rec'&&editing)});
+function applyPreset(k){preset=k;const p=PRESETS[k];Object.assign(S,{L:[...p.L],R:[...p.R],B:[...p.B],wl:p.wl,wr:p.wr,hb:p.hb});S.act={L:S.L[0],R:S.R[0],B:S.B[0]};render()}
+function zoneOf(id){for(const z of['L','R','B'])if(S[z].includes(id))return z;return null}
+function moveTo(id,z){for(const k of['L','R','B'])S[k]=S[k].filter(x=>x!==id);if(z){S[z].push(id);S.act[z]=id}preset='';render()}
+function renderZone(z){
+ const el=$('#z'+z),ids=S[z];el.className='zone'+(ids.length?'':' empty');el.innerHTML='';
+ if(!ids.length)return;
+ if(!ids.includes(S.act[z]))S.act[z]=ids[0];
+ const c=caps(),tb=document.createElement('div');tb.className='tabs';
+ ids.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.act[z]?' act':'');
+  t.innerHTML=(c.dock?`<span class="grip" data-id="${id}" title="拖动到别处">⠿</span>`:'')+`<span>${P[id].ic} ${P[id].n}</span>`+(c.dock?`<button class="mv" data-id="${id}" data-z="L" aria-label="移到左边">◀</button><button class="mv" data-id="${id}" data-z="B" aria-label="移到底部">▼</button><button class="mv" data-id="${id}" data-z="R" aria-label="移到右边">▶</button><button class="mv" data-id="${id}" data-z="" aria-label="收起">✕</button>`:'');
+  t.onclick=e=>{if(e.target.closest('.grip,.mv'))return;S.act[z]=id;render()};tb.append(t)});
+ const b=document.createElement('div');b.className='pbody';b.innerHTML=P[S.act[z]].body();
+ el.append(tb,b);
+ if(z==='L')el.style.width=Math.min(S.wl,innerWidth*.4)+'px';
+ if(z==='R')el.style.width=Math.min(S.wr,innerWidth*.45)+'px';
+ if(z==='B')el.style.height=S.hb+'px';
+}
+function render(){
+ const c=caps();
+ document.body.classList.toggle('editing',editing&&mode==='rec'||mode==='dock');
+ document.body.classList.toggle('noresize',!c.resize);
+ ['L','R','B'].forEach(renderZone);
+ $('#dL').classList.toggle('hide',!S.L.length);$('#dR').classList.toggle('hide',!S.R.length);$('#dB').classList.toggle('hide',!S.B.length);
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.k===preset));
+ $('#editBtn').style.display=mode==='rec'?'':'none';
+ $('#editBtn').setAttribute('aria-pressed',editing);
+ $('#editBtn').textContent=editing?'✓ 完成':'✎ 编辑布局';
+ const H={rec:'日常点预设就够用；想细调再点「编辑布局」，分隔线和面板上的 ⠿ 才会出现，改完点「完成」回到干净界面。',preset:'只有 4 个现成布局，点一下就换，不能自己拖。最简单，但不够「自由」。',resize:'在预设基础上，可直接拖分隔线改各栏大小。但面板放哪一边是预设定死的。',dock:'最自由：拖面板标题上的 ⠿ 到左/右/底/收起区，也可点 ◀ ▼ ▶ ✕。上手最难，容易摆乱。'};
+ $('#hint').textContent=H[mode]+(innerWidth<=720?' （手机上无论哪种方案都是底部抽屉：点下方按钮拉起，拖手柄切 3 档高度。）':'');
+ renderPhone();
+}
+function renderPhone(){
+ const bar=$('#phoneBar');bar.innerHTML='';
+ Object.keys(P).forEach(id=>{const b=document.createElement('button');b.innerHTML=`<span>${P[id].ic}</span><span>${P[id].n}</span>`;b.classList.toggle('on',sheetId===id);b.onclick=()=>openSheet(sheetId===id?null:id);bar.append(b)});
+ if(sheetId){$('#sheetT').textContent=P[sheetId].ic+' '+P[sheetId].n;$('#sheetB').innerHTML=P[sheetId].body()}
+ $('#sheet').classList.toggle('open',!!sheetId);
+}
+let sheetId=null,detent=1;
+function openSheet(id){sheetId=id;setDetent(1);renderPhone()}
+function setDetent(d){detent=Math.max(0,Math.min(2,d));const s=$('#sheet');s.classList.remove('d0','d1','d2');s.classList.add('d'+detent)}
+(()=>{let y0,d0,moved=false;const h=$('#sheetHd');
+ h.addEventListener('pointerdown',e=>{y0=e.clientY;d0=detent;moved=false;h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>30){moved=true;setDetent(d0+(dy<0?1:-1)*Math.floor(Math.abs(dy)/80+.4)*1);}});
+ h.addEventListener('pointerup',e=>{if(!moved)setDetent((detent+1)%3);y0=null;if(detent===0&&moved&&e.clientY-0>0&&false)openSheet(null)});
+ $('#sheetX').addEventListener('pointerdown',e=>e.stopPropagation());$('#sheetX').onclick=()=>openSheet(null);
+ h.addEventListener('dblclick',()=>openSheet(null));
+})();
+/* 拖分隔线 */
+function divider(id,key,axis,sign,min,max){
+ const d=$(id);d.addEventListener('pointerdown',e=>{if(!caps().resize)return;d.setPointerCapture(e.pointerId);d.classList.add('drag');const s=e[axis],v=S[key];
+  const mv=ev=>{const lim=axis==='clientX'?innerWidth*max:innerHeight*max;S[key]=Math.max(min,Math.min(lim,v+sign*(ev[axis]-s)));preset='';renderZone(key==='hb'?'B':key==='wl'?'L':'R');document.querySelectorAll('#presets button').forEach(b=>b.classList.remove('on'))};
+  const up=()=>{d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up)};
+  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)})}
+divider('#dL','wl','clientX',1,140,.4);divider('#dR','wr','clientX',-1,160,.45);divider('#dB','hb','clientY',-1,80,.5);
+/* 拖面板去别处 */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g)return;e.preventDefault();drag={id:g.dataset.id};const gh=$('#ghost');gh.textContent=P[drag.id].ic+' '+P[drag.id].n;gh.style.display='block';$('#ov').classList.add('show');mvGhost(e)});
+function zoneAt(e){const r=$('#app').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x<.26)return'L';if(x>.74)return'R';if(y>.7)return'B';if(y<.2)return'';return null}
+function mvGhost(e){const gh=$('#ghost');gh.style.left=e.clientX+8+'px';gh.style.top=e.clientY+8+'px';const z=zoneAt(e);
+ for(const[k,id]of[['L','dzL'],['R','dzR'],['B','dzB'],['','dzH']])$('#'+id).classList.toggle('hot',z===k)}
+document.addEventListener('pointermove',e=>{if(drag)mvGhost(e)});
+document.addEventListener('pointerup',e=>{if(!drag)return;const z=zoneAt(e),id=drag.id;drag=null;$('#ghost').style.display='none';$('#ov').classList.remove('show');if(z!==null)moveTo(id,z)});
+document.addEventListener('click',e=>{const b=e.target.closest('.mv');if(b)moveTo(b.dataset.id,b.dataset.z)});
+/* 控制 */
+Object.entries(PRESETS).forEach(([k,p])=>{const b=document.createElement('button');b.dataset.k=k;b.textContent=p.n;b.onclick=()=>applyPreset(k);$('#presets').append(b)});
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;editing=false;render()};
+$('#editBtn').onclick=()=>{editing=!editing;render()};
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#121214';r.dataset.t=dk?'light':'dark'};
+const q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.t=q.get('theme');if(q.get('mode'))mode=q.get('mode');
+addEventListener('resize',render);
+applyPreset(q.get('preset')||'chat');
+</script>
+</body>
+</html>
