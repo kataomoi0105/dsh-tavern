@@ -602,10 +602,18 @@ try {
   if (restoredSave) await step('打开存档中的这局游戏', async () => {
     const history = page.locator('.dsh-tavern-history-group-toggle').filter({ hasText: report.card || 'E2E 奖励验收' })
     await history.filter({ visible: true }).first().waitFor()
-    if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
-    await page.locator('.dsh-tavern-side-row-name').first().click()
+    // the app may already have reopened the last game
+    if (!await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).isVisible({ timeout: 4000 }).catch(() => false)) {
+      if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
+      await page.locator('.dsh-tavern-side-row-name').first().click()
+    }
     await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).waitFor()
     // 找回旧楼层探针直接在存档（没有新玩的一轮）上量，不走后面的断言。
+    if (process.argv.includes('--stage-probe')) {
+      const { stageProbe } = await import('./stage-probe.mjs')
+      await stageProbe({ page, output })
+      report.status = 'passed'; await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2)); await browser.close(); process.exit(0)
+    }
     if (process.argv.includes('--floor-probe')) {
       const { floorProbe } = await import('./floor-probe.mjs')
       await floorProbe({ page, output, turns: 0 })
@@ -1487,8 +1495,11 @@ try {
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
     const history = page.locator('.dsh-tavern-history-group-toggle').filter({ hasText: report.card || 'E2E 奖励验收' })
     await history.filter({ visible: true }).first().waitFor()
-    if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
-    await page.locator('.dsh-tavern-side-row-name').first().click()
+    // the app may already have reopened the last game
+    if (!await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).isVisible({ timeout: 4000 }).catch(() => false)) {
+      if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
+      await page.locator('.dsh-tavern-side-row-name').first().click()
+    }
     let settled
     while (Date.now() - started < 60000) {
       settled = (await savedChat()).messages.filter(message => message.role === 'assistant' && !message.greeting).at(-1)
