@@ -8663,9 +8663,9 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 .dsh-wbd-tools > .ap-search { flex: 1 1 8em; }
 
 /* 可读性保护：换皮肤后，浅色底小标签上的文字不再落到 4.5:1 以下（见 modules/readability-guard.js）。 */
-.dsh-tavern-story-floor-head .dsh-tavern-story-floor-tag { color: var(--dsw-alias-label-primary) !important; }
-.dsh-tavern-subagent-count { color: var(--dsw-alias-label-primary) !important; }
-.dsh-fork-turn-actions .fork-receipt-count { color: var(--dsh-tavern-readable-ok, var(--dsw-alias-label-primary)) !important; }
+.dsh-tavern-story-floor-head .dsh-tavern-story-floor-tag { color: var(--dsw-alias-label-primary); }
+.dsh-tavern-subagent-count { color: var(--dsw-alias-label-primary); }
+.dsh-fork-turn-actions .fork-receipt-icon .fork-receipt-count { color: var(--dsh-tavern-readable-ok, var(--dsw-alias-label-primary)); }
 [class*="_tabLabel"] { color: var(--dsw-alias-label-primary); }
 
 /* 触屏手机/平板：Tavern 自有按钮的点按区至少 44×44（WCAG 2.5.5 / 平台指南），不依赖宿主的哈希类名。
