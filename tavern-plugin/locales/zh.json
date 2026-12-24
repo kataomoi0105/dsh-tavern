@@ -9946,5 +9946,6 @@
   "statusPanel.97d7e750": "状态已是最新",
   "common.4c7c6d03": "按状态筛选",
   "storyGraphPanel.b4f50ee4": "← 左右滑动查看完整图谱 →",
-  "worldbookDetail.followBook": "跟随全书"
+  "worldbookDetail.followBook": "跟随全书",
+  "conversationSettings.jumpNav": "跳到分区"
 }

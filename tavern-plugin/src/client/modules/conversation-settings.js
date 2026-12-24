@@ -375,7 +375,7 @@ function createConversationSettingsModule({
             data ? h(packUi.SwitchRow, {
                 key: "submit_story",
                 label: (globalThis.__dshTavernT?.("globalSettings.49cdf972") ?? "输出走工具调用"),
-                help: "submit_story\n默认关闭（跟随全局设置）。开启后，本局前台正文请求携带 submit_story 并通过该工具提交正文；也可在全局设置的「防截断」中统一开关。",
+                help: (globalThis.__dshTavernT?.("conversationSettings.20632669") ?? "submit_story\n默认关闭（跟随全局设置）。开启后，本局前台正文请求携带 submit_story 并通过该工具提交正文；也可在全局设置的「防截断」中统一开关。"),
                 disabled: off,
                 checked: storyOutputToolCall,
                 onChange: checked => void toggleStoryOutputToolCall(checked)
@@ -424,6 +424,36 @@ function createConversationSettingsModule({
             skills && skills.length ? rows(...skills.map(skill => h(packUi.SwitchRow, { key: skill.name, label: skill.name, help: skill.description || undefined,
                 checked: skill.enabled, disabled: busy, onChange: enabled => void change(skill.name, enabled) }))) : null,
             problemLine(error, error.startsWith("读取") ? load : null));
+    }
+
+    // 一排跳转小标签：长页面里点一下就滚到对应分区（折叠着的会顺便展开）。标题来自页面上已有的分区，不重复写一份。
+    function SessionJumpBar() {
+        const barRef = React.useRef(null);
+        const [titles, setTitles] = React.useState([]);
+        const sectionsOf = () => Array.from(barRef.current?.parentElement?.querySelectorAll(".ap-section[data-level=\"1\"] > .ap-section-head .ap-section-toggle") || []);
+        React.useEffect(() => {
+            const root = barRef.current?.parentElement;
+            if (!root) return undefined;
+            let frame = 0;
+            const read = () => {
+                frame = 0;
+                const next = sectionsOf().map(button => button.querySelector(".ap-section-title")?.textContent || "").filter(Boolean);
+                setTitles(prev => prev.join("|") === next.join("|") ? prev : next);
+            };
+            const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
+            schedule();
+            const observer = new MutationObserver(schedule);
+            observer.observe(root, { childList: true, subtree: true });
+            return () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); };
+        }, []);
+        const jump = index => {
+            const button = sectionsOf()[index];
+            if (!button) return;
+            if (button.getAttribute("aria-expanded") === "false") button.click();
+            button.closest(".ap-section")?.scrollIntoView({ block: "start", behavior: "smooth" });
+        };
+        return h("nav", { ref: barRef, className: "dsh-session-jump", "aria-label": (globalThis.__dshTavernT?.("conversationSettings.jumpNav") ?? "跳到分区"), hidden: titles.length < 3 || undefined },
+            titles.map((title, index) => h("button", { key: title, type: "button", className: "dsh-session-jump-chip", onClick: () => jump(index) }, title)));
     }
 
     // The sections that share the background config: keyed by the page so 恢复默认模板 reads them again.
@@ -497,6 +527,7 @@ function createConversationSettingsModule({
                 h(packUi.MenuItem, { key: "save", onClick: () => { close(); void saveAsDefaultTemplate(); } }, (globalThis.__dshTavernT?.("conversationSettings.95389733") ?? "保存目前设置为默认模板")),
                 h(packUi.MenuItem, { key: "restore", onClick: () => { close(); void restoreDefaultTemplate(); } }, (globalThis.__dshTavernT?.("conversationSettings.ffc741d2") ?? "恢复默认模板"))] });
         return page(h(React.Fragment, null,
+            h(SessionJumpBar),
             h("div", { className: "dsh-session-bar" },
                 h("span", { className: "dsh-session-scope" }, (globalThis.__dshTavernT?.("conversationSettings.4a69040e") ?? "只影响这一局，改动自动保存")),
                 h("span", { className: "ap-save-state", role: "status", "data-state": saveState }, saveState === "saving" ? (globalThis.__dshTavernT?.("common.9ca32f98") ?? "正在保存…") : saveState === "saved" ? (globalThis.__dshTavernT?.("common.cdfab96f") ?? "已保存") : ""),
