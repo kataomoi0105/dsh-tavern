@@ -8604,3 +8604,12 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
   color: var(--dsw-alias-label-secondary);
 }
 .dsh-tavern-story-row-action:hover, .fork-receipt-icon:hover, .fork-turn-more:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); border-radius: 8px; }
+
+/* 选项面板展开时，回合轨（搜索图标和回合标记）先让开，避免贴着/压在面板右边缘上。 */
+body:has(.dsh-tavern-candidate-question:not(.collapsed)) .dsh-tavern-turn-rail { opacity: 0; pointer-events: none; }
+
+/* 左栏底部更新区：平时静音（无边框、更小更淡），有可用更新或悬停时才显出强调色，所有功能保留。 */
+.dsh-tavern-update-row .dsh-tavern-update-button:not(.primary) { border-color: transparent; font-size: 11px; color: var(--dsw-alias-label-tertiary); }
+.dsh-tavern-update-row .dsh-tavern-update-button:not(.primary):hover:not(:disabled) { border-color: var(--dsw-alias-border-l2); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-interactive-bg-hover); }
+.dsh-tavern-update-row .dsh-tavern-update-source { border-color: transparent; color: var(--dsw-alias-label-tertiary); font-size: 11px; }
+.dsh-tavern-update-row .dsh-tavern-update-source:hover { border-color: var(--dsw-alias-border-l2); }
