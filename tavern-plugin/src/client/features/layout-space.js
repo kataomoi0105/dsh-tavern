@@ -103,3 +103,26 @@ function installTavernSheet(ctx) {
 		root.style.removeProperty("--dsh-tavern-sheet-h");
 	};
 }
+
+// 设置里的「恢复默认布局」：手机抽屉高度回到默认，右侧面板的标签位置、分栏、浮窗也回到初始（宿主把它们按会话存在 localStorage，需要刷新才生效）。
+function resetTavernLayout() {
+	try { window.localStorage.removeItem(TAVERN_SHEET_STORAGE_KEY); } catch (_ignored) {}
+	try {
+		const storage = window.localStorage;
+		const stale = [];
+		for (let index = 0; index < storage.length; index++) {
+			const key = storage.key(index);
+			if (key && key.indexOf("dsh.sidebar-right.v1.") === 0) stale.push(key);
+		}
+		stale.forEach(function (key) { storage.removeItem(key); });
+	} catch (_ignored) {}
+	window.location.reload();
+}
+
+function TavernLayoutSettings() {
+	const h = React.createElement;
+	return h("div", { className: "dsh-tavern-header-foot" },
+		h("strong", { className: "dsh-tavern-settings-title" }, (globalThis.__dshTavernT?.("layoutSpace.d06acd4b") ?? "面板布局")),
+		h("p", { className: "dsh-tavern-settings-desc" }, (globalThis.__dshTavernT?.("layoutSpace.7c531095") ?? "右侧面板的标签位置、分栏，以及手机上面板的高度，都可以一键恢复成初始样子。会刷新页面。")),
+		h("button", { type: "button", className: "dsh-tavern-btn", onClick: resetTavernLayout }, (globalThis.__dshTavernT?.("layoutSpace.e003f209") ?? "恢复默认布局")));
+}
