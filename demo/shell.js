@@ -1,4 +1,4 @@
-// Shell: three-column app frame, before/after toggle, responsive sheet. Builds on _stub-ctx.js.
+// Shell: three-column app frame, before/after toggle, responsive sheet. Builds on stub-ctx.js.
 (function () {
   const D = window.DemoTabs, h = D.h;
   const TABS = [
