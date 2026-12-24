@@ -94,6 +94,15 @@ code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;
 .ap-empty{margin:8px 0;color:var(--fork-ink-3)}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .sw{height:56px;border-radius:var(--dsh-tavern-radius-md);border:1px solid var(--fork-hairline);padding:6px 8px;font-size:11px;display:flex;align-items:flex-end}
+
+table.sizes{width:100%;border-collapse:collapse;font-size:var(--fork-fs-body)}
+.sizes th,.sizes td{padding:6px 8px;text-align:left;border-bottom:1px dashed var(--ap-border)}
+.sizes th{color:var(--fork-ink-2);font-weight:500;font-size:var(--fork-fs-meta)}
+.sizes td:first-child{font-weight:600}
+.pair{padding:10px 12px;border-radius:var(--dsh-tavern-radius-md);border:1px solid var(--fork-hairline)}
+.img-text{background:linear-gradient(90deg,#fff,#222);padding:14px}
+.img-text span{display:inline-block;padding:4px 10px;border-radius:6px;background:color-mix(in srgb,var(--fork-surface) 82%,transparent);color:var(--fork-ink)}
+@media (max-width:480px){body{padding:20px 12px 48px}.demo{padding:12px}}
 </style>
 <script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;</script>
 </head>
@@ -160,6 +169,35 @@ code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;
   <p class="ap-alert">导入失败：文件不是有效的人物卡。请换一个文件，或在资源库里重新下载。</p>
   <div class="ap-loading" role="status"><span class="fork-spinner"></span>正在导入…</div>
   <p class="ap-empty">还没有人物卡。导入一张开始游玩。</p>
+</div>
+
+<h2>检查尺寸</h2>
+<p class="note">8 个检查尺寸（CSS 像素，竖屏）。另需检查手机横屏（844×390）与软键盘弹起。</p>
+<div class="demo col" style="gap:0">
+  <table class="sizes">
+    <thead><tr><th>编号</th><th>宽×高</th><th>代表</th><th>档位</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>320×568</td><td>小屏手机，最窄底线</td><td>紧凑手机</td></tr>
+      <tr><td>S2</td><td>360×800</td><td>主流安卓</td><td>紧凑手机</td></tr>
+      <tr><td>S3</td><td>375×667</td><td>iPhone SE</td><td>紧凑手机</td></tr>
+      <tr><td>S4</td><td>390×844</td><td>主流 iPhone</td><td>手机</td></tr>
+      <tr><td>S5</td><td>430×932</td><td>大屏手机</td><td>手机</td></tr>
+      <tr><td>S6</td><td>768×1024</td><td>平板竖屏</td><td>平板</td></tr>
+      <tr><td>S7</td><td>1024×768</td><td>平板横屏、小笔记本</td><td>桌面</td></tr>
+      <tr><td>S8</td><td>1440×900</td><td>桌面</td><td>桌面</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>文字与背景配对</h2>
+<p class="note">文字色与底色成对取自同一套令牌，换主题一起变。下面每格的字都来自令牌，不写死。</p>
+<div class="demo col">
+  <div class="pair" style="background:var(--fork-surface);color:var(--fork-ink)">主文字 on surface</div>
+  <div class="pair" style="background:var(--fork-surface-2);color:var(--fork-ink-2)">次要文字 on surface-2</div>
+  <div class="pair" style="background:var(--fork-accent-soft);color:var(--fork-accent)">强调文字 on accent-soft</div>
+  <div class="pair" style="background:var(--fork-accent);color:var(--primary-ink)">强调底上的文字</div>
+  <div class="pair" style="background:color-mix(in srgb,var(--ap-error) 12%,transparent);color:var(--ap-error)">错误文字 on 错误软底</div>
+  <div class="pair img-text"><span>叠在图片上的文字：加底板兜底</span></div>
 </div>
 </main>
 </body>
