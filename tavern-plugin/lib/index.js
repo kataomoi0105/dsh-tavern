@@ -1376,6 +1376,10 @@ export async function apply(ctx, config) {
       const id = str(sessionId)
       return importDrafts.get(id) ?? await chatForSession(id)
     },
+    resolveChatIdentity: async function (sessionId) {
+      const id = str(sessionId)
+      return importDrafts.get(id) ?? await chatHeaderForSession(id, [])
+    },
     resolveTemplateChat: readStageChat.template,
     resolveHelperWindow: async sessionId => {
       const window = await readOpeningWindow(sessionId)
