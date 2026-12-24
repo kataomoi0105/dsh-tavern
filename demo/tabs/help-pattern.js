@@ -10,7 +10,7 @@
   const CONCEPT = /触发|常驻|召回|灯|剧本|主书|世界书|导演|差分|服装|叠字|构图|CG|BGM|情景|开场|回退|同义|压缩|模板|决策|候选|submit_story|Skill|人设|舞台|素材包|插槽|待机|计时|演出|路由|画风|镜像/;
   const BTN = 'button[class="[object Object]"],.fork-help-tip-button,.fork-help-tip-face:not(.dsh-tavern-worldbook-primary),.dm-help,.ap-help,.dm-q';
   const kind = (t) => (t.length <= 110 && WARN.test(t) ? 'warn' : (t.length < 30 && !CONCEPT.test(t) ? 'drop' : 'keep'));
-  const on = () => LS('hp-on') !== '0';
+  const on = () => LS('hp-on') === '1';
   function harvest(btn) {
     const direct = btn.getAttribute('title') || (btn.matches('.dm-help') ? btn.getAttribute('aria-label') : '');
     if (direct && direct.length > 3 && !/ ?说明$/.test(direct)) return direct;

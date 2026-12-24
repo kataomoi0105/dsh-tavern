@@ -149,3 +149,11 @@ body.demo-after .dc-bar-row{flex-wrap:wrap;max-width:100%;min-width:0;box-sizing
 body.demo-after .dc-bar-row .dc-search{flex:1 1 180px}
 body.demo-after .dc-search input.dsh-tavern-card-search-input{border:0!important;box-shadow:none!important;background:transparent!important;width:auto;flex:1;min-width:0;padding:0}
 body.demo-after .dc-chips{max-width:100%;min-width:0}
+/* review fixes (after): FAB clearance, coarse-pointer hit areas */
+body.demo-after .demo-tabroot{scroll-padding-bottom:88px}
+body.demo-after .wbx-grid,body.demo-after .wbx-list,body.demo-after .wbx-lcols{padding-bottom:88px}
+@media (pointer:coarse){
+  body.demo-after .demo-tabroot button,body.demo-after .demo-center button,body.demo-after .demo-left button,body.demo-after .demo-left select{position:relative}
+  body.demo-after .demo-tabroot button::after,body.demo-after .demo-center button::after,body.demo-after .demo-left button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+  body.demo-after .demo-left select,body.demo-after .demo-left .dsh-tavern-footer button{min-height:44px}
+}
