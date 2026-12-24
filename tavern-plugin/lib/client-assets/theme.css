@@ -705,8 +705,8 @@ body.dsh-tavern-shell-active [data-chat-running] [class*="_runningIcon"] {
 /* Status panel: the links + settlement bar stays in view while the sections scroll. */
 .fork-status-body > nav.dsh-tavern-status-resource-links { position: sticky; top: -12px; z-index: var(--dsh-z-sticky, 10); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: -12px -14px 0; padding: 10px 14px; border-bottom: 1px solid var(--fork-hairline); background: var(--fork-surface-2, var(--dsw-alias-bg-base)); }
 .fork-status-settle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); white-space: nowrap; }
-.fork-status-settle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dsh-ui-success, #22c55e); }
-.fork-status-settle[data-state="running"] .fork-status-settle-dot { background: var(--dsh-ui-warn, #f59e0b); animation: dsh-tavern-pulse 1s infinite alternate; }
+.fork-status-settle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dsh-ui-success); }
+.fork-status-settle[data-state="running"] .fork-status-settle-dot { background: var(--dsh-ui-warn); animation: dsh-tavern-pulse 1s infinite alternate; }
 .fork-status-settle[data-state="error"] { color: var(--dsh-tavern-accent-error); }
 .fork-status-settle[data-state="error"] .fork-status-settle-dot { background: var(--dsh-tavern-accent-error); }
 /* A section title that folds its body. */
