@@ -33,6 +33,7 @@ import { cardVariableUpdateChecks } from './card-variable-update.mjs'
 import { cardUpdateChecks } from './card-update.mjs'
 import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
+import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
 import { compactedEditedLegacySession } from '../fixtures/compacted-legacy-session.mjs'
@@ -54,7 +55,8 @@ import { memoryBookLifecycle } from './memory-book-lifecycle.mjs'
 
 const memoryBookScenario = process.argv.includes('--memory-book-lifecycle')
 const pinScenario = process.argv.includes('--pin-panel')
-const displayScenario = pinScenario || process.argv.includes('--display-regression')
+const popupScenario = process.argv.includes('--popup-switch')
+const displayScenario = pinScenario || popupScenario || process.argv.includes('--display-regression')
 const recoveryScenario = process.argv.includes('--surface-recovery')
 const helperApiScenario = process.argv.includes('--helper-api')
 const startupSmokeScenario = process.argv.includes('--startup-smoke')
@@ -1296,6 +1298,9 @@ try {
     await mobileSidebarChecks({page,step,output,report})
   } else if (process.argv.includes('--preset-hub')) {
     await presetHubChecks({page,step,output,report})
+  } else if (popupScenario) {
+    await popupSwitchChecks({page,step,output,report})
+    await popupReturnChecks({page,step,output})
   } else if (pinScenario) {
     await pinPanelChecks({page,step,output,report})
   } else if (displayScenario) {
