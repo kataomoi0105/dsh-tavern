@@ -436,7 +436,9 @@ try {
       page.on('dialog', dialog => { errors.push(dialog.message()); void dialog.dismiss() })
     }
     await page.goto(url, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('button', { name: /^(Continue|继续)$/ }).click()
+    // A restored save may already be past the welcome screen.
+    if (restoredSave) await page.getByRole('button', { name: /^(Continue|继续)$/ }).click({ timeout: 8000 }).catch(() => {})
+    else await page.getByRole('button', { name: /^(Continue|继续)$/ }).click()
     if (checkPagePlugin) await checkPagePlugin(page)
   })
   if (process.argv.includes('--page-plugin-update')) {
@@ -599,6 +601,12 @@ try {
     if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
     await page.locator('.dsh-tavern-side-row-name').first().click()
     await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).waitFor()
+    // 找回旧楼层探针直接在存档（没有新玩的一轮）上量，不走后面的断言。
+    if (process.argv.includes('--floor-probe')) {
+      const { floorProbe } = await import('./floor-probe.mjs')
+      await floorProbe({ page, output, turns: 0 })
+      report.status = 'passed'; await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2)); await browser.close(); process.exit(0)
+    }
   })
   else await step('通过界面选择角色卡并新开一局', async () => {
     await page.getByRole('button', { name: /选择人物卡.*新开游玩/ }).click()

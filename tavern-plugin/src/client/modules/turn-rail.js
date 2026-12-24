@@ -354,12 +354,29 @@ function createStoryFloorRail(root, options) {
 		}
 		svg.appendChild(ring); svg.appendChild(handle);
 		button.appendChild(svg);
+		// 热区比图标大（见 tavern.css），但它在固定层里收不到正文的滑动：手指从这里起手上下滑时
+		// 和刻度一样替正文滚，抬手不算点。
+		let startY = null, lastY = 0, dragged = false;
+		button.addEventListener("touchstart", function (event) {
+			const touch = event.touches && event.touches[0];
+			startY = touch ? touch.clientY : null; lastY = startY || 0; dragged = false;
+		}, { passive: true });
+		button.addEventListener("touchmove", function (event) {
+			const touch = event.touches && event.touches[0];
+			if (!touch || startY === null) return;
+			if (!dragged && Math.abs(touch.clientY - startY) <= tapSlop) return;
+			dragged = true;
+			event.preventDefault();
+			if (scope) scope.scrollTop = (scope.scrollTop || 0) - (touch.clientY - lastY);
+			lastY = touch.clientY;
+		}, { passive: false });
 		button.addEventListener("click", function (event) {
 			event.stopPropagation();
+			if (dragged) { dragged = false; return; }
 			if (!host || typeof host.CustomEvent !== "function") return;
 			const list = rows();
 			host.dispatchEvent(new host.CustomEvent("dsh-tavern-floor-panel", {
-				detail: { sessionId: targetSessionId, current: scope && list.length ? current(list) : null }
+				detail: { sessionId: targetSessionId, current: scope && list.length ? current(list) : null, anchor: rail ? (function () { const r = rail.getBoundingClientRect(); return { left: r.left, top: r.top, bottom: r.bottom }; })() : null }
 			}));
 		});
 		return button;

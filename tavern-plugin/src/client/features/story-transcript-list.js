@@ -1565,6 +1565,7 @@ function createTavernStoryTranscriptFeature(deps) {
 	const floorIndexCache = new Map()
 	// 等待载入后再滚的目标：放在模块里而不是组件里，载入途中组件重挂也不会丢。
 	const floorJumpPending = new Map()
+	let storyOlderAnchor = null
 	function floorSnippet(text, at, length) {
 		const start = Math.max(0, at - 18)
 		return (start > 0 ? '…' : '') + text.slice(start, at + length + 36).replace(/\s+/g, ' ')
@@ -1572,7 +1573,9 @@ function createTavernStoryTranscriptFeature(deps) {
 	function floorPlainText(message) {
 		const raw = typeof tavernStoryTranscriptMessageText === 'function' ? tavernStoryTranscriptMessageText(message) : ''
 		const stripped = typeof tavernStripHiddenProtocolBlocks === 'function' ? tavernStripHiddenProtocolBlocks(raw) : raw
-		return stripped.replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').trim()
+		// 只留玩家在聊天里读得到的字：代码块（含没写完的）、script/style 和标签都去掉。
+		return stripped.replace(/```[\s\S]*?(?:```|$)/g, ' ').replace(/<(script|style)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ')
+			.replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ').replace(/\s*\n\s*/g, '\n').trim()
 	}
 	function buildFloorIndex(transcript) {
 		const floors = []
@@ -1621,17 +1624,43 @@ function createTavernStoryTranscriptFeature(deps) {
 	function TavernOlderSentinel(props) {
 		const ref = React.useRef(null)
 		const latest = React.useRef(props)
+		const armedRef = React.useRef(false)
+		const quietUntil = React.useRef(0)
 		latest.current = props
 		React.useEffect(function () {
 			const node = ref.current
 			if (!node || typeof IntersectionObserver !== 'function') return undefined
 			const root = typeof node.closest === 'function' ? node.closest('[data-conversation-scroll]') : null
+			// 打开会话时内容先落在顶部、再由宿主滚到底：那一刻「加载更早」就在眼前，不能算读者在往上翻。
+			// 只在读者自己往上滚过之后才自动加载。
+			let lastTop = root ? root.scrollTop : 0
+			const onScroll = function () {
+				const top = root.scrollTop
+				if (top < lastTop - 2) armedRef.current = true
+				lastTop = top
+			}
+			if (root) root.addEventListener('scroll', onScroll, { passive: true })
+			// 刚按楼号跳过来：落点就在新窗口顶部附近，先别自动读更早，免得又把读者顶走。
+			const onJump = function () { quietUntil.current = Date.now() + 2000 }
+			window.addEventListener('dsh-tavern-story-floor-jump', onJump)
 			const observer = new IntersectionObserver(function (entries) {
 				const hit = entries.some(function (entry) { return entry.isIntersecting })
-				if (hit && !latest.current.busy) latest.current.loadOlder()
+				if (!hit || !armedRef.current || latest.current.busy || Date.now() < quietUntil.current) return
+				// 读进更早的楼层会把内容顶下去：先记住读者眼前第一行的位置，读完再把它放回原处。
+				storyOlderAnchor = null
+				if (root) {
+					const top = root.getBoundingClientRect().top
+					const row = Array.from(root.querySelectorAll('[data-story-row][data-floor]')).find(function (r) { return r.getBoundingClientRect().bottom > top + 1 })
+					if (row) storyOlderAnchor = { floor: row.getAttribute('data-floor'), offset: row.getBoundingClientRect().top - top, root: root }
+				}
+				latest.current.loadOlder()
 			}, { root: root, rootMargin: '900px 0px 0px 0px' })
 			observer.observe(node)
-			return function () { observer.disconnect() }
+			return function () {
+				observer.disconnect()
+				if (root) root.removeEventListener('scroll', onScroll)
+				window.removeEventListener('dsh-tavern-story-floor-jump', onJump)
+			}
 		}, [props.busy])
 		return h('div', { ref: ref, className: 'dsh-tavern-story-transcript-row dsh-tavern-story-older' }, props.children)
 	}
@@ -1639,6 +1668,7 @@ function createTavernStoryTranscriptFeature(deps) {
 		const sessionId = props.sessionId
 		const transcript = props.transcript
 		const [open, setOpen] = React.useState(false)
+		const [anchor, setAnchor] = React.useState(null)
 		const [value, setValue] = React.useState('')
 		const [query, setQuery] = React.useState('')
 		const [needle, setNeedle] = React.useState('')
@@ -1650,6 +1680,7 @@ function createTavernStoryTranscriptFeature(deps) {
 				if (detail.sessionId && String(detail.sessionId) !== sessionId) return
 				setOpen(function (was) { return !was })
 				if (Number.isInteger(detail.current) && detail.current > 0) setValue(String(detail.current))
+				setAnchor(detail.anchor || null)
 			}
 			window.addEventListener('dsh-tavern-floor-panel', onToggle)
 			return function () { window.removeEventListener('dsh-tavern-floor-panel', onToggle) }
@@ -1696,7 +1727,10 @@ function createTavernStoryTranscriptFeature(deps) {
 		if (!open || !total || typeof ReactDOM === 'undefined' || !document.body) return null
 		const shown = Number(value) || 1
 		const close = function () { setOpen(false) }
-		const sheet = h('div', { className: 'dsh-tavern-floor-finder', role: 'dialog', 'aria-label': (globalThis.__dshTavernT?.("common.2096e45f") ?? "查找楼层"),
+		// 宽屏：面板贴在刻度列左边、向正文一侧展开（不压到右边的面板）；手机由样式贴屏幕上沿。
+		const place = anchor && window.innerWidth > 700 ? { right: Math.round(window.innerWidth - anchor.left + 10) + 'px', left: 'auto',
+			top: Math.round(Math.min(Math.max((anchor.top + anchor.bottom) / 2, 280), window.innerHeight - 280)) + 'px' } : undefined
+		const sheet = h('div', { className: 'dsh-tavern-floor-finder', style: place, role: 'dialog', 'aria-label': (globalThis.__dshTavernT?.("common.2096e45f") ?? "查找楼层"),
 			onKeyDown: function (event) { if (event.key === 'Escape') close() } },
 			h('div', { className: 'dsh-tavern-floor-finder-jump' },
 				h('input', { className: 'dsh-tavern-floor-finder-number', type: 'number', inputMode: 'numeric', min: 1, max: total, value: value,
@@ -1732,6 +1766,16 @@ function createTavernStoryTranscriptFeature(deps) {
 
 	function TavernStoryTranscriptContent(props) {
 		const state = props.state
+		// 更早的楼层读进来、内容被顶下去之后，把读者原来看的那一行放回原处（见 TavernOlderSentinel）。
+		React.useLayoutEffect(function () {
+			const anchor = storyOlderAnchor
+			if (!anchor || !anchor.root || !anchor.root.isConnected) return
+			const row = anchor.root.querySelector('[data-story-row][data-floor="' + anchor.floor + '"]')
+			if (!row) return
+			storyOlderAnchor = null
+			const delta = row.getBoundingClientRect().top - anchor.root.getBoundingClientRect().top - anchor.offset
+			if (Math.abs(delta) > 1) anchor.root.scrollTop += delta
+		}, [props.transcript ? props.transcript.from : state.transcript ? state.transcript.from : -1])
 		const transcript = props.transcript || state.transcript
 		let error = null
 		if (state.status === 'error') {
@@ -1744,7 +1788,7 @@ function createTavernStoryTranscriptFeature(deps) {
 		const scene = transcript || state.status === 'idle' || state.status === 'loading'
 			? h(StoryLoading, { key: props.sessionId, sessionId: props.sessionId, ready: Boolean(transcript) }) : null
 		if (!transcript && (scene || error)) return h(React.Fragment, null, scene, error)
-		const older = transcript && transcript.from > 0 ? h(TavernOlderSentinel, { loadOlder: props.loadOlder, busy: state.status === 'refreshing' },
+		const older = transcript && transcript.from > 0 ? h(TavernOlderSentinel, { loadOlder: props.loadOlder, from: transcript.from, busy: state.status === 'refreshing' },
 			h('button', { type: 'button', className: 'dsh-tavern-btn', disabled: state.status === 'refreshing', onClick: props.loadOlder },
 				state.status === 'refreshing' ? (globalThis.__dshTavernT?.("storyTranscriptList.2358991e") ?? "正在加载更早…") : (globalThis.__dshTavernT?.("storyTranscriptList.b6cea080") ?? "加载更早"))) : null
 		return h(React.Fragment, null, scene, error, older,
