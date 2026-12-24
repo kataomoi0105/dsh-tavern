@@ -67,15 +67,37 @@
       h('div', 'demo-sbfoot'),
       h('div', 'dsh-tavern-sidebar-about-bar', null, h('span', 'dsh-tavern-sidebar-about-identity', null, 'DSH Tavern v3.7.0 · DSH 0.2.2-rc.5 · 2100d08'),
         h('button', 'dsh-tavern-sidebar-about-link', { type: 'button', onclick: () => ctx.stub('关于') }, '关于')),
-      h('div', 'demo-upd-row', null,
-        h('select', 'dsh-tavern-input demo-upd-sel', { 'aria-label': '更新渠道' }, h('option', '', null, '自动（优先 GitHub）'), h('option', '', null, 'GitHub'), h('option', '', null, '镜像')),
-        h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.stub('检查更新') }, '检查更新')),
-      h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.stub('离线安装包') }, '离线安装包'),
-      h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.more, 16), '设置'));
+      ctx.isAfter()
+        ? h('div', 'demo-foot-after', null,
+          h('select', 'dsh-tavern-input demo-upd-sel', { 'aria-label': '更新渠道' }, h('option', '', null, '自动（优先 GitHub）'), h('option', '', null, 'GitHub'), h('option', '', null, '镜像')),
+          h('div', 'demo-foot-pair', null,
+            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.stub('检查更新') }, '检查更新'),
+            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.stub('离线安装包') }, '离线安装包')),
+          h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.gear, 16), '设置'))
+        : h('div', 'demo-foot-before', null,
+          h('div', 'demo-upd-row', null, h('select', 'dsh-tavern-input demo-upd-sel', { 'aria-label': '更新渠道' }, h('option', '', null, '自动（优先 GitHub）'), h('option', '', null, 'GitHub'), h('option', '', null, '镜像'))),
+          h('div', 'demo-upd-row demo-upd-row2', null,
+            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.stub('检查更新') }, '检查更新'),
+            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.stub('离线安装包') }, '离线安装包'),
+            h('span', 'demo-foot-ver', null, 'v3.7.0 · ad50343')),
+          h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.more, 16), '设置')));
     root.append(sb);
   }
   DemoTabs.css(`
 .demo-drawer-close{display:none}
+.demo-foot-ver{font-size:11px;color:var(--dsw-alias-label-tertiary,#888);white-space:nowrap}
+.demo-upd-row2{align-items:center}.demo-upd-row2 .demo-offline{margin:0;align-self:auto}
+body.demo-after .demo-foot-after{display:flex;flex-direction:column;gap:8px;padding:8px 0 calc(12px + env(safe-area-inset-bottom))}
+body.demo-after .demo-foot-after .demo-foot-ver{text-align:center}
+body.demo-after .demo-foot-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.demo-after .demo-foot-after .demo-upd-sel,body.demo-after .demo-foot-after .demo-upd-btn,body.demo-after .demo-foot-after .demo-settings-btn{position:static;height:auto;min-height:44px;width:100%;box-sizing:border-box;font-size:14px;margin:0;border-radius:10px}
+body.demo-after .demo-foot-after .demo-settings-btn{justify-content:center;border:1px solid var(--dsw-alias-border-l1)}
+body.demo-after .demo-foot-after .demo-upd-btn:active,body.demo-after .demo-foot-after .demo-settings-btn:active{transform:scale(.97)}
+@media(max-width:1023px){
+ .demo-left .dsh-tavern-sidebar{position:relative}
+ body:not(.demo-after) .demo-foot-before{position:relative;padding-bottom:6px}
+ body:not(.demo-after) .demo-foot-before .demo-settings-btn{position:absolute;left:6px;bottom:16px;z-index:2;margin:0;padding:2px 10px;font-size:14px;background:transparent;pointer-events:none}
+}
 .demo-side-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:80px;font-size:13px;color:var(--dsw-alias-label-secondary)}
 .demo-side-empty>span{width:44px;height:44px;border-radius:50%;background:var(--dsw-alias-interactive-bg-active);display:flex;align-items:center;justify-content:center}
 .dsh-tavern-history-action.is-dim{opacity:.4}

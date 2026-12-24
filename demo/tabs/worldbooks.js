@@ -154,6 +154,7 @@
     const a = h('a', null, { href: URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })), download: name });
     document.body.append(a); a.click(); a.remove();
   }
+  function exportBook(ctx, b) { DemoXfer.exportDialog(ctx, { title: '导出世界书 · ' + b.name, filename: b.name + '.json', obj: bookJson(b) }); }
   function bookJson(b) { return { name: b.name, description: b.description, entries: b.entries.map((e) => ({ comment: e.comment, content: e.content, keys: e.primaryKeys, secondary_keys: e.secondaryKeys, enabled: e.enabled, constant: e.constant, order: e.order })) }; }
 
   // ---------- list ----------
@@ -172,11 +173,17 @@
     return { rows, shown };
   }
   function importBook(ctx, st) {
-    ctx.stub('导入世界书 .json 文件（改为新增一本示例书）');
-    const n = st.books.length + 1, id = 'w' + (100 + n);
-    ctx.data.worldbooks.push({ id, name: '导入的世界书 ' + n, entries: 1, primary: false, global: false, cards: [] });
-    st.books.push({ id, name: '导入的世界书 ' + n, importedAt: 200 + n, channel: 'tail', description: '', entries: [Object.assign({ id: id + '-e0', order: 100 }, E('新条目', [], ''))] });
-    ctx.rerender();
+    DemoXfer.importDialog(ctx, { title: '导入世界书', hint: '选择 .json 世界书文件', sampleName: '示例世界书.json',
+      sample: () => ({ name: '示例:灯塔传说', description: '演示用的世界书', entries: [{ comment: '灯塔', keys: ['灯塔', '看守人'], content: '孤岛灯塔每逢雨夜自行亮起。', enabled: true, constant: false, order: 100 }, { comment: '潮汐', keys: ['潮汐'], content: '潮汐每天两次淹没通往灯塔的石径。', enabled: true, constant: false, order: 110 }] }),
+      onData(o) {
+        const raw = Array.isArray(o.entries) ? o.entries : o.entries && typeof o.entries === 'object' ? Object.values(o.entries) : null;
+        if (!raw) throw new Error('缺少 entries,看起来不是世界书');
+        const id = 'w' + Date.now() % 1000000, name = String(o.name || '导入的世界书');
+        const entries = raw.map((e, i) => Object.assign({ id: id + '-e' + i, order: e.order == null ? 100 + i * 10 : e.order }, E(e.comment || e.name || '条目 ' + (i + 1), [].concat(e.keys || e.key || []).map(String), String(e.content || ''), { enabled: e.enabled !== false && e.disable !== true, constant: !!e.constant })));
+        ctx.data.worldbooks.push({ id, name, entries: entries.length, primary: false, global: false, cards: [] });
+        st.books.push({ id, name, importedAt: 200 + st.books.length, channel: 'tail', description: String(o.description || ''), entries });
+        return '已导入世界书「' + name + '」(' + entries.length + ' 条)';
+      } });
   }
   function copyBook(ctx, st, row) {
     const id = 'w' + Date.now() % 100000, name = row.name + ' 副本';
@@ -195,7 +202,7 @@
   }
   function rowMenu(ctx, st, row) {
     return (close) => [menuItem('打开', () => openBook(ctx, st, row.id), false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + row.name + '」'), false, close), menuItem('复制', () => copyBook(ctx, st, row), false, close),
-      menuItem('导出', () => download(row.name + '.json', bookJson(row.book)), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除…', () => deleteBook(ctx, st, row.id), true, close)];
+      menuItem('导出', () => exportBook(ctx, row.book), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除…', () => deleteBook(ctx, st, row.id), true, close)];
   }
   function openBook(ctx, st, id, entryId) { st.view = 'detail'; st.openId = id; st.eq = ''; st.filter = 'all'; st.open = new Set(entryId ? [entryId] : []); ctx.rerender(); }
 
@@ -409,7 +416,7 @@
         iconBtn('close', '解绑「' + c.name + '」', () => { c.worldbooks = c.worldbooks.filter((x) => x !== book.id); ctx.rerender(); }, 'dsh-card-row-icon')))) : null,
       popover(h('button', 'ap-item-add dsh-wbd-bind', { type: 'button', 'aria-label': '绑定人物卡', title: '绑定人物卡' }, ico('plus')), (close) => unbound.length ? unbound.map((c) => menuItem(c.name, () => { c.worldbooks.push(book.id); ctx.rerender(); }, false, close)) : [h('p', 'ap-empty', null, '没有可绑定的人物卡')], 'ap-item-new')]);
     const entriesSec = sec('entries', '条目', narrowing ? shownN + ' / ' + total : total, null, [tools, list]);
-    const more = popover(iconBtn('more', '更多操作', () => {}, 'dsh-card-more'), (close) => [menuItem('导出', () => download(book.name + '.json', bookJson(book)), false, close), menuItem('重命名文件…', () => rename(), false, close), menuItem((meta.global ? '✓ ' : '') + '全局生效', () => { meta.global = !meta.global; ctx.toast(meta.global ? '已设为全局生效' : '已取消全局生效'); ctx.rerender(); }, false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)], 'dsh-wbd-more');
+    const more = popover(iconBtn('more', '更多操作', () => {}, 'dsh-card-more'), (close) => [menuItem('导出', () => exportBook(ctx, book), false, close), menuItem('重命名文件…', () => rename(), false, close), menuItem((meta.global ? '✓ ' : '') + '全局生效', () => { meta.global = !meta.global; ctx.toast(meta.global ? '已设为全局生效' : '已取消全局生效'); ctx.rerender(); }, false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)], 'dsh-wbd-more');
     function rename() { const rin = h('input', 'fork-inline-input', { value: book.name, maxlength: 120, style: { width: '100%' } }); const m = ctx.modal({ title: '重命名世界书文件', size: 'sm', body(el) { el.append(rin); setTimeout(() => rin.focus(), 20); }, footer(f) { f.append(h('button', 'dsh-tavern-btn', { onclick: () => m.close() }, '取消'), h('button', 'dsh-tavern-btn primary', { onclick: () => { const v = rin.value.trim(); if (v) { book.name = v; ctx.data.worldbooks.find((x) => x.id === book.id).name = v; saveFlash(ctx, st); } m.close(); ctx.rerender(); } }, '完成')); } }); }
     const head = h('header', 'dsh-wbd-head', null, h('div', 'dsh-card-title-row', null, iconBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'dsh-card-back'),
       h('h2', 'dsh-card-name', null, h('span', 'dsh-card-name-text', { title: book.name }, book.name), iconBtn('edit', '改名', rename, 'dsh-card-rename')),
@@ -591,7 +598,7 @@ body.demo-after .wbx .ap-popover .ap-menu-item.is-danger{color:var(--fork-danger
     root.append(h('div', 'wbx', null,
       h('div', 'wbx-sticky', null, wbxBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'ghost'), h('h2', null, null, book.name), h('span', 'wbx-saved', { role: 'status', hidden: st.saved ? null : true }, '已保存'),
         wbxBtn('edit', '改名', rename, 'ghost'),
-        popover(wbxBtn('more', '更多操作', () => {}, 'ghost'), (close) => [menuItem('导出', () => download(book.name + '.json', bookJson(book)), false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)])),
+        popover(wbxBtn('more', '更多操作', () => {}, 'ghost'), (close) => [menuItem('导出', () => exportBook(ctx, book), false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)])),
       h('section', 'wbx-panel', null,
         h('div', 'wbx-row', null, ico('globe'), h('b', null, { style: { flex: 1, color: 'var(--fork-ink)' } }, '全局生效', helpTip('全局生效', '所有人物卡都使用这本书。新对话直接生效；已有对话要重新载入人物卡和世界书，这会覆盖对话里对世界书的修改。')), sw(meta.global, () => { meta.global = !meta.global; ctx.toast(meta.global ? '已设为全局生效' : '已取消全局生效'); ctx.rerender(); }, '全局生效')),
         h('div', null, null, h('div', 'wbx-lbl', null, '整本注入位置', helpTip('整本注入位置', '设置本书常驻条目的全局默认注入位置（选「跟随全书」的常驻条目会自动跟随；单独覆盖过的条目保留自身设置）。')),

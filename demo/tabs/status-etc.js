@@ -402,6 +402,45 @@
     { id: 'sessions', group: '角色与设定', name: '对话记录', count: 4, size: '5.8 MB', items: ['雨夜委托', '失踪的怀表', '旧港口', '跃迁前夜'] },
     { id: 'settings', group: '写法与偏好', name: '酒馆设置', count: 1, size: '12 KB', items: ['全局设置'], tag: '下一版' },
   ];
+  function bundleOf(ctx, s) {
+    const D = ctx.data, out = { format: 'dshtransfer', version: 1, parts: {} };
+    const wb = (ctx.state.worldbooks && ctx.state.worldbooks.books) || [];
+    if (s.sel.has('cards')) out.parts.cards = D.cards.map((c) => DemoXfer.cardJson(c));
+    if (s.sel.has('worldbooks')) out.parts.worldbooks = D.worldbooks.map((b) => { const f = wb.find((x) => x.id === b.id); return { name: b.name, entries: f ? f.entries.map((e) => ({ comment: e.comment, keys: e.primaryKeys, content: e.content, enabled: e.enabled })) : [] }; });
+    if (s.sel.has('sessions')) out.parts.sessions = D.sessions.map((x) => DemoXfer.saveJson(ctx, x));
+    if (s.sel.has('presets')) out.parts.presets = D.presets.map((p) => ({ name: p.name }));
+    if (s.sel.has('personas')) out.parts.personas = D.personas.map((p) => ({ name: p.name, description: p.desc }));
+    return out;
+  }
+  const PN = { cards: '人物卡', worldbooks: '世界书', sessions: '对话记录', presets: '预设', personas: '人设' };
+  function applyBundle(ctx, s) {
+    const b = s.imp.bundle, D = ctx.data, rows = [];
+    Object.keys(b.parts).forEach((k) => {
+      const i = s.imp.parts.findIndex((p) => p[0] === PN[k]); const mode = i >= 0 ? (s.impMode[i] || s.imp.parts[i][2]) : '不导入'; const list = b.parts[k] || [];
+      if (mode === '不导入') { rows.push([PN[k], '跳过']); return; }
+      list.forEach((o) => {
+        const nm = o.name || '导入项', id = k[0] + Date.now() % 100000 + Math.floor(Math.random() * 1000);
+        if (k === 'cards') D.cards.push({ id, name: nm + ' (导入)', tags: o.tags || [], creator: o.creator || '导入', sessions: 0, cover: 'linear-gradient(135deg,#4a6b5d,#b7cdb2)', desc: o.description || '', personality: o.personality || '', scenario: o.scenario || '', greeting: o.first_mes || '', alt: o.alternate_greetings || [], worldbooks: [], hasScript: false });
+        else if (k === 'worldbooks') { D.worldbooks.push({ id, name: nm + ' (导入)', entries: (o.entries || []).length, primary: false, global: false, cards: [] }); const wst = ctx.state.worldbooks; if (wst && wst.books) wst.books.push({ id, name: nm + ' (导入)', importedAt: 400, channel: 'tail', description: '', entries: (o.entries || []).map((e, j) => ({ id: id + '-e' + j, order: 100 + j * 10, comment: e.comment || '条目', primaryKeys: e.keys || [], secondaryKeys: [], content: e.content || '', enabled: e.enabled !== false, constant: false, channel: 'inherit' })) }); }
+        else if (k === 'sessions') { const c = D.cards.find((x) => x.name === o.card) || D.cards[0]; if (c) D.sessions.push({ id, cardId: c.id, name: (o.name || nm) + ' (导入)', turns: o.turns || 0, time: '刚刚', star: false }); }
+        else if (k === 'presets') D.presets.push({ id, name: nm + ' (导入)' });
+        else if (k === 'personas') D.personas.push({ id, name: nm + ' (导入)', desc: o.description || '' });
+      });
+      rows.push([PN[k], mode + ' ' + list.length + ' 项']);
+    });
+    return rows;
+  }
+  function loadBundle(ctx, s, o, fileName, size) {
+    if (!o || typeof o !== 'object' || !o.parts || typeof o.parts !== 'object') throw new Error('缺少 parts,看起来不是 .dshtransfer 导出包');
+    const keys = Object.keys(o.parts).filter((k) => PN[k] && Array.isArray(o.parts[k])); if (!keys.length) throw new Error('导出包里没有可识别的板块');
+    s.imp = { name: fileName, size: size, bundle: o, parts: keys.map((k) => [PN[k], o.parts[k].length, k === 'presets' || k === 'personas' ? '覆盖数据' : '新建副本']) }; s.impMode = {};
+    return '已读取「' + fileName + '」,共 ' + keys.length + ' 个板块,请确认导入方式';
+  }
+  function importPick(ctx, s) {
+    DemoXfer.importDialog(ctx, { title: '选择 .dshtransfer 文件', accept: '.dshtransfer,.json,application/json', hint: '读取你选择的导出包(JSON 格式),先预览再确认写入', sampleName: '示例备份.dshtransfer',
+      sample: () => { const t = { sel: new Set(['cards', 'worldbooks', 'sessions']) }; const b = bundleOf(ctx, t); b.parts.cards = b.parts.cards.slice(0, 2); b.parts.cards.push({ name: '示例:灯塔看守人', description: '来自另一台机器的示例卡', tags: ['示例'] }); return b; },
+      onData: (o, fn) => loadBundle(ctx, s, o, fn, (JSON.stringify(o).length / 1024).toFixed(1) + ' KB') });
+  }
   function tr(ctx) { return ctx.state.transfer = ctx.state.transfer || { mode: 'export', sel: new Set(['cards', 'worldbooks']), open: {}, progress: null, done: null, imp: null, impMode: {}, impDone: null, imported: false }; }
   function checkBox(on, label, disabled, onToggle) {
     const mark = on === 'mixed' ? h('i', 'ap-check-dash') : on ? h('span', null, '✓') : null;
@@ -427,7 +466,7 @@
       })));
       const out = [quick, ...list];
       if (s.done) out.push(h('div', 'dsh-tavern-transfer-exported', null, h('div', 'dsh-tavern-transfer-file', null, h('span', 'dsh-tavern-transfer-file-icon', null, '📦'), h('div', null, h('div', 'dsh-tavern-transfer-file-name', null, 'DSH酒馆备份.dshtransfer'), h('div', 'dsh-tavern-transfer-file-sub', null, s.done))),
-        h('button', { type: 'button', class: 'dsh-tavern-btn primary dsh-tavern-transfer-save', onclick: () => ctx.stub('保存导出包到手机下载目录(真实下载)') }, '保存到手机'), h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.done = null; ctx.rerender(); } }, '再导出'),
+        h('button', { type: 'button', class: 'dsh-tavern-btn primary dsh-tavern-transfer-save', onclick: () => DemoXfer.exportDialog(ctx, { title: '导出包 · DSH酒馆备份.dshtransfer', filename: 'DSH酒馆备份.dshtransfer', obj: bundleOf(ctx, s) }) }, '查看并复制导出包'), h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.done = null; ctx.rerender(); } }, '再导出'),
         h('p', 'dsh-tavern-transfer-hint', null, '包在服务端保留一小时,期间同一个「保存到手机」可以反复点。')));
       if (s.progress != null) out.push(progressBox(s.progress, '正在打包压缩导出包…'));
       const total = PARTS.filter(p => s.sel.has(p.id)).reduce((a, p) => a + p.count, 0);
@@ -440,11 +479,11 @@
       const out = [];
       if (s.impDone) {
         out.push(h('div', 'dsh-tavern-transfer-result', null, h('strong', null, '导入完成'), s.impDone.map(([n, d]) => h('div', 'dsh-tavern-transfer-result-row', null, h('span', 'dsh-tavern-transfer-result-name', null, n), h('span', 'dsh-tavern-transfer-result-detail', null, d))),
-          h('div', null, h('button', { type: 'button', class: 'dsh-tavern-btn danger', onclick: () => { s.impDone = null; ctx.toast('已撤销 5 项'); ctx.rerender(); } }, '撤销本次导入'), ' ', h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.impDone = null; s.imp = null; ctx.rerender(); } }, '再导入一个包'))));
+          h('div', null, h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.impDone = null; ctx.toast('演示:已关闭结果(导入内容留在内存中,可在对应列表删除)'); ctx.rerender(); } }, '完成'), ' ', h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.impDone = null; s.imp = null; ctx.rerender(); } }, '再导入一个包'))));
         return out;
       }
       if (!s.imp) {
-        out.push(h('div', 'dsh-tavern-transfer-drop', { role: 'button', tabindex: 0, onclick: () => { s.imp = { name: '旧机器备份.dshtransfer', size: '3.1 MB', parts: [['人物卡', 2, '新建副本'], ['世界书', 3, '新建副本'], ['预设', 1, '覆盖数据'], ['酒馆设置', 1, '合并设置']] }; ctx.toast('演示:载入了一个示例导入包'); ctx.rerender(); } },
+        out.push(h('div', 'dsh-tavern-transfer-drop', { role: 'button', tabindex: 0, onclick: () => importPick(ctx, s) },
           h('strong', null, '选择 .dshtransfer 文件'), h('div', null, '或把导出包拖到这里;多数内容会新增副本,设置按白名单合并,同名插件数据会覆盖'), h('div', { style: { opacity: .7, fontSize: '12px' } }, '支持导入 DSH 酒馆备份包,或由 SillyTavern「dsh-tavern迁移助手」导出的聊天记录与角色迁移包(.dshtransfer)。')));
         out.push(h('div', 'dsh-tavern-transfer-exported dsh-tavern-transfer-migration-helper', null, h('strong', null, '从 SillyTavern 批量迁移聊天记录'),
           h('div', null, '下载「dsh-tavern迁移助手」脚本(.json),导入 SillyTavern 的酒馆助手(JS-Slash-Runner)脚本库后,点「📦 DSH 迁移导出」即可批量打包角色与聊天记录为 .dshtransfer'),
@@ -459,7 +498,7 @@
         h('div', 'dsh-tavern-transfer-part-side', null, h('select', 'dm-sel', { 'aria-label': n + ' 的导入方式', onchange: e => { s.impMode[i] = e.target.value; ctx.rerender(); } }, ['新建副本', '覆盖数据', '合并设置', '不导入'].map(o => h('option', { value: o, selected: o === cur }, o))))))); });
       barEl = (h('div', 'dsh-tavern-transfer-bar is-inline' + (A ? ' dm-sticky' : ''), null, h('span', 'dsh-tavern-transfer-summary is-warn', null, '酒馆设置将按白名单合并(写入前备份)'),
         h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.imp = null; ctx.rerender(); } }, '取消'),
-        h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.impDone = b.parts.map(([n, c, m], i) => { const cur = s.impMode[i] || m; return [n, cur === '不导入' ? '跳过' : cur === '合并设置' ? '合并 ' + c + ' 项' : cur + ' ' + c + ' 项']; }); s.imp = null; s.impMode = {}; ctx.rerender(); } }, '确认导入')));
+        h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.impDone = applyBundle(ctx, s); s.imp = null; s.impMode = {}; ctx.rerender(); } }, '确认导入')));
       return out;
     };
     const content = s.mode === 'export' ? exportView() : importView();

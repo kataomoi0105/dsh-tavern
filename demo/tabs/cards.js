@@ -152,7 +152,7 @@
         if (S.openId === c.id) S.openId = null; S.sel = S.sel.filter((x) => x !== c.id); rr();
       },
       star(c) { ext(c).starred = !ext(c).starred; rr(); },
-      exportCard() { ctx.stub('导出人物卡(DSH / JSON / PNG / 加密)'); },
+      exportCard(c) { DemoXfer.exportCard(ctx, c); },
       cover() { ctx.stub('上传封面或人物卡'); },
       update() { ctx.stub('更新人物卡(用新文件替换)'); },
       select(c) { S.managing = true; S.sel = [c.id]; S.openId = null; rr(); }
@@ -175,9 +175,9 @@
       el.textContent = '';
       const it = (label, fn, o) => optBtn(label, () => { close(); fn(); }, o);
       if (detail) {
-        el.append(it('导出…', A.exportCard), it('管理存档…', () => ctx.openTab('sessions', c.id)), it('另存副本', () => A.duplicate(c)), it(ext(c).starred ? '取消收藏' : '收藏', () => A.star(c)), it('更新', () => A.update(c)), it('删除', () => A.remove(c), { danger: true }));
+        el.append(it('导出…', () => A.exportCard(c)), it('管理存档…', () => ctx.openTab('sessions', c.id)), it('另存副本', () => A.duplicate(c)), it(ext(c).starred ? '取消收藏' : '收藏', () => A.star(c)), it('更新', () => A.update(c)), it('删除', () => A.remove(c), { danger: true }));
       } else {
-        el.append(it('导出', A.exportCard), it('另存副本', () => A.duplicate(c)), it('重命名', () => A.rename(c)), it('上传封面…', A.cover),
+        el.append(it('导出', () => A.exportCard(c)), it('另存副本', () => A.duplicate(c)), it('重命名', () => A.rename(c)), it('上传封面…', A.cover),
           optBtn('标签', (e) => { e.stopPropagation(); tagsPage(el, close); }, { more: true }),
           it(ext(c).starred ? '取消收藏' : '收藏', () => A.star(c)), it('选择', () => A.select(c)), it('更新', () => A.update(c)), it('删除', () => A.remove(c), { danger: true }));
       }
@@ -197,7 +197,7 @@
 
     const rr = () => ctx.rerender();
     const importBtn = (cls) => h('button', cls || 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn', { type: 'button', 'aria-label': '导入人物卡', title: '导入人物卡', onclick: (e) => popup(e.currentTarget, 'dsh-tavern-card-import-pop dsh-card-native-menu', (el, close) => {
-      el.append(optBtn('选择本地文件…', () => { close(); ctx.stub('选择本地文件导入(JSON / PNG / dshcard / 卡 ZIP)'); }));
+      el.append(optBtn('选择本地文件…', () => { close(); DemoXfer.importCard(ctx); }));
       el.append(optBtn('从网址导入…', (ev) => {
         ev.stopPropagation(); el.textContent = '';
         const u = h('input', 'dsh-card-ui-input', { type: 'url', placeholder: '粘贴卡片网址', 'aria-label': '卡片网址', onkeydown: (k) => { if (k.key === 'Enter' && u.value.trim()) { close(); ctx.stub('从网址导入人物卡'); } } });

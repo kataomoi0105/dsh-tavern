@@ -278,17 +278,119 @@
       el.append(nav);
     } });
   }
+  // ---------- 素材包管理 / 导出 / 模组管理 (source: asset-pack-ui/catalogue/import/entry/character/figure/cg/voice/opening/style-ui) ----------
+  const grad = (a, b, deg) => 'linear-gradient(' + (deg || 135) + 'deg,' + a + ',' + b + ')';
+  const SECS = [['character', '角色'], ['figure', '立绘'], ['cg', 'CG'], ['voice', '语音'], ['opening', '开场'], ['style', '画风']];
+  function mkPacks() {
+    return [
+      { id: 'p1', name: '示例卡 · 本卡素材包', ver: '1.2.0', author: '酒馆作者', src: '本卡', use: 'card', color: ['#d9798a', '#5c86c9'],
+        character: [{ name: '小夏', note: '开朗的学妹', tags: '校服,便服' }, { name: '前辈', note: '沉稳的学长', tags: '校服' }],
+        figure: [{ name: '小夏 · 校服 · 默认', emo: '默认', c: ['#f3b6c2', '#d9798a'] }, { name: '小夏 · 校服 · 害羞', emo: '害羞', c: ['#f7c6a3', '#d9798a'] }, { name: '前辈 · 校服 · 默认', emo: '默认', c: ['#a9c3ee', '#5c86c9'] }],
+        cg: [{ name: '黄昏的走廊', trig: '走廊,黄昏', c: ['#f6a35c', '#6a4a8a'] }, { name: '雨中同伞', trig: '雨,伞', c: ['#6f8fb8', '#2e3a55'] }],
+        voice: [{ name: '小夏 · 日常', trig: '小夏', note: '轻快、略带鼻音' }, { name: '旁白', trig: '旁白', note: '低沉平稳' }],
+        opening: [{ name: '放学后的走廊', bg: '走廊', time: '黄昏', bgm: '日常' }],
+        style: { palette: '暖橘', font: '黑体', filter: '柔光', radius: 12 } },
+      { id: 'p2', name: '通用背景', ver: '2.0.1', author: 'DSH 官方', src: '目录 · 官方', use: 'global', color: ['#7aa57a', '#2e5a6a'],
+        character: [], figure: [], cg: [{ name: '教室', trig: '教室', c: ['#e8d9a8', '#8a7a52'] }, { name: '夜晚街道', trig: '夜,街', c: ['#3a3a6a', '#12122a'] }, { name: '海边', trig: '海', c: ['#7ac3e0', '#2a6a9a'] }],
+        voice: [], opening: [{ name: '空教室', bg: '教室', time: '午后', bgm: '无' }], style: { palette: '清爽', font: '系统', filter: '无', radius: 8 } },
+      { id: 'p3', name: '通用音效', ver: '1.0.0', author: 'DSH 官方', src: '目录 · 官方', use: 'global', color: ['#c9a24a', '#6a4a2a'],
+        character: [], figure: [], cg: [], voice: [{ name: '脚步声', trig: '走,脚步', note: '音效' }, { name: '开门', trig: '门', note: '音效' }, { name: '雨声', trig: '雨', note: '环境' }],
+        opening: [], style: { palette: '默认', font: '系统', filter: '无', radius: 8 } },
+      { id: 'p4', name: '配音试验包', ver: '0.3.0', author: '本机', src: '本机新建', use: 'off', color: ['#9a7ad9', '#3a2a6a'],
+        character: [{ name: '试验角色', note: '', tags: '' }], figure: [], cg: [], voice: [{ name: '试音 1', trig: '', note: '' }], opening: [], style: { palette: '默认', font: '系统', filter: '无', radius: 8 } }];
+  }
+  const USE = { card: '本卡使用', global: '全局', off: '关闭' };
+  const SEC_FIELDS = { character: [['name', '名称'], ['note', '备注'], ['tags', '服装 / 标签']], figure: [['name', '名称'], ['emo', '情绪']], cg: [['name', '名称'], ['trig', '触发词']], voice: [['name', '名称'], ['trig', '触发词'], ['note', '使用情景']], opening: [['name', '名称'], ['bg', '背景'], ['time', '时段'], ['bgm', '音乐']] };
+  const SEC_NEW = { character: { name: '新角色', note: '', tags: '' }, figure: { name: '新立绘', emo: '默认', c: ['#cfcfe8', '#8a8ab0'] }, cg: { name: '新 CG', trig: '', c: ['#e0b0a0', '#704a5a'] }, voice: { name: '新语音', trig: '', note: '' }, opening: { name: '新开场', bg: '', time: '', bgm: '' } };
+  function packManifest(p) {
+    return { schema: 'dsh-asset-pack/1', id: p.id, name: p.name, version: p.ver, author: p.author,
+      counts: { characters: p.character.length, figures: p.figure.length, cgs: p.cg.length, voices: p.voice.length, openings: p.opening.length },
+      assets: [...p.character.map((a) => ({ kind: 'character', name: a.name })), ...p.figure.map((a) => ({ kind: 'figure', name: a.name, emotion: a.emo })), ...p.cg.map((a) => ({ kind: 'cg', name: a.name, triggers: (a.trig || '').split(',').filter(Boolean) })), ...p.voice.map((a) => ({ kind: 'voice', name: a.name, triggers: (a.trig || '').split(',').filter(Boolean) })), ...p.opening.map((a) => ({ kind: 'opening', name: a.name }))], style: p.style };
+  }
+  function copyBox(text, ctx) {
+    const pre = h('pre', '', { style: { margin: 0, padding: '10px', maxHeight: '260px', overflow: 'auto', fontSize: '12px', background: 'rgba(127,127,127,.12)', borderRadius: '6px', whiteSpace: 'pre-wrap', wordBreak: 'break-all' } }, text);
+    const b = btn('复制', async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { try { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); ok = document.execCommand('copy'); } catch (e2) { } }
+      b.textContent = ok ? '已复制' : '请手动选中复制'; setTimeout(() => { b.textContent = '复制'; }, 1600);
+    });
+    return h('div', '', { style: { display: 'grid', gap: '6px' } }, pre, h('div', '', { style: { display: 'flex', justifyContent: 'flex-end' } }, b));
+  }
+  const closeTop = (ctx) => ctx._modals[ctx._modals.length - 1].close();
   function packManage(ctx, S) {
-    ctx.modal({ title: '素材包管理', size: 'md', body: (el) => {
-      el.append(h('div', 'stg-wz-bar', null, h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包' })), h('div', 'stg-pk-empty', null, h('div', '', { style: { fontSize: '22px' } }, '📥'), '这张卡还没有使用素材包'),
-        h('div', '', { style: { display: 'flex', gap: '8px' } }, btn('去舞台素材安装或新建', () => ctx.stub('打开 素材库 › 素材包')), btn('导入卡 ZIP', () => ctx.stub('导入卡 ZIP（文件选择）'))));
+    const M = S._pm = S._pm || { packs: mkPacks(), sel: null, sec: 'character', q: '', sort: 'name', draft: null };
+    ctx.modal({ title: '素材包管理', size: 'lg', body: (el) => {
+      const wrap = h('div', '', { style: { display: 'grid', gap: '10px' } }); el.append(wrap);
+      const draw = () => { wrap.textContent = ''; M.sel ? editor() : list(); };
+      function list() {
+        const q = h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包', value: M.q, oninput: (e) => { M.q = e.target.value; rows(); } });
+        const sort = h('select', '', { 'aria-label': '排序', onchange: (e) => { M.sort = e.target.value; rows(); } }, ...[['name', '名称'], ['count', '数量'], ['src', '来源']].map(([v, t]) => h('option', '', { value: v, selected: M.sort === v }, '排序：' + t)));
+        wrap.append(h('div', '', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, q, sort, btn('新建素材包', () => { const p = { id: 'n' + Date.now(), name: '新素材包 ' + (M.packs.length + 1), ver: '0.1.0', author: '本机', src: '本机新建', use: 'card', color: ['#9ab', '#567'], character: [], figure: [], cg: [], voice: [], opening: [], style: { palette: '默认', font: '系统', filter: '无', radius: 8 } }; M.packs.push(p); M.sel = p.id; M.sec = 'character'; draw(); }), btn('导入…', () => { M.draft = ''; draw(); })));
+        if (M.draft !== null) {
+          const inp = h('input', 'ap-search', { type: 'url', placeholder: '粘贴素材包链接', 'aria-label': '素材包链接', value: M.draft, oninput: (e) => { M.draft = e.target.value; } });
+          wrap.append(h('div', '', { style: { display: 'grid', gap: '6px', padding: '10px', border: '1px dashed currentColor', borderRadius: '8px' } }, h('div', '', { style: { fontSize: '12px', opacity: .7 } }, '导入素材包：粘贴链接，或选择 ZIP（demo 中选择 ZIP 会导入一个示例包）。'), inp,
+            h('div', '', { style: { display: 'flex', gap: '6px', justifyContent: 'flex-end' } }, btn('取消添加', () => { M.draft = null; draw(); }), btn('选择 ZIP', () => { M.packs.push({ id: 'i' + Date.now(), name: '导入的素材包 ' + (M.packs.length + 1), ver: '1.0.0', author: '未知', src: '导入 ZIP', use: 'off', color: ['#e0a070', '#704a3a'], character: [], figure: [], cg: [{ name: '导入 CG', trig: '', c: ['#e0b0a0', '#704a5a'] }], voice: [], opening: [], style: { palette: '默认', font: '系统', filter: '无', radius: 8 } }); M.draft = null; ctx.toast('已导入'); draw(); }), btn('下载', () => { if (!M.draft.trim()) return ctx.toast('请输入素材包链接'); M.draft = null; ctx.toast('demo 不联网，已忽略'); draw(); }, 'ap-primary primary'))));
+        }
+        const box = h('div', '', { style: { display: 'grid', gap: '8px' } }); wrap.append(box);
+        function rows() {
+          box.textContent = '';
+          const n = (p) => p.character.length + p.figure.length + p.cg.length + p.voice.length + p.opening.length;
+          const ps = M.packs.filter((p) => p.name.includes(M.q)).sort((a, b) => M.sort === 'count' ? n(b) - n(a) : M.sort === 'src' ? a.src.localeCompare(b.src) : a.name.localeCompare(b.name));
+          if (!ps.length) box.append(h('div', 'stg-pk-empty', null, '没有符合的素材包'));
+          ps.forEach((p) => box.append(h('div', 'ap-switch-row', { style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '56px', padding: '6px 4px', borderBottom: '1px dashed rgba(127,127,127,.35)' } },
+            h('div', '', { style: { width: '44px', height: '44px', borderRadius: '8px', flex: '0 0 auto', background: grad(p.color[0], p.color[1]) } }),
+            h('div', '', { style: { flex: 1, minWidth: 0 } }, h('div', '', { style: { fontWeight: 600 } }, p.name), h('div', '', { style: { fontSize: '12px', opacity: .7 } }, 'v' + p.ver + ' · ' + p.src + ' · ' + n(p) + ' 项')),
+            h('select', '', { 'aria-label': '使用状态', onchange: (e) => { p.use = e.target.value; } }, ...Object.entries(USE).map(([v, t]) => h('option', '', { value: v, selected: p.use === v }, t))),
+            btn('编辑', () => { M.sel = p.id; M.sec = 'character'; draw(); }),
+            btn('另存一份', () => { const c = JSON.parse(JSON.stringify(p)); c.id = 'c' + Date.now(); c.name = p.name + ' 副本'; c.src = '本机新建'; M.packs.push(c); rows(); }),
+            btn('删除', async () => { if (await ctx.confirm('删除素材包「' + p.name + '」及其文件？')) { M.packs = M.packs.filter((x) => x !== p); rows(); } }))));
+        }
+        rows();
+      }
+      function editor() {
+        const p = M.packs.find((x) => x.id === M.sel); if (!p) { M.sel = null; return draw(); }
+        const name = h('input', 'ap-search', { value: p.name, 'aria-label': '名称', maxlength: 256, oninput: (e) => { p.name = e.target.value.trim() ? e.target.value : p.name; } });
+        wrap.append(h('div', '', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, btn('‹ 返回', () => { M.sel = null; draw(); }), name, btn('导出', () => exportSheet(ctx, S, p))),
+          h('div', '', { style: { fontSize: '12px', opacity: .7 } }, 'v' + p.ver + ' · ' + p.author + ' · ' + p.src));
+        wrap.append(seg(SECS, M.sec, (v) => { M.sec = v; draw(); }, '素材分类'));
+        const body = h('div', '', { style: { display: 'grid', gap: '8px' } }); wrap.append(body);
+        if (M.sec === 'style') {
+          const s = p.style;
+          [['palette', '主色调', ['默认', '暖橘', '清爽', '冷蓝', '黑金']], ['font', '字体', ['系统', '黑体', '宋体', '楷体']], ['filter', '滤镜', ['无', '柔光', '胶片', '黑白']]].forEach(([k, t, o]) => body.append(h('div', 'stg-f', null, h('label', '', null, t), h('select', '', { 'aria-label': t, onchange: (e) => { s[k] = e.target.value; prev(); } }, ...o.map((x) => h('option', '', { value: x, selected: s[k] === x }, x))))));
+          body.append(h('div', 'stg-f', null, h('label', '', null, '圆角 ' + s.radius + 'px'), h('input', '', { type: 'range', min: 0, max: 24, value: s.radius, 'aria-label': '圆角', oninput: (e) => { s.radius = +e.target.value; e.target.previousSibling.textContent = '圆角 ' + s.radius + 'px'; prev(); } })));
+          const pv = h('div', '', { style: { padding: '14px', color: '#fff', minHeight: '70px' } }); body.append(h('div', '', { style: { fontSize: '12px', opacity: .7 } }, '预览'), pv);
+          const prev = () => { pv.style.background = grad(p.color[0], p.color[1]); pv.style.borderRadius = s.radius + 'px'; pv.style.filter = s.filter === '黑白' ? 'grayscale(1)' : s.filter === '柔光' ? 'brightness(1.1) saturate(.9)' : s.filter === '胶片' ? 'sepia(.4)' : ''; pv.style.fontFamily = s.font === '宋体' ? 'serif' : ''; pv.textContent = '「……你、你还有什么事？」 · ' + s.palette; }; prev();
+          return;
+        }
+        const arr = p[M.sec], F = SEC_FIELDS[M.sec];
+        body.append(h('div', '', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, h('span', '', { style: { flex: 1, opacity: .7, fontSize: '12px' } }, SECS.find((x) => x[0] === M.sec)[1] + ' · ' + arr.length + ' 项'), btn('添加', () => { arr.push(JSON.parse(JSON.stringify(SEC_NEW[M.sec]))); draw(); })));
+        if (!arr.length) body.append(h('div', 'stg-pk-empty', null, '这个分类还没有素材'));
+        arr.forEach((a, i) => body.append(h('div', '', { style: { display: 'flex', gap: '8px', alignItems: 'flex-start', padding: '8px', border: '1px solid rgba(127,127,127,.3)', borderRadius: '8px', flexWrap: 'wrap' } },
+          a.c ? h('div', '', { style: { width: '64px', height: '64px', borderRadius: '6px', flex: '0 0 auto', background: grad(a.c[0], a.c[1]) } }) : h('div', '', { style: { width: '64px', height: '64px', borderRadius: '6px', flex: '0 0 auto', display: 'grid', placeItems: 'center', background: 'rgba(127,127,127,.15)', fontSize: '22px' } }, M.sec === 'voice' ? '🔊' : M.sec === 'character' ? '👤' : '🎬'),
+          h('div', '', { style: { flex: 1, minWidth: '180px', display: 'grid', gap: '4px' } }, ...F.map(([k, t]) => h('label', '', { style: { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '12px' } }, h('span', '', { style: { width: '64px', opacity: .7 } }, t), h('input', 'ap-search', { value: a[k] || '', 'aria-label': t, style: { flex: 1 }, oninput: (e) => { a[k] = e.target.value; } })))),
+          h('div', '', { style: { display: 'flex', gap: '4px' } }, M.sec === 'voice' ? btn('试听', () => ctx.toast('试听：' + a.name)) : null, btn('删除', async () => { if (await ctx.confirm('从素材包「' + p.name + '」中删除它？')) { arr.splice(i, 1); draw(); } })))));
+      }
+      draw();
     } });
   }
-  function exportSheet(ctx, S) {
+  function moreMenu(ctx, S) {
+    ctx.modal({ title: '素材包', size: 'sm', body: (el) => {
+      const row = (t, d, f) => h('button', 'ap-inline-link', { type: 'button', style: { display: 'block', textAlign: 'left', width: '100%', padding: '10px 4px', borderBottom: '1px dashed rgba(127,127,127,.35)' }, onclick: f }, h('div', '', { style: { fontWeight: 600 } }, t), h('div', '', { style: { fontSize: '12px', opacity: .7 } }, d));
+      el.append(row('导入卡 ZIP', '选择 DSH 人物卡 ZIP，连同素材包一起导入（demo 不读文件）', () => ctx.toast('demo 不读取文件')), row('导入素材包…', '粘贴链接或选择 ZIP', () => { closeTop(ctx); (S._pm = S._pm || { packs: mkPacks(), sel: null, sec: 'character', q: '', sort: 'name', draft: null }).draft = ''; packManage(ctx, S); }), row('素材包管理', '查看、编辑、新建素材包', () => { closeTop(ctx); packManage(ctx, S); }), row('导出人物卡', '含本卡素材包与模组', () => { closeTop(ctx); exportSheet(ctx, S); }));
+    } });
+  }
+  function exportSheet(ctx, S, pack) {
+    const M = S._pm = S._pm || { packs: mkPacks(), sel: null, sec: 'character', q: '', sort: 'name', draft: null };
     const st = S._exp = S._exp || { fmt: 'dsh', zip: true };
-    ctx.modal({ title: '导出人物卡', size: 'sm', body: (el) => {
-      el.append(h('div', 'stg-f', null, h('label', '', null, '格式'), seg([['dsh', 'DSH'], ['json', 'JSON'], ['png', 'PNG']], st.fmt, (v) => { st.fmt = v; }, '格式'), h('label', '', null, '压缩素材'), sw(st.zip, (v) => { st.zip = v; }, '压缩素材')),
-        h('p', 'stg-cfg-lead', '导出时连同本卡素材包和模组一起打包。'), h('div', '', { style: { display: 'flex', gap: '8px', justifyContent: 'flex-end' } }, btn('取消', () => ctx._modals[ctx._modals.length - 1].close()), btn('导出', () => { ctx.toast('已导出（demo 不生成文件）'); ctx._modals[ctx._modals.length - 1].close(); }, 'ap-primary primary')));
+    ctx.modal({ title: pack ? '导出素材包' : '导出人物卡', size: 'md', body: (el) => {
+      const out = h('div'); const cardPacks = M.packs.filter((p) => p.use === 'card');
+      const draw = () => {
+        out.textContent = '';
+        const man = pack ? packManifest(pack) : { schema: 'dsh-card/1', name: S.card, format: st.fmt, compressAssets: st.zip, packs: cardPacks.map((p) => packManifest(p)), mods: MODS.filter((m) => S.installed[m[0]]).map((m) => m[0]) };
+        out.append(h('div', '', { style: { fontSize: '12px', opacity: .7, margin: '6px 0' } }, 'demo 无法下载文件，下方是将要导出的清单，可复制。'), copyBox(JSON.stringify(man, null, 2), ctx));
+      };
+      if (!pack) el.append(h('div', 'stg-f', null, h('label', '', null, '格式'), seg([['dsh', 'DSH'], ['json', 'JSON'], ['png', 'PNG']], st.fmt, (v) => { st.fmt = v; draw(); }, '格式'), h('label', '', null, '压缩素材'), sw(st.zip, (v) => { st.zip = v; draw(); }, '压缩素材')), h('p', 'stg-cfg-lead', '导出时连同本卡素材包（' + cardPacks.length + ' 个）和模组一起打包。'));
+      el.append(out, h('div', '', { style: { display: 'flex', justifyContent: 'flex-end', marginTop: '8px' } }, btn('关闭', () => closeTop(ctx)))); draw();
     } });
   }
 
@@ -338,9 +440,9 @@
     const q = h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包', value: S.searchPack, oninput: (e) => { S.searchPack = e.target.value; draw(); } });
     const list = h('div', 'ap-pack-list'); function draw() { list.textContent = ''; PACKS.forEach((p, i) => { if (S.searchPack && !p[0].includes(S.searchPack)) return; const on = S.packLamp[i] === 'on'; list.append(h('div', 'ap-pack-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px' } }, h('i', 'ap-lamp-dot', { 'data-state': on ? 'on' : 'off', style: { width: '10px', height: '10px', borderRadius: '50%', background: on ? '#4caf7a' : '#999', flex: 'none' } }), h('span', 'ap-pack-name', { style: { flex: 1 } }, p[0]), h('span', 'ap-section-meta', null, p[2] + ' 项'), h('button', 'fork-mod-switch', { type: 'button', onclick: () => { S.packLamp[i] = on ? 'off' : 'on'; draw(); } }, on ? '本卡使用' : p[1] === '全局' ? '全局' : '关闭'))); }); }
     draw();
-    const act = h('span', '', { style: { display: 'inline-flex', gap: '6px' } }, btn('管理', () => packManage(ctx, S)), btn('导出', () => exportSheet(ctx, S)), h('button', 'ap-icon-button', { type: 'button', 'aria-label': '更多', onclick: () => ctx.stub('更多：导入卡 ZIP') }, '…'));
+    const act = h('span', '', { style: { display: 'inline-flex', gap: '6px' } }, btn('管理', () => packManage(ctx, S)), btn('导出', () => exportSheet(ctx, S)), h('button', 'ap-icon-button', { type: 'button', 'aria-label': '更多', onclick: () => moreMenu(ctx, S) }, '…'));
     if (!ctx.isAfter()) return mkSection(S, '素材包', [h('div', '', { style: { textAlign: 'center', padding: '20px 0', opacity: .8 } }, h('div', '', { style: { fontSize: '20px' } }, '📥'), '未使用素材包')], { cls: 'ap-pack-section', meta: 0, action: act, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡。' });
-    return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, q, btn('管理', () => ctx.stub('素材包管理（素材库 › 素材包）')), btn('导入卡 ZIP', () => ctx.stub('导入卡 ZIP（文件选择）')), btn('导出', () => ctx.stub('导出 DSH / JSON / PNG 人物卡（含压缩素材选项）'))), list, h('button', 'ap-inline-link', { type: 'button', onclick: () => ctx.stub('去舞台素材安装或新建') }, '去舞台素材安装或新建 ›')], { cls: 'ap-pack-section', meta: PACKS.length, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡，「导入」打开卡片 ZIP。' });
+    return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, q, btn('管理', () => packManage(ctx, S)), btn('导入卡 ZIP', () => moreMenu(ctx, S)), btn('导出', () => exportSheet(ctx, S))), list, h('button', 'ap-inline-link', { type: 'button', onclick: () => ctx.stub('去舞台素材安装或新建') }, '去舞台素材安装或新建 ›')], { cls: 'ap-pack-section', meta: PACKS.length, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡，「导入」打开卡片 ZIP。' });
   }
   function castSection(ctx, S, re) {
     if (!ctx.isAfter()) return mkSection(S, '人物', [h('button', 'ap-icon-button', { type: 'button', 'aria-label': '添加人物', style: { width: '36px', height: '36px', border: '1px dashed currentColor', borderRadius: '6px', background: 'none', color: 'inherit', fontSize: '18px' }, onclick: () => ctx.stub('添加人物（从素材包选择）') }, '+')]);
@@ -503,11 +605,21 @@ body.demo-after .stg-after-pv{grid-area:pv}body.demo-after .stg-after-nav{grid-a
     ui.append(mkSection(S, '模组', [row('模组管理', btn(installed.length + ' 个 ›', () => modManager(ctx, S)), '安装、卸载模组，选择运行的版本，查看依赖。')], { key: '舞台引擎 › 模组' }));
     if (after) ui.insertBefore(h('div', 'stg-tip', null, '对话气泡 / 舞台模式的开关在「舞台设置」里'), ui.firstChild);
   }
+  const MOD_INFO = { phone: ['1.4.0', '无', '手机界面：聊天、通话、相册'], dice: ['0.9.2', '文字演出', 'AI 检定：按剧情掷骰并给出结果'], redaction: ['0.5.0', '无', '数据删除：从剧情里抹去内容'], textcard: ['1.1.0', '无', '文字演出：全屏文字卡'], timer: ['0.8.0', '无', '计时器：限时选择与倒计时'] };
   function modManager(ctx, S) {
+    S.modVer = S.modVer || {};
     ctx.modal({ title: '模组管理', size: 'md', body: (el) => {
-      el.append(h('div', '', { style: { opacity: .7, fontSize: '12px', marginBottom: '8px' } }, '安装、卸载模组，选择运行的版本，查看依赖。'));
-      el.append(h('h4', '', null, '已安装'), ...MODS.filter((m) => S.installed[m[0]]).map(([id, t, sw2]) => h('div', 'ap-switch-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px' } }, h('span', '', { style: { flex: 1 } }, t, !sw2 ? h('small', '', { style: { opacity: .6 } }, '  · 由卡声明') : null), sw2 ? tagBtn(S.mods.phone, t, () => ctx.rerender()) : null, btn('卸载', async () => { if (await ctx.confirm('卸载模组「' + t + '」？')) { S.installed[id] = false; ctx.rerender(); } }))));
-      const rest = MODS.filter((m) => !S.installed[m[0]]); el.append(h('h4', '', null, '可安装'), rest.length ? rest.map(([id, t]) => h('div', '', { style: { display: 'flex', gap: '8px', alignItems: 'center', minHeight: '44px' } }, h('span', '', { style: { flex: 1 } }, t, '  · 实验性'), btn('安装', () => { S.installed[id] = true; ctx.rerender(); }))) : h('small', '', null, '没有可安装的模组'), btn('导入模组…', () => ctx.stub('导入模组（文件选择）')));
+      const wrap = h('div'); el.append(wrap);
+      const draw = () => {
+        wrap.textContent = '';
+        wrap.append(h('div', '', { style: { opacity: .7, fontSize: '12px', marginBottom: '8px' } }, '安装、卸载模组，选择运行的版本，查看依赖。'), h('h4', '', null, '已安装'));
+        MODS.filter((m) => S.installed[m[0]]).forEach(([id, t, sw2]) => { const I = MOD_INFO[id]; wrap.append(h('div', 'ap-switch-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '52px', borderBottom: '1px dashed rgba(127,127,127,.35)', flexWrap: 'wrap' } }, h('div', '', { style: { flex: 1, minWidth: '140px' } }, h('div', '', { style: { fontWeight: 600 } }, t, !sw2 ? h('small', '', { style: { opacity: .6 } }, '  · 由卡声明') : null), h('div', '', { style: { fontSize: '12px', opacity: .7 } }, I[2] + ' · 依赖：' + I[1])),
+          h('select', '', { 'aria-label': '运行版本', onchange: (e) => { S.modVer[id] = e.target.value; } }, ...[I[0], '0.9.0'].map((v) => h('option', '', { value: v, selected: (S.modVer[id] || I[0]) === v }, 'v' + v))),
+          sw2 ? tagBtn(S.mods.phone, t, () => ctx.rerender()) : null, btn('卸载', async () => { if (await ctx.confirm('卸载模组「' + t + '」？')) { S.installed[id] = false; ctx.rerender(); draw(); } }))); });
+        const rest = MODS.filter((m) => !S.installed[m[0]]);
+        wrap.append(h('h4', '', null, '可安装'), rest.length ? rest.map(([id, t]) => h('div', '', { style: { display: 'flex', gap: '8px', alignItems: 'center', minHeight: '44px' } }, h('span', '', { style: { flex: 1 } }, t, h('small', '', { style: { opacity: .6 } }, '  · v' + MOD_INFO[id][0] + ' · 实验性')), btn('安装', () => { S.installed[id] = true; ctx.rerender(); draw(); }))) : h('small', '', null, '没有可安装的模组'), h('div', '', { style: { marginTop: '8px' } }, btn('导入模组…', () => ctx.toast('demo 不读取文件'))));
+      };
+      draw();
     } });
   }
 

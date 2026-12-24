@@ -116,6 +116,16 @@
 .dcs .dsh-script-reader-toc-item.active{color:${V('button-info-fill','#d9694a')}}
 .dcs .dsh-script-reader-typo{display:flex;gap:16px;padding:6px 12px;flex-wrap:wrap;align-items:center;font-size:13px}
 .dcs .dsh-script-reader-typo-group{display:inline-flex;gap:6px;align-items:center}
+.dcs .dsh-script-reader-tool{border:1px solid ${V('border-l2','#ddd')};background:none;color:inherit;border-radius:8px;padding:3px 10px;font-size:13px}
+.dcs .dsh-script-reader-tool.active{color:${V('button-info-fill','#d9694a')}}
+.dcs .dsh-script-reader-count{margin-left:auto;font-size:12px;opacity:.7;white-space:nowrap}
+.dcs .dsh-script-reader-head{padding:8px 12px;border-bottom:1px solid ${V('border-l1','#eee')}}
+.dcs-after .dsh-script-reader-tool,.dcs-after .dsh-tavern-btn,.dcs-after .dsh-script-reader-toc-item{min-height:44px;min-width:44px}
+.dcs-after .dsh-tavern-script-pages{position:sticky;bottom:0;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.dcs-after .dsh-tavern-script-pages .dsh-tavern-btn{flex:1}
+.dcs-after .dsh-tavern-script-pages label{display:none!important}
+.dcs-after .dsh-tavern-script-reading-area{padding:20px 18px}
+.dcs-after .dsh-script-reader-count{display:none}
 .dcs .dsh-script-reader-heading{display:block;font-weight:600;font-size:1.15em;margin:.6em 0}
 @media(max-width:767px){.dcb-head{padding:10px 12px 0}.dcb-tabs{padding:6px 12px 0}.dcb-floor,.dcb-msg{padding-left:0}.dcb-msg{padding-left:0}.dcb-comp textarea{font-size:16px}.dcb-usr{max-width:90%}}
 @media(max-width:767px){.dc-head{padding:10px 12px 0}.dc-title{max-width:34%}.dc-hide-m{display:none}.dc-col{padding:16px 12px 8px}.dc-tabs{padding:4px 12px 0;gap:16px;overflow-x:auto}.dc-comp textarea{font-size:16px}}
@@ -194,7 +204,7 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
           st.hm ? $('div', 'dc-menu', { style: { left: 'auto', right: 0 } }, [['酒馆状态', () => ctx.openTab('status')], ['导出对话', () => ctx.stub('导出对话')]].map(([l, f]) => $('button', null, { onclick: () => { st.hm = false; f(); rr(); } }, l))) : null));
       el.append(hb);
     } else el.append($('div', 'dc-head', null,
-      $('span', 'dc-title', null, st.noSession ? '未选择对局' : '雨夜委托'), st.noSession ? null : $('span', 'dc-sep dc-hide-m', null, '/'),
+      $('span', 'dc-title', null, st.noSession ? '未选择对局' : sess.name), st.noSession ? null : $('span', 'dc-sep dc-hide-m', null, '/'),
       st.noSession ? null : subWrap, $('span', 'dc-sp'),
       st.noSession ? null : $('button', 'dc-btn dc-hide-m', { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, '⛶'),
       $('button', 'dc-btn accent', { onclick: () => ctx.openTab('status') }, '酒馆状态'),
@@ -260,13 +270,17 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
     }
     function ibtn(ic, l, f) { return $('button', null, { title: l, 'aria-label': l, onclick: f }, ico(ic)); }
     function renderScript() {
-      const rd = st.rd, ch = CHAPTERS[rd.ch], n = CHAPTERS.length;
+      const rd = st.rd, n = CHAPTERS.length;
+      if (!rd.loaded) { rd.loaded = 1; try { const p = JSON.parse(localStorage.getItem('dsh-tavern:script-reader-prefs') || '{}'); if (p.fontSize) rd.fs = Math.max(12, Math.min(24, p.fontSize)); if (p.lineHeight) rd.lh = p.lineHeight; const q = JSON.parse(localStorage.getItem('dsh-tavern:script-reader-pages') || '{}'); if (Number.isInteger(q[sid])) rd.ch = Math.min(n - 1, q[sid]); } catch (e) {} }
+      const ch = CHAPTERS[rd.ch];
+      const save = () => { try { localStorage.setItem('dsh-tavern:script-reader-prefs', JSON.stringify({ fontSize: rd.fs, lineHeight: rd.lh, pageSize: 10 })); localStorage.setItem('dsh-tavern:script-reader-pages', JSON.stringify({ [sid]: rd.ch })); } catch (e) {} };
+      save();
       const go = i => { rd.ch = Math.max(0, Math.min(n - 1, i)); rd.toc = false; rr(); };
       const tool = (cls, label, ttl, f, on) => $('button', 'dsh-script-reader-tool' + (on ? ' active' : ''), { title: ttl, 'aria-pressed': on ? 'true' : 'false', onclick: f }, label);
       const typo = (lab, key, d, fmt, lo, hi) => $('span', 'dsh-script-reader-typo-group', null, lab, tool('', '−', '减小' + lab, () => { rd[key] = Math.round(Math.max(lo, rd[key] - d) * 10) / 10; rr(); }), $('span', 'dsh-script-reader-typo-val', null, fmt(rd[key])), tool('', '+', '增大' + lab, () => { rd[key] = Math.round(Math.min(hi, rd[key] + d) * 10) / 10; rr(); }));
       const jump = $('input', null, { type: 'number', min: 1, max: n, value: rd.ch + 1, 'aria-label': '章节序号', onchange: e => go((parseInt(e.target.value, 10) || 1) - 1) });
       const reader = $('div', 'dsh-tavern-resources dsh-tavern-script-reader', { tabindex: -1, onkeydown: e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowLeft') go(rd.ch - 1); if (e.key === 'ArrowRight') go(rd.ch + 1); } },
-        $('header', 'ap-ui dsh-script-reader-head', null, $('div', 'row', null, $('h2', null, { title: sess.name }, sess.name + ' · 剧本'),
+        $('header', 'ap-ui dsh-script-reader-head', null, $('div', 'row', null, $('button', 'dsh-script-reader-tool', { title: '返回详情', 'aria-label': '返回详情', onclick: () => ctx.toast('返回详情') }, '‹'), $('h2', null, { title: sess.name }, sess.name + ' · 剧本'),
           $('span', 'dsh-script-reader-count', null, '第 ' + (rd.ch + 1) + ' / ' + n + ' 章'), tool('', '目录', '章节目录', () => { rd.toc = !rd.toc; rr(); }, rd.toc), tool('', 'Aa', '阅读排版设置', () => { rd.typo = !rd.typo; rr(); }, rd.typo)),
           rd.typo ? $('div', 'dsh-script-reader-typo', null, typo('字号', 'fs', 1, v => v, 12, 24), typo('行距', 'lh', 0.1, v => v.toFixed(1), 1.4, 2.4)) : null),
         rd.toc ? $('div', 'dsh-tavern-resource-body dsh-script-reader-toc', { role: 'region', 'aria-label': '章节目录' }, $('ul', 'dsh-script-reader-toc-list', null, CHAPTERS.map((c, i) => $('li', null, null, $('button', 'dsh-script-reader-toc-item' + (i === rd.ch ? ' active' : ''), { onclick: () => go(i) }, $('span', 'dsh-script-reader-toc-title', null, c[0]), $('span', 'dsh-script-reader-toc-meta', null, c[1].length + ' 字'))))))
@@ -275,7 +289,7 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
         $('nav', 'dsh-tavern-script-pages', { 'aria-label': '剧本翻页' }, $('button', 'dsh-tavern-btn', { disabled: rd.ch <= 0, onclick: () => go(rd.ch - 1) }, '上一章'),
           $('span', null, { role: 'status' }, '第 ' + (rd.ch + 1) + ' / ' + n + ' 章'), $('button', 'dsh-tavern-btn', { disabled: rd.ch >= n - 1, onclick: () => go(rd.ch + 1) }, '下一章'),
           $('label', null, { style: { fontSize: '13px', display: 'inline-flex', gap: '6px', alignItems: 'center' } }, '跳转到', jump)));
-      el.append($('div', 'dcs', null, reader));
+      el.append($('div', 'dcs' + (B ? '' : ' dcs-after'), null, reader));
     }
 
     function renderChat(body) {

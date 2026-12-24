@@ -1,3 +1,68 @@
+// DemoXfer: believable import/export dialogs (sandbox refuses downloads -> show JSON + copy; import reads a real local file in memory).
+(function () {
+  const h = window.DemoTabs.h;
+  const css = '.dx-code{margin:0;max-height:min(46vh,320px);overflow:auto;padding:12px;border:1px solid var(--dsw-alias-border-l2,rgba(0,0,0,.15));border-radius:10px;background:var(--dsw-specific-input-major,rgba(127,127,127,.1));color:inherit;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;tab-size:2;-webkit-user-select:text;user-select:text}'
+    + '.dx-file{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:13px;flex-wrap:wrap}.dx-file b{font-weight:600;word-break:break-all}.dx-file small{opacity:.65}'
+    + '.dx-pick{display:block;width:100%;box-sizing:border-box;padding:16px;border:1.5px dashed var(--dsw-alias-border-l1,rgba(127,127,127,.5));border-radius:12px;background:transparent;color:inherit;font-size:14px;min-height:44px}'
+    + '.dx-err{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;background:rgba(200,50,50,.14);color:inherit;border:1px solid rgba(200,50,50,.5)}'
+    + '.dx-ok{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;background:rgba(40,160,90,.14);color:inherit;border:1px solid rgba(40,160,90,.5)}'
+    + '.dx-hint{margin:0 0 10px;font-size:12px;opacity:.7}.dx-btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--dsw-alias-border-l1,rgba(127,127,127,.5));background:transparent;color:inherit;cursor:pointer;font-size:14px}.dx-btn.primary{background:var(--dsh-tavern-accent,#c4613d);color:#fff;border-color:transparent}.dx-md-f{flex-wrap:wrap}';
+  const st = document.createElement('style'); st.textContent = css; document.head.append(st);
+  const btn = (l, fn, cls) => h('button', 'dx-btn' + (cls ? ' ' + cls : ''), { type: 'button', onclick: fn }, l);
+  async function copy(text, ctx) {
+    try { await navigator.clipboard.writeText(text); ctx.toast('已复制到剪贴板'); return true; } catch (e) { /* fall through */ }
+    try { const t = h('textarea', '', { style: { position: 'fixed', opacity: 0, left: '-999px' } }); t.value = text; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); if (ok) { ctx.toast('已复制到剪贴板'); return true; } } catch (e) { /* ignore */ }
+    ctx.toast('浏览器不允许自动复制,请在框内全选后手动复制'); return false;
+  }
+  const api = {
+    exportDialog(ctx, o) {
+      const text = typeof o.obj === 'string' ? o.obj : JSON.stringify(o.obj, null, 2);
+      const pre = h('pre', 'dx-code', { tabindex: 0, 'aria-label': '导出内容' }, text);
+      const m = ctx.modal({ title: o.title || '导出', size: 'md', body: (el) => {
+        el.append(h('div', 'dx-file', null, h('span', '', null, '文件名'), h('b', '', null, o.filename), h('small', '', null, (new Blob([text]).size / 1024).toFixed(1) + ' KB')),
+          h('p', 'dx-hint', null, '演示页面不能直接下载文件,复制下面的内容保存为上面的文件名即可。'), pre);
+      }, footer: (f) => { f.classList.add('dx-md-f'); f.append(btn('全选', () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }), btn('复制', (e) => copy(text, ctx).then((ok) => { if (ok) e.target.textContent = '已复制'; })), btn('关闭', () => m.close(), 'primary')); } });
+      return m;
+    },
+    // o: {title, hint, accept, sampleName, sample:()=>obj, onData:(obj, fileName)=>string message (throw Error to reject)}
+    importDialog(ctx, o) {
+      let note = null; const msg = h('div', '');
+      const show = (ok, t) => { msg.textContent = ''; msg.append(h('div', ok ? 'dx-ok' : 'dx-err', { role: ok ? 'status' : 'alert' }, t)); };
+      const handle = (text, name) => {
+        let obj; try { obj = JSON.parse(text); } catch (e) { show(false, '不是有效的 JSON 文件:' + e.message); return; }
+        try { const r = o.onData(obj, name); show(true, r || '已导入'); ctx.toast(r || '已导入'); ctx.rerender(); setTimeout(() => { try { m.close(); } catch (e) { /* closed */ } }, 900); } catch (e) { show(false, '导入失败:' + e.message); }
+      };
+      const input = h('input', 'dx-pick', { type: 'file', accept: o.accept || '.json,application/json', 'aria-label': '选择文件', onchange: () => { const f = input.files && input.files[0]; if (!f) return; const r = new FileReader(); r.onerror = () => show(false, '读取文件失败'); r.onload = () => handle(String(r.result), f.name); r.readAsText(f); } });
+      const m = ctx.modal({ title: o.title || '导入', size: 'sm', body: (el) => { el.append(o.hint ? h('p', 'dx-hint', null, o.hint) : null, input, msg); }, footer: (f) => { f.classList.add('dx-md-f'); f.append(btn('取消', () => m.close()), btn('用示例文件', () => handle(JSON.stringify(o.sample(), null, 2), o.sampleName || '示例.json'), 'primary')); } });
+      return m;
+    }
+  };
+  window.DemoXfer = api;
+
+  // ---- domain helpers (cards / sessions) ----
+  const X = window.DemoXfer;
+  X.cardJson = (c) => ({ spec: 'dsh_card_v1', name: c.name, description: c.desc || '', personality: c.personality || '', scenario: c.scenario || '', first_mes: c.greeting || '', alternate_greetings: c.alt || [], tags: c.tags || [], creator: c.creator || '' });
+  X.exportCard = (ctx, c) => X.exportDialog(ctx, { title: '导出人物卡 · ' + c.name, filename: c.name + '.json', obj: X.cardJson(c) });
+  X.importCard = (ctx) => X.importDialog(ctx, { title: '导入人物卡', hint: '选择 .json 人物卡文件(演示里只读取 JSON)', sampleName: '示例人物卡.json',
+    sample: () => ({ spec: 'dsh_card_v1', name: '示例:灯塔看守人', description: '守着孤岛灯塔的老人,总在等一艘不会回来的船。', personality: '寡言、固执、藏着温柔', scenario: '暴风雨前夜,你敲响了灯塔的门。', first_mes: '“这种天气,你不该在外面。”', tags: ['示例', '悬疑'], creator: 'demo' }),
+    onData(o, fn) {
+      const d = o.data && typeof o.data === 'object' ? o.data : o;
+      const name = d.name || d.char_name; if (!name || typeof name !== 'string') throw new Error('缺少 name 字段,看起来不是人物卡');
+      const c = { id: 'c' + Date.now(), name, tags: Array.isArray(d.tags) ? d.tags.map(String) : [], creator: d.creator || '导入', sessions: 0, cover: 'linear-gradient(135deg,#4a6b5d,#b7cdb2)', desc: d.description || d.desc || '', personality: d.personality || '', scenario: d.scenario || '', greeting: d.first_mes || d.greeting || '', alt: d.alternate_greetings || [], worldbooks: [], hasScript: false };
+      ctx.data.cards.push(c); return '已导入人物卡「' + name + '」';
+    } });
+  X.saveJson = (ctx, s) => { const c = ctx.data.cards.find((x) => x.id === s.cardId) || {}; return { format: 'dshsave', version: 1, card: c.name || '', name: s.name, turns: s.turns, time: s.time, messages: (ctx.data.messages || []).slice(0, Math.max(2, Math.min(s.turns, 6))).map((m) => ({ role: m.role, text: m.text })) }; };
+  X.exportSave = (ctx, s) => X.exportDialog(ctx, { title: '导出存档 · ' + s.name, filename: s.name + '.dshsave', obj: X.saveJson(ctx, s) });
+  X.importSave = (ctx) => X.importDialog(ctx, { title: '导入存档', hint: '选择 .dshsave / .json 存档文件', accept: '.dshsave,.json,application/json', sampleName: '示例存档.dshsave',
+    sample: () => X.saveJson(ctx, ctx.data.sessions[0] || { name: '示例存档', turns: 3, time: '今天', cardId: 'c1' }),
+    onData(o) {
+      if (!o || typeof o !== 'object' || !('messages' in o || 'turns' in o)) throw new Error('缺少 messages / turns,看起来不是存档');
+      const c = ctx.data.cards.find((x) => x.name === o.card) || ctx.data.cards[0]; if (!c) throw new Error('还没有人物卡可以挂靠');
+      ctx.data.sessions.push({ id: 's' + Date.now(), cardId: c.id, name: (o.name || '导入的存档') + ' (导入)', turns: o.turns || (o.messages || []).length, time: '刚刚', star: false });
+      c.sessions = (c.sessions || 0) + 1; return '已导入存档,挂在「' + c.name + '」下';
+    } });
+})();
+
 // Modals: card-picker, opening-setup, history-manager, update-check, error-center.
 // Also exports window.DemoKit (small control kit) used by settings.js (load modals.js first).
 (function () {
@@ -188,10 +253,10 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
       function pick(c) { mdl.close(); ctx.openModal('opening-setup', c.id); }
       function importMenu(e) {
         menu(e.currentTarget, [
-          { label: '导入人物卡…(PNG / JSON / ZIP)', onClick: () => ctx.stub('导入人物卡文件') },
+          { label: '导入人物卡…(PNG / JSON / ZIP)', onClick: () => DemoXfer.importCard(ctx) },
           { label: '从网址导入卡', onClick: () => ctx.stub('从网址导入人物卡') },
-          { label: 'DSH Tavern 存档(.dshsave)', onClick: () => ctx.stub('导入 .dshsave 存档') },
-          { label: 'SillyTavern 聊天记录(.jsonl)', onClick: () => ctx.stub('导入 SillyTavern 聊天记录') },
+          { label: 'DSH Tavern 存档(.dshsave)', onClick: () => DemoXfer.importSave(ctx) },
+          { label: 'SillyTavern 聊天记录(.jsonl)', onClick: () => DemoXfer.importSave(ctx) },
         ], ctx);
       }
       function tile(c, i) {
@@ -224,7 +289,7 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
           const wrap = h('div', 'demo-real dsh-tavern-card-picker is-gallery dm-pk-real');
           const cnt = l.length === total ? total : l.length + ' / ' + total;
           wrap.append(h('div', 'dsh-tavern-card-picker-head', null, h('div', 'dsh-tavern-card-picker-title-group', null, h('span', 'dsh-tavern-card-picker-title', null, '选择人物卡 · 开始游玩'), h('span', 'dsh-tavern-card-picker-count dm-pk-count', null, cnt)), h('span', 'dsh-tavern-spacer', { style: { flex: 1 } }),
-            h('div', 'dsh-tavern-card-picker-actions', null, btn([ico('upload', 14), ' 导入人物卡'], () => ctx.stub('导入人物卡文件'), 'primary'), btn('导入存档 ▾', importMenu), h('button', 'dm-pk-x', { type: 'button', 'aria-label': '关闭', onclick: () => mdl.close() }, ico('close', 16)))));
+            h('div', 'dsh-tavern-card-picker-actions', null, btn([ico('upload', 14), ' 导入人物卡'], () => DemoXfer.importCard(ctx), 'primary'), btn('导入存档 ▾', importMenu), h('button', 'dm-pk-x', { type: 'button', 'aria-label': '关闭', onclick: () => mdl.close() }, ico('close', 16)))));
           const search = h('div', 'dm-search dm-pk-search', null, ico('search', 15), h('input', '', { type: 'search', placeholder: '搜索', value: st.q, 'aria-label': '搜索人物卡', oninput: (e) => { st.q = e.target.value; const pos = e.target.selectionStart; fill(); const i = el.querySelector('.dm-search input'); i.focus(); i.setSelectionRange(pos, pos); } }));
           const ib = (t, ic, fn) => h('button', 'dm-pk-ib', { type: 'button', title: t, 'aria-label': t, onclick: fn }, ico(ic, 16));
           const tools = h('div', 'dm-bar dm-pk-bar', null, search,
@@ -240,7 +305,7 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
             [['all', '全部'], ['fav', '★ 收藏']].concat(tags().map((t) => [t, t])).map(([v, t]) => h('button', 'dm-chip', { type: 'button', 'aria-pressed': String(st.filter === v), onclick: () => { st.filter = v; fill(); } }, t)));
           const srt = h('div', 'dm-bar', { style: { justifyContent: 'space-between' } }, seg([['recent', '最近'], ['name', '名字'], ['time', '新导入']], st.sort, (v) => { st.sort = v; fill(); }, '排序'),
             h('span', 'dm-pts', null, l.length + ' 张'));
-          el.append(h('div', 'dm-bar', null, search), chips, srt, l.length ? h('div', 'dm-grid dm-grid-after', null, l.map(tileAfter)) : h('div', 'dm-empty', null, st.q ? '没有匹配的人物卡' : '还没有人物卡', h('div', '', { style: { marginTop: '12px' } }, btn('导入人物卡', () => ctx.stub('导入人物卡文件'), 'primary'))));
+          el.append(h('div', 'dm-bar', null, search), chips, srt, l.length ? h('div', 'dm-grid dm-grid-after', null, l.map(tileAfter)) : h('div', 'dm-empty', null, st.q ? '没有匹配的人物卡' : '还没有人物卡', h('div', '', { style: { marginTop: '12px' } }, btn('导入人物卡', () => DemoXfer.importCard(ctx), 'primary'))));
         }
       }
       function fill() { mdl.body.textContent = ''; body(mdl.body); }
