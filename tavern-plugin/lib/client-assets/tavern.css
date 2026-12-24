@@ -8548,7 +8548,7 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 }
 
 /* 可读性保护：换皮肤后，浅色底小标签上的文字不再落到 4.5:1 以下（见 modules/readability-guard.js）。 */
-.dsh-tavern-story-floor-head .dsh-tavern-story-floor-tag { color: var(--dsw-alias-label-primary) !important; }
-.dsh-tavern-subagent-count { color: var(--dsw-alias-label-primary) !important; }
-.dsh-fork-turn-actions .fork-receipt-count { color: var(--dsh-tavern-readable-ok, var(--dsw-alias-label-primary)) !important; }
+.dsh-tavern-story-floor-head .dsh-tavern-story-floor-tag { color: var(--dsw-alias-label-primary); }
+span.dsh-tavern-subagent-count { color: var(--dsw-alias-label-primary); }
+.dsh-fork-turn-actions .fork-receipt-count { color: var(--dsh-tavern-readable-ok); }
 [class*="_tabLabel"] { color: var(--dsw-alias-label-primary); }
