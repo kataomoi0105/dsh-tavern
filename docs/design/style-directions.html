@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSH Tavern 设计风格对比</title>
+<meta name="claude:search" content="四种应用界面设计风格的并排预览:Telegram 式、纸书、Material 色块、毛玻璃。用同一组聊天、人物卡、世界书界面展示,可切换明暗与八种屏幕宽度,也可显示界面部位名称。">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e9eaee;color:#15171a}
@@ -142,7 +143,7 @@ const STYLES={
  glass:{n:'D · 毛玻璃',d:'半透明面板盖在氛围背景上,最好看、最有氛围,角色卡立绘可以当背景。缺点:最容易出现“字看不清”,必须靠加深的面板底色保证对比,性能也最吃力。'}};
 const SIZES=[['手机小 320',320],['手机 360',360],['手机 390',390],['手机大 430',430],['折叠/小平板 600',600],['平板竖 768',768],['平板横 1024',1024],['桌面 1280',1280]];
 const SCREENS=[['chat','聊天'],['cards','选人物卡'],['world','世界书']];
-const st={style:'tg',mode:'light',size:390,screen:'chat',view:'one',names:false};
+const st={style:'tg',mode:'light',size:390,screen:'chat',view:'all',names:false};
 const $=s=>document.querySelector(s);
 function seg(el,items,key,cb){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',st[key]===v);b.onclick=()=>{st[key]=v;render()};el.appendChild(b)})}
 const cards=[['艾','艾琳·夜莺','酒馆歌手','#b4553a'],['罗','罗德里克','落魄骑士','#2c6e8f'],['月','月见','神秘占卜师','#7b4aa8'],['灰','灰烬','流浪佣兵','#5d6b3a'],['诺','诺娃','机械学徒','#a8643a'],['墨','墨川','说书人','#3a5d5d']];
