@@ -463,6 +463,27 @@
     return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', alignItems: 'center' } }, q, ib('⚲', '筛选', () => { M.filter = { all: 'on', on: 'off', off: 'all' }[M.filter]; ctx.toast('筛选：' + { all: '全部', on: '已开启', off: '未开启' }[M.filter]); draw(); }), ib('⇅', '排序', () => { M.sort = M.sort === 'name' ? 'size' : 'name'; ctx.toast('排序：' + (M.sort === 'name' ? '名称' : '大小')); draw(); })), list,
       h('button', 'ap-inline-link', { type: 'button', style: { color: '#e8683a', background: 'none', border: 0, padding: '8px 0', cursor: 'pointer' }, onclick: () => ctx.openTab('stage-assets') }, '去舞台素材安装或新建 >')], Object.assign(sub, { action: act, help: '这张卡用到的素材包。' }));
   }
+  function getDialog(ctx, A, draw, file) {
+    const SAMPLE = /sample|demo|示例/i;
+    const css = 'font:inherit;box-sizing:border-box;min-height:44px;border:1px solid var(--dsw-alias-border-l1,#ccc);border-radius:10px;padding:0 12px;background:var(--dsw-alias-bg-base,transparent);color:var(--dsw-alias-label-primary,inherit);';
+    const inp = h('input', '', { type: 'url', placeholder: '粘贴素材包链接', 'aria-label': '素材包链接', style: { cssText: css + 'flex:1;min-width:0;font-size:16px' } });
+    const go = () => { const v = inp.value.trim(); if (!v) return ctx.toast('请粘贴素材包链接'); if (!SAMPLE.test(v)) return ctx.toast('demo 不联网，无法获取该链接（输入含 sample 的链接可得到示例素材包）'); A.items.push({ name: '示例素材包 ' + (A.items.length + 1), size: 128, on: false }); draw(); ctx.toast('已获取示例素材包'); m.close(); };
+    const sb = (t, lab, on, extra) => h('button', '', { type: 'button', 'aria-label': lab, onclick: on, style: { cssText: 'min-width:44px;min-height:44px;border-radius:10px;border:0;background:var(--dsw-alias-border-l1,#ddd);color:inherit;font:inherit;cursor:pointer;' + (extra || '') } }, t);
+    const m = ctx.modal({ title: '获取素材包', size: 'sm', body: (el) => { el.append(h('div', '', { style: { display: 'flex', gap: '8px', alignItems: 'center' } }, inp, sb('获取', '获取', go, 'padding:0 14px'), sb('⤴', '选择 ZIP', () => { m.close(); file.click(); }))); setTimeout(() => inp.focus(), 50); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); }); }, footer: (f) => f.append(sb('⚙ 目录来源', '选项', () => sourceDialog(ctx), 'padding:0 14px')) });
+    return m;
+  }
+  function sourceDialog(ctx) {
+    const O = ctx.state.assetSrc = ctx.state.assetSrc || { dirs: [], pref: '目录默认', mirror: '' };
+    const css = 'font:inherit;box-sizing:border-box;min-height:44px;border:1px solid var(--dsw-alias-border-l1,#ccc);border-radius:10px;padding:0 12px;background:var(--dsw-alias-bg-base,transparent);color:var(--dsw-alias-label-primary,inherit);width:100%;';
+    ctx.modal({ title: '目录来源', size: 'sm', body: (el) => {
+      const dirs = h('div', '', { style: { display: 'grid', gap: '8px' } });
+      const dd = () => { dirs.textContent = ''; O.dirs.forEach((d) => dirs.append(h('div', '', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', padding: '0 12px', border: '1px solid var(--dsw-alias-border-l1,#ccc)', borderRadius: '10px', fontFamily: 'monospace', fontSize: '13px' } }, d))); dirs.append(h('button', '', { type: 'button', 'aria-label': '添加素材目录', onclick: () => { O.dirs.push('https://example.com/catalog-' + (O.dirs.length + 1) + '.json'); ctx.toast('已添加示例目录（未联网校验）'); dd(); }, style: { cssText: 'min-height:44px;border:1px dashed var(--dsw-alias-brand-primary,#e8683a);border-radius:10px;background:none;color:var(--dsw-alias-brand-primary,#e8683a);font-size:20px;cursor:pointer' } }, '＋')); }; dd();
+      const sel = h('select', '', { style: { cssText: css + 'font-size:16px' }, onchange: (e) => { O.pref = e.target.value; } }, ['目录默认', 'GitHub', '镜像'].map((t) => h('option', { value: t, selected: O.pref === t }, t)));
+      const mir = h('input', '', { type: 'url', placeholder: 'https://', value: O.mirror, 'aria-label': '加速镜像', style: { cssText: css + 'font-family:monospace;font-size:16px' }, oninput: (e) => { O.mirror = e.target.value; } });
+      const lab = (t) => h('label', '', { style: { display: 'grid', gap: '6px', fontSize: '13px' } }, h('span', '', { style: { opacity: .75 } }, t), t === '首选下载源' ? sel : mir);
+      el.append(h('div', '', { style: { display: 'grid', gap: '12px' } }, h('strong', '', null, '素材目录'), dirs, h('strong', '', null, '下载'), lab('首选下载源'), lab('加速镜像')));
+    } });
+  }
   function renderAssets(root, ctx) {
     root.textContent = ''; const A = assetStore(ctx);
     const wrap = h('div', 'stg-root fork-tab-scroll'), ui = h('div', 'ap-ui', { style: { padding: '12px 14px 24px' } }); wrap.append(ui); root.append(wrap);
@@ -478,7 +499,7 @@
       h('div', '', { style: { display: 'flex', gap: '4px', alignItems: 'center' } }, q,
         ib('⚲', '筛选', () => { A.filter = { all: 'on', on: 'off', off: 'all' }[A.filter]; ctx.toast('筛选：' + { all: '全部', on: '已开启', off: '未开启' }[A.filter]); draw(); }),
         ib('⇅', '排序', () => { A.sort = A.sort === 'name' ? 'size' : 'name'; ctx.toast('排序：' + (A.sort === 'name' ? '名称' : '大小')); draw(); }),
-        ib('⤴', '导出', () => ctx.stub('导出素材包文件')), ib('⤓', '导入', () => file.click()), ib('＋', '新建', () => { A.items.push({ name: '新素材包 ' + (A.items.length + 1), size: 1, on: false }); draw(); }), file),
+        ib('⤴', '导出', () => ctx.stub('导出素材包文件')), ib('⤓', '导入', () => file.click()), ib('✎', '新建空素材包', () => { A.items.push({ name: '新素材包 ' + (A.items.length + 1), size: 1, on: false }); draw(); }), ib('＋', '获取素材包', () => getDialog(ctx, A, draw, file)), file),
       list); draw();
   }
   function castSection(ctx, S, re) {

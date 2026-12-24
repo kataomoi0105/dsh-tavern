@@ -33,36 +33,26 @@
 
   // ---------- shared story-graph mock ----------
   const NODE_W = 166, NODE_H = 68, COL_GAP = 26, ROW_GAP = 46, PAD = 18;
+  const mkE = id => [{ uid: id.length * 10 + id.charCodeAt(id.length - 1), kind: 'constant', title: id, keys: [], enabled: true, body: '演示世界书 ' + id }];
   const G = {
-    title: '雾港旧案', cardName: '雾港侦探社',
+    title: '雾庄疑云（演示）', cardName: '雾庄疑云',
     nodes: [
-      { id: 'n1', title: '雨夜委托', col: 0, row: 0, next: ['n2'], isEntry: true, conds: [], entries: [
-        { uid: 1, kind: 'initvar', title: '初始变量', keys: [], enabled: true, body: '金币: 10\n好感度: 35\n地点: 雾港侦探社' },
-        { uid: 2, kind: 'normal', title: '委托人', keys: ['委托人', '皮箱'], enabled: true, body: '年轻女子,浑身湿透,抱着旧皮箱。她在找失踪三年的哥哥。' }] },
-      { id: 'n2', title: '旧案卷宗', col: 0, row: 1, next: ['n3', 'n4'], conds: [{ id: 'c1', text: '玩家打开了皮箱' }], entries: [
-        { uid: 3, kind: 'normal', title: '卷宗·1998', keys: ['卷宗', '旧案'], enabled: true, body: '一份泛黄的卷宗,记录着码头仓库的失火案。' },
-        { uid: 4, kind: 'mvu_update', title: '好感度规则', keys: [], enabled: true, body: '好感度 += 5 当玩家主动关心委托人' },
-        { uid: 5, kind: 'normal', title: '仓库钥匙', keys: ['钥匙'], enabled: false, body: '黄铜钥匙,齿口有磨损。' }] },
-      { id: 'n3', title: '码头线', col: 0, row: 2, next: ['n5'], conds: [{ id: 'c2', text: '好感度 ≥ 40' }, { id: 'c3', text: '拿到仓库钥匙' }], entries: [
-        { uid: 6, kind: 'normal', title: '码头夜巡', keys: ['码头'], enabled: true, body: '夜巡的老头会在 22 点换班。' }] },
-      { id: 'n4', title: '怀表线', col: 1, row: 2, next: ['n5'], conds: [{ id: 'c4', text: '找到怀表' }], entries: [
-        { uid: 7, kind: 'normal', title: '怀表', keys: ['怀表'], enabled: true, body: '表盖内侧刻着一个名字。' }] },
-      { id: 'n5', title: '真相', col: 1, row: 3, next: ['n6', 'n7'], conds: [{ id: 'c5', text: '码头线或怀表线完成' }], entries: [
-        { uid: 8, kind: 'normal', title: '兄长的下落', keys: ['兄长'], enabled: true, body: '他并未死去,而是自愿消失。' }] },
-      { id: 'n6', title: '结局·沉默', col: 0, row: 4, next: [], isTerminal: true, conds: [{ id: 'c6', text: '玩家选择隐瞒' }], entries: [] },
-      { id: 'n7', title: '结局·归航', col: 1, row: 4, next: [], isTerminal: true, conds: [{ id: 'c7', text: '玩家选择说出真相' }], entries: [] },
+      { id: 's1', title: '阶段一：雨夜入庄', col: .5, row: 0, next: ['s2a', 's2b'], isEntry: true, conds: [], entries: mkE('s1') },
+      { id: 's2a', title: '阶段二A：潜入书房', col: 0, row: 1, next: ['s3'], conds: [{ id: 'c1', text: '玩家决定潜入书房' }], entries: mkE('s2a') },
+      { id: 's2b', title: '阶段二B：管家坦白', col: 1, row: 1, next: ['s3'], conds: [{ id: 'c2', text: '玩家向管家摊牌' }], entries: mkE('s2b') },
+      { id: 's3', title: '阶段三：密室对质', col: .5, row: 2, next: [], isTerminal: true, conds: [{ id: 'c3', text: 'A 线或 B 线完成' }], entries: mkE('s3') },
     ],
-    globalBooks: [{ name: '通用术语表', entries: [{ uid: 90, kind: 'normal', title: '雾港', keys: ['雾港'], enabled: true, body: '终年多雾的港口城市。' }] }],
-    visited: ['n1', 'n2'], current: 'n2', candidates: { n3: { conditions: [{ id: 'c2', satisfied: false }, { id: 'c3', satisfied: true }] }, n4: { conditions: [{ id: 'c4', satisfied: false }] } },
+    globalBooks: [{ name: '全局世界书', entries: [{ uid: 90, kind: 'constant', title: 'g1', keys: [], enabled: true, body: '演示全局世界书 g1' }] }],
+    visited: ['s1'], current: 's1', candidates: { s2a: { conditions: [{ id: 'c1', satisfied: false }] }, s2b: { conditions: [{ id: 'c2', satisfied: false }] } },
   };
   const nodeById = Object.fromEntries(G.nodes.map(n => [n.id, n]));
   const pos = n => ({ x: PAD + n.col * (NODE_W + COL_GAP), y: PAD + n.row * (NODE_H + ROW_GAP), row: n.row });
-  const GW = PAD * 2 + 2 * NODE_W + COL_GAP, GH = PAD * 2 + 5 * NODE_H + 4 * ROW_GAP;
+  const GW = PAD * 2 + 2 * NODE_W + COL_GAP, GH = PAD * 2 + 3 * NODE_H + 2 * ROW_GAP;
   function edgePath(a, b) {
     const f = pos(a), t = pos(b), x1 = f.x + NODE_W / 2, y1 = f.y + NODE_H, x2 = t.x + NODE_W / 2, y2 = t.y, dy = Math.max(24, (y2 - y1) * .55);
     return `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
   }
-  const KIND = { initvar: ['[initvar]', 'is-initvar'], mvu_update: ['[mvu_update]', 'is-mvu'], normal: ['普通', ''] };
+  const KIND = { initvar: ['[initvar]', 'is-initvar'], mvu_update: ['[mvu_update]', 'is-mvu'], constant: ['常驻', ''], keyword: ['关键词', ''], normal: ['普通', ''] };
 
   // ================= STATUS =================
   function st(ctx) {
@@ -306,10 +296,10 @@
   }
 
   // ================= STORY GRAPH =================
-  function sg(ctx) { return ctx.state.storyGraph = ctx.state.storyGraph || { sel: G.current, tab: 'worldbook', scope: 'stage', filter: 'all', q: '', mode: 'live', view: { x: 0, y: 0, k: 1 }, sheet: false, exp: {} }; }
+  function sg(ctx) { return ctx.state.storyGraph = ctx.state.storyGraph || { sel: G.current, tab: 'worldbook', scope: 'stage', filter: 'all', q: '', mode: 'preview', view: { x: 0, y: 0, k: 1 }, sheet: false, exp: {} }; }
   function entryCard(ctx, e, src) {
-    const s = sg(ctx); const k = KIND[e.kind] || KIND.normal;
-    const long = e.body.length > 30, open = s.exp[e.uid];
+    const s = sg(ctx); const k = KIND[e.kind] || KIND.constant;
+    const long = e.body.length > 60, open = s.exp[e.uid];
     return h('article', 'dsh-sg-entry' + (e.enabled ? '' : ' is-disabled'),
       null, h('header', 'dsh-sg-entry-head', null, h('div', 'dsh-sg-entry-title-row', null, h('span', 'dsh-sg-kind-pill ' + k[1], null, k[0]), h('strong', 'dsh-sg-entry-title', null, e.title), !e.enabled ? h('span', 'dsh-sg-tag', null, '已禁用') : null), src ? h('span', 'dsh-sg-entry-source', null, src) : null),
       e.keys.length ? h('div', 'dsh-sg-entry-keys', null, h('span', 'dsh-sg-key-label', null, '触发词'), e.keys.map(x => h('span', 'dsh-sg-key-chip', null, x))) : null,
@@ -328,9 +318,9 @@
     if (s.tab === 'worldbook' || (isG && s.tab === 'flow')) {
       const q = h('input', { type: 'search', value: s.q, placeholder: '搜索条目标题、关键词或正文…', 'aria-label': '搜索', oninput: e => { s.q = e.target.value; clearTimeout(s._q); s._q = setTimeout(() => { ctx.rerender(); const i = document.querySelector('.dsh-sg-filter-row input'); if (i) { i.focus(); i.setSelectionRange(99, 99); } }, 250); } });
       body = h('div', 'dsh-sg-tab-body', null, h('div', 'dsh-sg-wb-toolbar', null,
-        !isG ? h('div', 'dsh-sg-segmented', null, [['stage', '仅本阶段'], ['effective', '全部生效']].map(([k, l]) => h('button', { type: 'button', class: s.scope === k ? 'is-active' : '', onclick: () => { s.scope = k; ctx.rerender(); } }, l))) : null,
-        h('div', 'dsh-sg-filter-row', null, [['all', '全部'], ['normal', '普通'], ['initvar', 'initvar'], ['mvu_update', 'mvu_update']].map(([k, l]) => h('button', { type: 'button', class: 'dsh-sg-filter-chip' + (s.filter === k ? ' is-active' : ''), onclick: () => { s.filter = k; ctx.rerender(); } }, l)), q)),
-        list.length ? h('div', 'dsh-sg-entry-list', null, list.map(x => entryCard(ctx, x.e, isG || s.scope === 'effective' ? x.src : ''))) : h('div', 'dsh-sg-empty-inline', null, '当前筛选条件下没有世界书条目。'));
+        !isG ? h('div', 'dsh-sg-segmented', null, [['stage', '本阶段世界书（' + n.entries.length + '）'], ['effective', '本阶段完整生效（全局 + 阶段）']].map(([k, l]) => h('button', { type: 'button', class: s.scope === k ? 'is-active' : '', onclick: () => { s.scope = k; ctx.rerender(); } }, l))) : null,
+        h('div', 'dsh-sg-filter-row', null, [['all', '全部'], ['constant', '常驻'], ['keyword', '关键词'], ['initvar', '[initvar]'], ['mvu_update', '[mvu_update]']].map(([k, l]) => h('button', { type: 'button', class: 'dsh-sg-filter-chip' + (s.filter === k ? ' is-active' : ''), onclick: () => { s.filter = k; ctx.rerender(); } }, l)), q)),
+        h('div', 'dsh-sg-entry-source', null, '来源文件：' + (isG ? 'worldbooks/global.json' : 'worldbooks/' + n.id + '.json')), list.length ? h('div', 'dsh-sg-entry-list', null, list.map(x => entryCard(ctx, x.e, isG || s.scope === 'effective' ? x.src : ''))) : h('div', 'dsh-sg-empty-inline', null, '当前筛选条件下没有世界书条目。'));
     } else if (s.tab === 'flow') {
       const incoming = G.nodes.filter(x => x.next.includes(n.id)), outgoing = n.next.map(i => nodeById[i]);
       const chip = (x, pre) => h('button', { type: 'button', class: 'dsh-sg-link-chip', onclick: () => { s.sel = x.id; ctx.rerender(); } }, pre + x.title + ' (' + x.id + ')');
@@ -339,15 +329,15 @@
         h('div', 'dsh-sg-block', null, h('h4', null, '前驱阶段(从哪里进入)'), incoming.length ? h('div', 'dsh-sg-link-chips', null, incoming.map(x => chip(x, '← '))) : h('p', 'dsh-sg-muted', null, '无前驱阶段(入口节点)。')),
         h('div', 'dsh-sg-block', null, h('h4', null, '后继分支(可推进到哪些阶段)'), outgoing.length ? h('div', 'dsh-sg-link-chips', null, outgoing.map(x => chip(x, '→ '))) : h('p', 'dsh-sg-muted', null, '终局阶段,没有后继。')));
     } else {
-      body = h('div', 'dsh-sg-tab-body', null, h('pre', 'dsh-sg-entry-body is-code', null, '[gate] 评估候选 n3: c2=false c3=true → 未通过\n[gate] 评估候选 n4: c4=false → 未通过\n[gate] 当前阶段 n2 保持'));
+      body = h('div', 'dsh-sg-tab-body', null, h('pre', 'dsh-sg-entry-body is-code', null, '[gate] 评估候选 s2a: c1=false → 未通过\n[gate] 评估候选 s2b: c2=false → 未通过\n[gate] 当前阶段 s1 保持'));
     }
     const head = h('header', 'dsh-sg-inspector-head', null, h('div', 'dsh-sg-inspector-title-group', null, h('h3', null, isG ? '全局世界书' : n.title),
-      !isG ? h('div', 'dsh-sg-inspector-badges', null, n.isEntry ? h('span', 'dsh-sg-tag', null, '入口阶段') : null, n.isTerminal ? h('span', 'dsh-sg-tag', null, '终局阶段') : null, live && n.id === G.current ? h('span', 'dsh-sg-tag is-accent', null, '当前生效中') : null, live && G.candidates[n.id] ? h('span', 'dsh-sg-tag is-candidate', null, '候选后继') : null) : h('div', 'dsh-sg-inspector-badges', null, h('span', 'dsh-sg-tag', null, '全局 1 本 · 1 条'))),
+      !isG ? h('div', 'dsh-sg-inspector-badges', null, h('code', 'dsh-sg-tag', null, n.id), n.isEntry ? h('span', 'dsh-sg-tag', null, '入口阶段') : null, n.isTerminal ? h('span', 'dsh-sg-tag', null, '终局阶段') : null, live && n.id === G.current ? h('span', 'dsh-sg-tag is-accent', null, '当前生效中') : null, live && G.candidates[n.id] ? h('span', 'dsh-sg-tag is-candidate', null, '候选后继') : null) : h('div', 'dsh-sg-inspector-badges', null, h('span', 'dsh-sg-tag', null, '全局 1 本 · 1 条'))),
       live && !isG && n.id !== G.current ? h('button', { type: 'button', class: 'dsh-tavern-btn dsh-sg-switch-btn', onclick: async () => { if (await ctx.confirm('强制切换到「' + n.title + '」?')) { G.current = n.id; if (!G.visited.includes(n.id)) G.visited.push(n.id); s.sel = n.id; ctx.toast('已切换到「' + n.title + '」'); ctx.rerender(); } } }, '切换到此阶段') : null);
     return h('section', 'dsh-sg-inspector', null, head, tabBtns, body);
   }
   function renderGraph(root, ctx, arg) {
-    root.textContent = ''; const s = sg(ctx), A = ctx.isAfter(), live = s.mode === 'live';
+    root.textContent = ''; const s = sg(ctx), A = ctx.isAfter(), live = s.mode === 'live' && A;
     if (arg) s.demoLoaded = true;
     if (!A && !s.demoLoaded) {
       root.append(h('div', 'dsh-sg-empty-wrap', { style: { padding: '12px' } }, h('div', 'dsh-sg-empty', { style: { border: '1px dashed var(--dsh-ui-border, #ccc)', borderRadius: '10px', padding: '16px' } },
@@ -379,8 +369,8 @@
       h('div', 'dsh-sg-title-line', null, h('h2', null, G.title), h('span', 'dsh-sg-mode-badge ' + (live ? 'is-live' : 'is-preview'), null, live ? '游玩实况' : '卡片预览')),
       h('div', 'dsh-sg-subtitle', null, G.cardName + ' · ' + G.nodes.length + ' 个阶段 · 全局 1 本 + 阶段 ' + G.nodes.filter(n => n.entries.length).length + ' 本世界书')),
       h('div', 'dsh-sg-header-actions', null,
-        h('select', 'dm-sel dsh-sg-select', { 'aria-label': '选择要查看的剧情图', onchange: e => { s.mode = e.target.value; s.sel = s.mode === 'live' ? G.current : 'n1'; ctx.rerender(); } },
-          h('option', { value: 'live', selected: live }, '当前游玩 · 雾港侦探社'), h('option', { value: 'preview', selected: !live }, '卡片预览 · 雾港侦探社')),
+        A ? h('select', 'dm-sel dsh-sg-select', { 'aria-label': '选择要查看的剧情图', onchange: e => { s.mode = e.target.value; s.sel = s.mode === 'live' ? G.current : 's1'; ctx.rerender(); } },
+          h('option', { value: 'live', selected: live }, '当前游玩 · 雾庄疑云'), h('option', { value: 'preview', selected: !live }, '卡片预览 · 雾庄疑云')) : null,
         h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.openTab('cards', 'c1') }, '打开人物卡 ↗'),
         h('button', { type: 'button', class: 'dsh-tavern-btn', title: '刷新剧情图', onclick: () => { ctx.toast('已刷新'); } }, '刷新')));
     const liveBar = live ? h('section', 'dsh-sg-live-bar', null, h('div', 'dsh-sg-live-row', null, h('span', 'dsh-sg-live-label', null, '当前阶段'),
@@ -390,7 +380,7 @@
     const zoomBar = A ? h('div', 'dm-zoom', null, [['−', () => zoom(s, .8)], ['＋', () => zoom(s, 1.25)], ['适应', () => { s.view = fitView(vp); }]].map(([l, f]) => h('button', { type: 'button', 'aria-label': l, onclick: () => { f(); applyView(stage, s); } }, l))) : null;
     const map = h('section', 'dsh-sg-map-section', null, h('div', 'dsh-sg-map-bar', null,
       h('div', 'dsh-sg-map-title', null, h('strong', null, '阶段图谱'), A ? null : h('span', 'dsh-sg-map-hint', null, '点击任意节点查看其世界书与准入条件')),
-      h('button', { type: 'button', class: 'dsh-sg-global-pill' + (s.sel === '__global__' ? ' is-selected' : ''), onclick: () => { s.sel = '__global__'; s.tab = 'worldbook'; if (A) s.sheet = true; ctx.rerender(); } }, '全局世界书(1 本 · 1 条)')),
+      h('button', { type: 'button', class: 'dsh-sg-global-pill' + (s.sel === '__global__' ? ' is-selected' : ''), onclick: () => { s.sel = '__global__'; s.tab = 'worldbook'; if (A) s.sheet = true; ctx.rerender(); } }, '全局世界书（1 本 · 1 条）')),
       h('div', A ? 'dm-vpwrap' : null, vp, zoomBar));
     const insp = inspector(ctx);
     const shell = h('div', 'dsh-sg-shell' + (A ? ' dm-sg-after' : ''), null, header, liveBar, map);
