@@ -88,6 +88,15 @@ export async function perfProbe({ page, context, output, turns = Number(process.
     result.heavyChains = heavy
     result.topSelfMs = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => [Math.round(v), k])
   }
+  if (process.env.PERF_REVIEW) {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    const look = async () => page.evaluate(() => { const frames = [...document.querySelectorAll('iframe')]; return { iframes: frames.length, visible: frames.filter(f => f.getClientRects().length).length, visibleWithCard: frames.filter(f => f.getClientRects().length && f.contentDocument?.getElementById('heavy')?.children.length > 0).length, scrollTop: Math.round(document.querySelector('[data-conversation-scroll]')?.scrollTop || 0) } })
+    await page.evaluate(() => { const el = document.querySelector('[data-conversation-scroll]'); el.scrollTop = 0 }); await page.waitForTimeout(4000)
+    result.reviewTop = await look()
+    await page.evaluate(() => { const el = document.querySelector('[data-conversation-scroll]'); el.scrollTop = el.scrollHeight }); await page.waitForTimeout(4000)
+    result.reviewBottom = await look()
+    console.log('PERF_REVIEW ' + JSON.stringify({ top: result.reviewTop, bottom: result.reviewBottom }))
+  }
   await writeFile(join(output, `perf-${label}.json`), JSON.stringify(result, null, 2))
   console.log('PERF_RESULT ' + JSON.stringify(result))
   return result
