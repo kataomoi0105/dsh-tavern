@@ -81,7 +81,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .mv{display:none;min-height:24px;padding:0 3px;font-size:11px;color:var(--ink3)}
 
 .tabs .sp{flex:1}
-.tabs .wb2{display:flex;flex:none;padding-bottom:2px}.tabs .wb2 button{min-width:30px;padding:0;color:var(--ink2);font-size:17px;line-height:1}
+.tabs .wb2{display:flex;flex:none;padding-bottom:2px}.tabs .wb2 button{min-width:30px;padding:0;color:var(--ink2);font-size:20px;line-height:1;min-width:36px;min-height:34px}
 .plus{position:relative}
 .menu{position:absolute;right:8px;top:44px;z-index:50;background:var(--raised);border:1px solid var(--line);border-radius:var(--rl);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:150px}
 .menu button{display:block;width:100%;text-align:left}
@@ -105,9 +105,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .dv{flex:none;position:relative;touch-action:none;z-index:2}
 .dv.v{width:0;cursor:col-resize}.dv.h{height:0;cursor:row-resize}
 .dv::before{content:"";position:absolute}
-.dv.v::before{left:-7px;width:14px;top:0;bottom:0}.dv.h::before{top:-7px;height:14px;left:0;right:0}
-.dv::after{content:"";position:absolute;background:var(--ink3);opacity:.55;border-radius:3px;transition:background .15s,opacity .15s}
-.dv.v::after{left:-2px;width:4px;top:calc(50% - 20px);height:40px}.dv.h::after{top:-2px;height:4px;left:calc(50% - 20px);width:40px}
+.dv.v::before{left:-10px;width:20px;top:0;bottom:0}.dv.h::before{top:-10px;height:20px;left:0;right:0}
+.dv::after{content:"";position:absolute;background:var(--ink3);opacity:.7;border-radius:4px;transition:background .15s,opacity .15s}
+.dv.v::after{left:-3px;width:6px;top:calc(50% - 28px);height:56px}.dv.h::after{top:-3px;height:6px;left:calc(50% - 28px);width:56px}
 .dv:hover::after,.dv.drag::after{background:var(--acc);opacity:1}
 .dv.hide{display:none}
 .dv.drag{}
@@ -120,7 +120,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #sheet{position:absolute;left:0;right:0;bottom:0;height:0;z-index:45;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.2);flex-direction:column;overflow:hidden}
 #sheet.snap{transition:height .22s}
 #shd{flex:none;touch-action:none;cursor:grab;padding:10px 0 6px}
-#shd i{display:block;width:44px;height:5px;border-radius:3px;background:var(--ink3);opacity:.6;margin:0 auto}
+#shd i{display:block;width:48px;height:6px;border-radius:3px;background:var(--ink3);opacity:.6;margin:0 auto}
 @media(max-width:1023px){
  #menuBtn{display:inline-block}
  #side,#side.mini,#side.gone{position:absolute;left:0;top:0;bottom:0;z-index:40;width:280px;padding:12px;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .22s;box-shadow:6px 0 24px rgba(0,0,0,.2)}
