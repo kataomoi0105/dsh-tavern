@@ -35,6 +35,7 @@ import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
 import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
+import { skinReadabilityChecks } from './skin-readability.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
 import { compactedEditedLegacySession } from '../fixtures/compacted-legacy-session.mjs'
 import { encodeMigratedSessionLog, parseSessionLog } from '../../tavern-plugin/lib/domain/session-log-codec.js'
@@ -400,6 +401,7 @@ try {
     context.setDefaultTimeout(timeout)
     if (!process.argv.includes('--settlement-performance')) await context.tracing.start({ screenshots: true, snapshots: true, sources: true })
     if(stageAudioLifecycle)await context.addInitScript(installStageAudioProbe)
+    if (process.env.TAVERN_E2E_GUARD_OFF === '1') await context.addInitScript(() => localStorage.setItem('dsh-tavern:readability-guard', '0'))
     if (process.env.PERF_MAXPARKED) await context.addInitScript(v => { window.__dshTavernMaxParkedFrames = Number(v) }, process.env.PERF_MAXPARKED)
     page = await context.newPage()
     // The core client is a plugin combo row; the stage client is the stage's own asset, imported on demand.
@@ -1305,6 +1307,8 @@ try {
     await incrementalMvuChecks({page,step,savedChat,output,report,restartServer})
   } else if (process.argv.includes('--background-lifecycle')) {
     await backgroundLifecycleChecks({page,step,savedChat,data,output,report,restartServer})
+  } else if (process.argv.includes('--skin-readability')) {
+    await skinReadabilityChecks({page,step,output,report})
   } else if (process.argv.includes('--mobile-sidebar')) {
     await mobileSidebarChecks({page,step,output,report})
   } else if (process.argv.includes('--preset-hub')) {
