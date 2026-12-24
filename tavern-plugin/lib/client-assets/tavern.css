@@ -2105,6 +2105,25 @@ button.dsh-tavern-worldbook-add-row:disabled { cursor: default; }
 
 /* ---- Native DSH card organization toolbar, pills, inputs & buttons ---- */
 .dsh-tavern-card-org-wrap { flex: none; display: flex; flex-direction: column; gap: 8px; margin: 4px 12px 10px; }
+.dsh-tavern-card-org-wrap { container: dsh-card-org / inline-size; }
+.dsh-tavern-card-import-btn { gap: 5px; }
+/* The search box's hint was the host's near-invisible default grey (about 1.5:1 on a light sidebar). */
+.dsh-tavern-card-search input::placeholder, .dsh-tavern-card-search .dsh-card-ui-input::placeholder { color: var(--dsw-alias-label-secondary, var(--dsh-ui-text-secondary)); opacity: 1; }
+/* Narrow panel (a phone, a thin sidebar): the search takes its own full row, so the controls and the labelled 导入 sit
+   on a second row instead of squeezing the search to nothing. */
+@container dsh-card-org (max-width: 440px) {
+  .dsh-tavern-card-library .dsh-tavern-card-organization { flex-wrap: wrap; row-gap: 6px; }
+  .dsh-tavern-card-library .dsh-tavern-card-search { flex: 1 1 100%; }
+  .dsh-tavern-card-library .dsh-tavern-card-columns { margin-right: auto; }
+  .dsh-tavern-card-library .dsh-tavern-card-org-controls { margin-left: auto; }
+}
+@media (pointer: coarse) {
+  .dsh-tavern-card-organization .dsh-card-ui-btn, .dsh-tavern-card-organization .dsh-card-ui-icon-btn { min-height: 44px; }
+  .dsh-tavern-card-organization .dsh-card-ui-icon-btn { min-width: 44px; }
+  .dsh-tavern-card-organization .dsh-tavern-card-columns .dsh-card-ui-icon-btn { width: 44px; min-width: 44px; }
+  .dsh-tavern-card-search > input.dsh-tavern-card-search-input, .dsh-tavern-card-search .dsh-card-ui-input { height: 44px; font-size: 16px; }
+  .dsh-card-ui-pill { height: 36px; padding: 0 14px; font-size: 13px; }
+}
 .dsh-tavern-card-picker .dsh-tavern-card-org-wrap { margin: 0 0 10px; }
 .dsh-tavern-card-organization { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .dsh-tavern-card-search { position: relative; flex: 1 1 160px; min-width: 0; display: flex; align-items: center; }
@@ -7587,6 +7606,17 @@ button.dsh-tavern-transfer-check:disabled { cursor: default; }
    基本信息, 世界书 (one row per book; a click opens it in 世界书), 素材包, 开场白 — whose texts are folds: › label · first line, opened to
    read as prose and ✎ to edit (saved when left, R17). Low-frequency actions (导出, 管理存档, 删除 …) live in ⋯. */
 .dsh-card-detail-scroll { flex: 1 1 auto; }
+/* Jumps to the page's sections: one scrollable row that stays under the top edge while the page scrolls. */
+.dsh-card-jumps { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 0; margin: 0 0 6px; background: var(--fork-surface); border-bottom: 1px solid var(--fork-line, transparent); }
+.dsh-card-jumps::-webkit-scrollbar { display: none; }
+.dsh-card-jumps .dsh-card-ui-pill { background: var(--fork-surface-2, transparent); }
+.dsh-card-detail section.ap-section { scroll-margin-top: 52px; }
+/* 开始游玩 pinned at the bottom once the header's own has scrolled away. */
+.dsh-card-play-pin { position: sticky; bottom: 0; z-index: 3; display: flex; justify-content: center; padding: 8px 0 calc(8px + var(--dsh-safe-bottom, env(safe-area-inset-bottom, 0px))); margin-top: 8px; background: linear-gradient(to top, var(--fork-surface) 72%, transparent); pointer-events: none; opacity: 0; transform: translateY(12px); transition: opacity var(--dsh-motion-fast, 150ms), transform var(--dsh-motion-fast, 150ms); }
+.dsh-card-play-pin[data-shown] { opacity: 1; transform: none; }
+.dsh-card-play-pin[data-shown] .dsh-card-play-pin-btn { pointer-events: auto; }
+.dsh-card-play-pin-btn { min-height: 44px; min-width: min(100%, 220px); padding: 0 24px; font-size: 14px; box-shadow: var(--dsh-ui-shadow-md, 0 4px 16px color-mix(in srgb, black 18%, transparent)); }
+:root[data-dsh-motion="reduced"] .dsh-card-play-pin { transition: none; transform: none; }
 .ap-ui.dsh-card-detail { max-width: 1080px; padding: 0 16px 32px; }
 .dsh-card-head { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px 0 16px; }
 .dsh-card-banner { position: absolute; top: 0; left: -16px; right: -16px; height: 170px; overflow: hidden; background: color-mix(in srgb, var(--fork-accent) 18%, var(--fork-surface)); pointer-events: none; }

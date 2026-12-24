@@ -61,10 +61,12 @@ function CardImportMenu({ disabled, pickFile, openAddress }) {
     const h = React.createElement, popup = useInlinePopup(), [address, setAddress] = React.useState(""), [typing, setTyping] = React.useState(false);
     const label = (globalThis.__dshTavernT?.("common.0d4948c9") ?? "导入人物卡");
     function read() { const url = address.trim(); if (!url) return; popup.close(false); setAddress(""); setTyping(false); openAddress(url); }
-    if (!openAddress) return dshCardIconButton({ icon: dshCardIcon("download", 15), label, disabled, onClick: pickFile });
+    // A word beside the icon: an icon alone does not say what this does.
+    const importButton = props => dshCardButton(Object.assign({ variant: "outline", size: "sm", className: "dsh-tavern-card-import-btn", icon: dshCardIcon("download", 15), disabled, "aria-label": label }, props), h("span", { className: "dsh-tavern-card-import-text" }, (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入")));
+    if (!openAddress) return importButton({ onClick: pickFile });
     const toggle = () => { if (!popup.open) setTyping(false); popup.setOpen(!popup.open); };
     return h("span", { className: "fork-inline-anchor", ref: popup.root, onKeyDown: popup.keys },
-        dshCardIconButton({ ref: popup.trigger, icon: dshCardIcon("download", 15), label, disabled, "aria-haspopup": "menu", "aria-expanded": popup.open, onClick: toggle }),
+        importButton({ ref: popup.trigger, "aria-haspopup": "menu", "aria-expanded": popup.open, onClick: toggle }),
         popup.open ? popup.layer({ className: "fork-inline-pop dsh-tavern-card-import-pop dsh-card-native-menu", role: "menu", "aria-label": label, onKeyDown: typing ? undefined : inlineMenuKeys },
             h("button", { type: "button", role: "menuitem", className: "fork-inline-option dsh-tavern-card-import-file", onClick: () => { popup.close(false); pickFile(); } }, dshCardIcon("folder", 15), (globalThis.__dshTavernT?.("cardLibrary.c0d0b19b") ?? "选择本地文件…")),
             typing ? h("div", { className: "dsh-tavern-card-import-url" },
@@ -72,6 +74,34 @@ function CardImportMenu({ disabled, pickFile, openAddress }) {
                     onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); read(); } } }),
                 dshCardButton({ variant: "primary", size: "sm", disabled: !address.trim(), onClick: read }, (globalThis.__dshTavernT?.("common.60e2bcad") ?? "导入")))
                 : h("button", { type: "button", role: "menuitem", className: "fork-inline-option", onClick: () => setTyping(true) }, dshCardIcon("link", 15), (globalThis.__dshTavernT?.("cardLibrary.6229cfd9") ?? "从网址导入…"))) : null);
+}
+
+// The long card page's two helpers: a strip of jumps (基本信息 · 世界书 · 开场白 …) and, once the 开始游玩 in the header has
+// scrolled away, the same button pinned at the bottom - the main action never needs a scroll back to the top.
+function CardDetailJumps({ items }) {
+    const h = React.createElement;
+    function jump(id) {
+        const node = document.getElementById(id);
+        if (!node) return;
+        const toggle = node.querySelector(".ap-section-toggle");
+        if (node.getAttribute("data-folded") && toggle) toggle.click();
+        const calm = document.documentElement.getAttribute("data-dsh-motion") === "reduced";
+        node.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }
+    return h("div", { className: "dsh-card-jumps", role: "group", "aria-label": "跳到" },
+        items.map(function (item) { return dshCardPill({ key: item.id, onClick: function () { jump(item.id); } }, item.label); }));
+}
+function CardDetailPlayPin({ onPlay, busy, label }) {
+    const h = React.createElement, root = React.useRef(null), [away, setAway] = React.useState(false);
+    React.useEffect(function () {
+        const node = root.current, page = node && node.closest(".dsh-card-detail"), button = page && page.querySelector(".dsh-card-play");
+        if (!button || typeof IntersectionObserver !== "function") return undefined;
+        const observer = new IntersectionObserver(function (entries) { setAway(!entries[entries.length - 1].isIntersecting); }, { root: node.closest(".dsh-card-detail-scroll") || null, threshold: 0 });
+        observer.observe(button);
+        return function () { observer.disconnect(); };
+    }, []);
+    return h("div", { ref: root, className: "dsh-card-play-pin", "data-shown": away ? true : undefined, "aria-hidden": away ? undefined : true },
+        h("button", { type: "button", className: "dsh-card-ui-btn is-primary dsh-card-play-pin-btn", disabled: busy || !away, tabIndex: away ? 0 : -1, onClick: onPlay }, label));
 }
 
 // The cover's upload button takes either a picture (the new cover) or a card file (更新). A PNG is a card when it
@@ -938,6 +968,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 				) : null,
 				worldBookCatalogWarning ? h("div", { className: "dsh-card-error" }, worldBookCatalogWarning) : null
 			);
+			const detailAnchor = "dsh-card-" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 			const coverUrl = props.hasImage ? tavernCardImageUrl(cardPath) : "";
 			// The cover: a click shows it large; its bottom-right button uploads a new cover or a card file (CardCoverUpload, useTavernCardCover).
 			// 开始游玩 is a standalone primary action in the hero info area (full-width under the cover on narrow screens).
@@ -980,7 +1011,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 			// 素材包: only the packs the card uses (its count is theirs). 自动素材画风 is the card's own, a section of its own beside it
 			// (asset-pack-style-ui.js CardGenStyleSection; its presets live in 设置 › 配图), shown however many packs there are.
 			const styleSection = stagePacks && ui.CardGenStyleSection ? h(ui.CardGenStyleSection, { cardPath: cardPath, rpc: rpc, openSettings: function () { openSettingsSection("配图"); } }) : null;
-			const packSection = stagePacks ? h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.c0a5e799") ?? "素材包"), meta: stagePacks.length || undefined, foldKey: "card-detail:packs", help: (globalThis.__dshTavernT?.("cardLibrary.014d31e7") ?? "这张卡在舞台上用的素材包，在舞台设置里增减。") },
+			const packSection = stagePacks ? h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.c0a5e799") ?? "素材包"), meta: stagePacks.length || undefined, foldKey: "card-detail:packs", anchor: detailAnchor + "-packs", help: (globalThis.__dshTavernT?.("cardLibrary.014d31e7") ?? "这张卡在舞台上用的素材包，在舞台设置里增减。") },
 				stagePacks.length ? h("ul", { className: "dsh-card-packs", "aria-label": (globalThis.__dshTavernT?.("common.c0a5e799") ?? "素材包") }, stagePacks.map(function (pack) {
 					return h("li", { key: pack.id, className: "dsh-card-fold-row" + (pack.missing ? " is-missing" : "") },
 						h("button", { type: "button", className: "dsh-card-fold-head", disabled: pack.missing, title: pack.missing ? (globalThis.__dshTavernT?.("cardLibrary.d1ce3d00") ?? "本机没有这个素材包") : (globalThis.__dshTavernT?.("cardLibrary.de5952e6") ?? "在舞台素材里打开"), onClick: function () { openCardStagePack(pack.id, props.sessionId); } },
@@ -989,22 +1020,27 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 			return h("div", { className: "fork-tab-scroll dsh-card-detail-scroll" },
 				h("section", { key: conflict.epoch, className: "ap-ui dsh-card-detail", "aria-label": title, onKeyDown: function (event) { if (event.key === "Escape" && !event.defaultPrevented && props.onBack && event.target === event.currentTarget) props.onBack(); } },
 					head,
+					h(CardDetailJumps, {
+						items: [{ id: detailAnchor + "-basic", label: (globalThis.__dshTavernT?.("common.b122f813") ?? "基本信息") }, { id: detailAnchor + "-books", label: (globalThis.__dshTavernT?.("common.fb67f57f") ?? "世界书") }]
+							.concat(stagePacks ? [{ id: detailAnchor + "-packs", label: (globalThis.__dshTavernT?.("common.c0a5e799") ?? "素材包") }] : [], [{ id: detailAnchor + "-greetings", label: (globalThis.__dshTavernT?.("common.05adbf55") ?? "开场白") }],
+								extensionTotal ? [{ id: detailAnchor + "-ext", label: (globalThis.__dshTavernT?.("cardLibrary.837f2554") ?? "扩展内容") }] : []) }),
 					conflict.notice,
 					props.stale && !conflict.notice ? h(ui.HintLine, { text: "这张人物卡在别处改过了", action: "重新载入", onAction: () => loadLatestCard().catch(setError) }) : null,
 					error ? h(ui.HintLine, { text: error }) : null,
-					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.b122f813") ?? "基本信息"), foldKey: "card-detail:basic" },
+					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.b122f813") ?? "基本信息"), foldKey: "card-detail:basic", anchor: detailAnchor + "-basic" },
 						h(InlineGrid, { label: (globalThis.__dshTavernT?.("common.b122f813") ?? "基本信息"), columns: 1, className: "dsh-card-fields" }, textFields),
 						scriptError ? h(ui.HintLine, { text: scriptError }) : null,
 						!styleField && styleReferenceError ? h(ui.HintLine, { text: styleReferenceError }) : null),
-					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.fb67f57f") ?? "世界书"), meta: boundWorldBooks.length, foldKey: "card-detail:worldbooks", help: (globalThis.__dshTavernT?.("cardLibrary.2430ba15") ?? "绑定多本时，书里设定互相矛盾，AI 可能会混淆。") }, worldBookPanel),
+					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.fb67f57f") ?? "世界书"), meta: boundWorldBooks.length, foldKey: "card-detail:worldbooks", anchor: detailAnchor + "-books", help: (globalThis.__dshTavernT?.("cardLibrary.2430ba15") ?? "绑定多本时，书里设定互相矛盾，AI 可能会混淆。") }, worldBookPanel),
 					storyGraphSection,
 					packSection,
 					styleSection,
-					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.05adbf55") ?? "开场白"), meta: 1 + altItems.length, foldKey: "card-detail:greetings" },
+					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.05adbf55") ?? "开场白"), meta: 1 + altItems.length, foldKey: "card-detail:greetings", anchor: detailAnchor + "-greetings" },
 						h(InlineGrid, { label: (globalThis.__dshTavernT?.("common.05adbf55") ?? "开场白"), columns: 1, className: "dsh-card-fields" }, greetings)),
 					h(TavernCardPluginsSection, { path: cardPath }),
-					extensionTotal ? h(ui.StageSection, { title: (globalThis.__dshTavernT?.("cardLibrary.837f2554") ?? "扩展内容"), meta: extensionTotal, foldKey: "card-detail:extensions", defaultFolded: true,
-						help: (globalThis.__dshTavernT?.("cardLibrary.c11a9bd9") ?? "只读：卡里的正则、脚本和其他扩展，这里不执行。") }, extensionPanel()) : null));
+					extensionTotal ? h(ui.StageSection, { title: (globalThis.__dshTavernT?.("cardLibrary.837f2554") ?? "扩展内容"), meta: extensionTotal, foldKey: "card-detail:extensions", anchor: detailAnchor + "-ext", defaultFolded: true,
+						help: (globalThis.__dshTavernT?.("cardLibrary.c11a9bd9") ?? "只读：卡里的正则、脚本和其他扩展，这里不执行。") }, extensionPanel()) : null,
+					h(CardDetailPlayPin, { busy: props.busy, label: (globalThis.__dshTavernT?.("cardLibrary.9b65e2ea") ?? "开始游玩"), onPlay: function () { window.dispatchEvent(new CustomEvent("dsh-tavern-play-card", { detail: { path: cardPath } })); } })));
 		}
 		function register(input) {
 			const ctx = input.ctx;
