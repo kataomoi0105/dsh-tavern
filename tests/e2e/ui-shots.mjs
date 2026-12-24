@@ -39,9 +39,21 @@ export async function uiShots({ page, step, output }) {
       await page.setViewportSize({ width, height })
       await page.waitForTimeout(600)
       if (width < 768) { await page.mouse.click(width - 24, 22).catch(() => {}); await page.waitForTimeout(900) }
+      const regexNew = title === '正则库新建'
       const detail = /^世界书(详情|条目)$/.test(title)
       if (detail) await page.evaluate(() => localStorage.setItem('dsh-tavern-worldbook-entry-sort', 'prompt'))
-      await openTab(detail ? '世界书库' : title)
+      await openTab(detail ? '世界书库' : regexNew ? '正则库' : title)
+      if (regexNew) {
+        await page.getByRole('button', { name: '新建', exact: true }).filter({ visible: true }).first().evaluate(button => button.click())
+        await page.waitForTimeout(800)
+        await page.locator('.dsh-tavern-rx-test > summary').first().evaluate(node => node.click()).catch(() => {})
+        await page.locator('.dsh-tavern-rx-chain > summary').first().evaluate(node => node.click()).catch(() => {})
+        await page.waitForTimeout(1200)
+        await page.locator('.dsh-tavern-rx-layers').first().screenshot({ path: join(output, `shot-${title}-${scheme}-${width}-layers.png`) }).catch(() => {})
+        await page.locator('.dsh-tavern-rx-chain').first().evaluate(node => node.scrollIntoView({ block: 'start' }))
+        await page.waitForTimeout(400)
+        await page.screenshot({ path: join(output, `shot-${title}-${scheme}-${width}-chain.png`) })
+      }
       if (detail) {
         await page.locator('.dsh-tavern-wblib-row .ap-pack-name').first().evaluate(button => button.click())
         await page.waitForTimeout(800)
