@@ -49,20 +49,21 @@
           closed ? null : h('div', 'dsh-tavern-history-group-items', null, list.map((s) => row(ctx, S, s, true)))));
       }
     } else {
-      for (const c of D.cards.slice(0, 2)) cardRows.push(h('div', 'dsh-tavern-side-row', null, h('button', 'dsh-tavern-side-row-main', { onclick: () => ctx.stub('打开卡片工作台对话 · ' + c.name) },
+      for (const c of []) cardRows.push(h('div', 'dsh-tavern-side-row', null, h('button', 'dsh-tavern-side-row-main', { onclick: () => ctx.stub('打开卡片工作台对话 · ' + c.name) },
         h('div', 'dsh-tavern-side-row-name', null, h('span', 'dsh-tavern-side-row-title', null, c.name + ' · 改卡')), h('div', 'dsh-tavern-side-row-meta', null, h('span', '', null, '已创建:' + c.name)))));
     }
     const sb = h('div', 'dsh-tavern-sidebar', null,
       h('div', 'dsh-tavern-side-top', null,
         h('div', 'dsh-tavern-side-head', null, h('div', 'dsh-tavern-side-brand dsh-tavern-lockup', { role: 'img', 'aria-label': 'DSH Tavern' }),
-          h('button', 'dsh-tavern-side-icon', { title: '收起侧栏', onclick: () => ctx.toggleLeft && ctx.toggleLeft() }, svg(I.panel, 16))),
+          h('button', 'dsh-tavern-side-icon', { title: '收起侧栏', onclick: () => ctx.toggleLeft && ctx.toggleLeft() }, svg(I.panel, 16)),
+          h('button', 'demo-drawer-close', { type: 'button', onclick: () => ctx.closeDrawer && ctx.closeDrawer() }, svg('<path d="M15 6l-6 6 6 6"/>', 14), '收起')),
         h('div', 'dsh-tavern-mode-switch', null,
           h('button', S.mode === 'play' ? 'active' : '', { 'data-native-mode': 'play', onclick: () => { S.mode = 'play'; ctx.rerender(); } }, '游玩'),
           h('button', S.mode === 'card' ? 'active' : '', { 'data-native-mode': 'card', onclick: () => { S.mode = 'card'; ctx.rerender(); } }, '卡片')),
-        h('button', 'dsh-tavern-side-new', { onclick: () => { if (play) ctx.openModal('card-picker'); else ctx.stub('新建卡片工作台对话'); } }, svg(I.pluscirc, 15), h('span', '', null, play ? '选择人物卡 · 新开游玩' : '新建卡片工作台对话'))),
+        h('button', 'dsh-tavern-side-new', { onclick: () => { if (play) ctx.openModal('card-picker'); else ctx.openModal('card-task'); } }, svg(I.pluscirc, 15), h('span', '', null, play ? '选择人物卡 · 新开游玩' : '新建卡片工作台对话'))),
       h('div', 'dsh-tavern-side-title dsh-tavern-history-heading', null, h('span', '', null, play ? '游玩历史' : '卡片历史'),
-        h('button', 'dsh-tavern-history-action', { type: 'button', onclick: () => ctx.openModal('history-manager') }, '管理')),
-      h('div', 'dsh-tavern-side-list', null, cardRows.length ? cardRows : h('div', 'demo-empty', null, '还没有' + (play ? '游玩对话' : '卡片工作台对话'))),
+        h('button', 'dsh-tavern-history-action' + (play ? '' : ' is-dim'), { type: 'button', onclick: () => ctx.openModal('history-manager') }, '管理')),
+      h('div', 'dsh-tavern-side-list', null, cardRows.length ? cardRows : h('div', 'demo-empty demo-side-empty', null, svg('<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 13h4l1.5 2h5L16 13h4"/>', 20), h('div', '', null, '还没有' + (play ? '游玩对话' : '卡片工作台对话')))),
       h('div', 'demo-sbfoot'),
       h('div', 'dsh-tavern-sidebar-about-bar', null, h('span', 'dsh-tavern-sidebar-about-identity', null, 'DSH Tavern v3.7.0 · DSH 0.2.2-rc.5 · 2100d08'),
         h('button', 'dsh-tavern-sidebar-about-link', { type: 'button', onclick: () => ctx.stub('关于') }, '关于')),
@@ -73,5 +74,33 @@
       h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.more, 16), '设置'));
     root.append(sb);
   }
+  DemoTabs.css(`
+.demo-drawer-close{display:none}
+.demo-side-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:80px;font-size:13px;color:var(--dsw-alias-label-secondary)}
+.demo-side-empty>span{width:44px;height:44px;border-radius:50%;background:var(--dsw-alias-interactive-bg-active);display:flex;align-items:center;justify-content:center}
+.dsh-tavern-history-action.is-dim{opacity:.4}
+.demo-task-list{display:flex;flex-direction:column;padding:4px 0 8px}
+.demo-task-opt{display:block;text-align:left;width:100%;border:0;background:transparent;color:inherit;padding:12px 10px;border-radius:8px;cursor:pointer}
+.demo-task-opt:hover{background:var(--dsw-alias-interactive-bg-hover)}
+.demo-task-opt b{display:block;font-size:14px;font-weight:600}
+.demo-task-opt small{display:block;margin-top:3px;font-size:12px;line-height:1.45;color:var(--dsw-alias-label-secondary)}
+.demo-task-more{display:flex;align-items:center;justify-content:space-between;color:var(--dsw-alias-label-secondary)}
+@media(max-width:1023px){
+ .demo-left{width:100vw!important;max-width:100vw}
+ .demo-left .dsh-tavern-side-head{position:static;display:block}
+ .demo-left .dsh-tavern-side-top{position:relative;padding-top:6px}
+  .demo-left .dsh-tavern-side-brand{position:absolute;left:10px;top:12px;z-index:2;width:28px;height:28px;background:url(assets/logo.svg) center/contain no-repeat!important}
+ .demo-left .dsh-tavern-side-head .dsh-tavern-side-icon{display:none}
+ .demo-left .dsh-tavern-mode-switch{margin:0 96px 8px 48px}
+ .demo-left .demo-drawer-close{display:inline-flex;align-items:center;gap:2px;position:absolute;right:10px;top:10px;height:34px;padding:0 12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:transparent;color:inherit;cursor:pointer;font-size:13px;white-space:nowrap}
+ .demo-left .dsh-tavern-sidebar-about-link{display:none}
+}`);
+  DemoTabs.registerModal({ id: 'card-task', open(ctx) {
+    const opts = [['新建人物卡', '逐题问答确定角色与开场，可选 MVU 变量和前端美化，先看草图再建卡'], ['修改人物卡', '先选择人物卡，再追加修改任务提示词'], ['空白开始', '不追加任务提示词，自由使用完整卡片 Agent']];
+    const m = ctx.modal({ title: '选择起始任务', size: 'md', body: (el) => {
+      el.append(h('div', 'demo-task-list', null, opts.map(([t, d]) => h('button', 'demo-task-opt', { type: 'button', onclick: () => { m.close(); ctx.stub('新建卡片工作台对话 · ' + t); } }, h('b', '', null, t), h('small', '', null, d))),
+        h('button', 'demo-task-opt demo-task-more', { type: 'button', onclick: () => ctx.stub('更多任务') }, h('span', '', null, '更多任务'), svg(I.chev, 14))));
+    } });
+  } });
   DemoAreas.leftSidebar = { render };
 })();

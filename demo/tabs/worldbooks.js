@@ -377,7 +377,7 @@
         h('div', 'dsh-wbd-entry-row', { onclick: (ev) => { if (ev.target.closest('button,input,select,[role=menu]')) return; open ? st.open.delete(e.id) : st.open.add(e.id); ctx.rerender(); } },
           reorderOn && ids.length > 1 ? h('span', 'dsh-wbd-entry-grip', { 'aria-hidden': 'true' }, ico('grip')) : null,
           h('span', 'ap-item-lamp', { 'data-mode': lampOf(e) }, lampMenu(e, (m) => { Object.assign(e, lampPatch(m)); saveFlash(ctx, st); ctx.rerender(); })),
-          h('span', 'dsh-wbd-entry-main', null, h('span', 'dsh-wbd-entry-name', null, e.comment || '未命名条目'), e.dynamic ? h('span', 'dsh-wbd-gate-badge', null, '动态') : null),
+          h('span', 'dsh-wbd-entry-main', null, h('span', 'dsh-wbd-entry-name', null, e.comment || '未命名条目'), h('span', 'dsh-wbd-entry-prev', null, String(e.content || '').replace(/\s+/g, ' ').slice(0, 24)), e.dynamic ? h('span', 'dsh-wbd-gate-badge', null, '动态') : null),
           popover(moreBtn, (close) => [
             reorderOn && ids.length > 1 ? menuItem('上移', () => reorder(ctx, st, book, gk, e.id, ids[at - 1]), false, close) : null,
             reorderOn && ids.length > 1 ? menuItem('下移', () => reorder(ctx, st, book, gk, e.id, ids[at + 2] || null), false, close) : null,
@@ -398,19 +398,18 @@
       iconBtn('plus', '新增条目', () => newEntry(ctx, st, book)));
     const constN = book.entries.filter((e) => e.constant && !e.dynamic).length;
     const settings = sec('settings', '设置', undefined, null, [
-      h('div', 'ap-switch-row', null, h('div', 'ap-switch-main', null, h('button', 'demo-sw', { type: 'button', role: 'switch', 'aria-checked': !!meta.global, 'aria-label': '全局生效', onclick: () => { meta.global = !meta.global; ctx.toast(meta.global ? '已设为全局生效' : '已取消全局生效'); ctx.rerender(); } }), h('span', 'ap-switch-name', null, ico('globe'), h('span', null, null, '全局生效'), helpTip('全局生效', '所有人物卡都使用这本书。新对话直接生效；已有对话要重新载入人物卡和世界书，这会覆盖对话里对世界书的修改。')))),
       h('div', 'fork-inline-grid dsh-wbd-fields', null,
         field('注入位置', h('div', 'dsh-wbd-channel-row', null,
           h('div', 'ap-segmented dsh-wbd-channel-seg', { role: 'group', 'aria-label': '整本注入位置' }, ['prefix', 'tail'].map((c) => h('button', 'dsh-wbd-channel-opt', { type: 'button', 'aria-pressed': book.channel === c, onclick: () => { book.channel = c; saveFlash(ctx, st); ctx.rerender(); } }, CH[c]))),
           h('button', 'dsh-wbd-batch-btn', { type: 'button', onclick: () => openBatch(ctx, st, book) }, ico('layers'), h('span', null, null, '批量调整'), constN ? h('span', 'dsh-wbd-batch-count', null, constN) : null)), helpTip('整本注入位置', '设置本书常驻条目的全局默认注入位置（选「跟随当前世界书全局设置」的常驻条目会自动跟随；单独覆盖过的条目保留自身设置）。当前：' + CH[book.channel])),
-        field('说明', h('textarea', 'fork-inline-input', { rows: 2, 'aria-label': '说明', onchange: (e) => { book.description = e.target.value; saveFlash(ctx, st); } }, book.description || '')))]);
+        (book.description || st.descOpen) ? field('说明', h('textarea', 'fork-inline-input', { rows: 2, 'aria-label': '说明', onchange: (e) => { book.description = e.target.value; saveFlash(ctx, st); } }, book.description || '')) : h('button', 'dsh-wbd-adddesc', { type: 'button', onclick: () => { st.descOpen = true; ctx.rerender(); } }, '＋ 说明'))]);
     const cardsSec = sec('cards', '人物卡', bound.length, '绑定了这本书的人物卡。一张卡绑多本书时，书里设定互相矛盾，AI 可能会混淆。', [
       bound.length ? h('ul', 'dsh-wbd-cards', { 'aria-label': '已绑定的人物卡' }, bound.map((c) => h('li', 'dsh-wbd-card', null,
         h('button', 'dsh-wbd-card-link', { type: 'button', title: '在人物卡库打开「' + c.name + '」', onclick: () => ctx.openTab('cards', { cardId: c.id }) }, ico('card'), h('span', 'dsh-wbd-card-name', null, c.name), ico('link')),
         iconBtn('close', '解绑「' + c.name + '」', () => { c.worldbooks = c.worldbooks.filter((x) => x !== book.id); ctx.rerender(); }, 'dsh-card-row-icon')))) : null,
-      popover(h('button', 'ap-item-add', { type: 'button' }, ico('plus'), h('span', null, null, '绑定人物卡')), (close) => unbound.length ? unbound.map((c) => menuItem(c.name, () => { c.worldbooks.push(book.id); ctx.rerender(); }, false, close)) : [h('p', 'ap-empty', null, '没有可绑定的人物卡')], 'ap-item-new')]);
+      popover(h('button', 'ap-item-add dsh-wbd-bind', { type: 'button', 'aria-label': '绑定人物卡', title: '绑定人物卡' }, ico('plus')), (close) => unbound.length ? unbound.map((c) => menuItem(c.name, () => { c.worldbooks.push(book.id); ctx.rerender(); }, false, close)) : [h('p', 'ap-empty', null, '没有可绑定的人物卡')], 'ap-item-new')]);
     const entriesSec = sec('entries', '条目', narrowing ? shownN + ' / ' + total : total, null, [tools, list]);
-    const more = popover(iconBtn('more', '更多操作', () => {}, 'dsh-card-more'), (close) => [menuItem('导出', () => download(book.name + '.json', bookJson(book)), false, close), menuItem('重命名文件…', () => rename(), false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)], 'dsh-wbd-more');
+    const more = popover(iconBtn('more', '更多操作', () => {}, 'dsh-card-more'), (close) => [menuItem('导出', () => download(book.name + '.json', bookJson(book)), false, close), menuItem('重命名文件…', () => rename(), false, close), menuItem((meta.global ? '✓ ' : '') + '全局生效', () => { meta.global = !meta.global; ctx.toast(meta.global ? '已设为全局生效' : '已取消全局生效'); ctx.rerender(); }, false, close), menuItem('在对话中引用', () => ctx.toast('已在输入框引用「' + book.name + '」'), false, close), h('div', 'ap-menu-sep', { role: 'separator' }), menuItem('删除世界书…', () => deleteBook(ctx, st, book.id), true, close)], 'dsh-wbd-more');
     function rename() { const rin = h('input', 'fork-inline-input', { value: book.name, maxlength: 120, style: { width: '100%' } }); const m = ctx.modal({ title: '重命名世界书文件', size: 'sm', body(el) { el.append(rin); setTimeout(() => rin.focus(), 20); }, footer(f) { f.append(h('button', 'dsh-tavern-btn', { onclick: () => m.close() }, '取消'), h('button', 'dsh-tavern-btn primary', { onclick: () => { const v = rin.value.trim(); if (v) { book.name = v; ctx.data.worldbooks.find((x) => x.id === book.id).name = v; saveFlash(ctx, st); } m.close(); ctx.rerender(); } }, '完成')); } }); }
     const head = h('header', 'dsh-wbd-head', null, h('div', 'dsh-card-title-row', null, iconBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'dsh-card-back'),
       h('h2', 'dsh-card-name', null, h('span', 'dsh-card-name-text', { title: book.name }, book.name), iconBtn('edit', '改名', rename, 'dsh-card-rename')),
@@ -418,6 +417,19 @@
     root.append(h('div', 'fork-tab-scroll dsh-wbd-detail-scroll', null, h('section', 'ap-ui dsh-wbd-detail', { 'aria-label': book.name }, head, settings, cardsSec, entriesSec)));
   }
 
+  (function(){const c=document.createElement('style');c.textContent=`
+body:not(.demo-after) .dsh-wbd-detail .dsh-wbd-fields{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+body:not(.demo-after) .dsh-wbd-detail .dsh-wbd-fields .fork-inline-field{display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap;width:100%}
+body:not(.demo-after) .dsh-wbd-adddesc{border:1px dashed var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);border-radius:8px;height:30px;padding:0 10px;font-size:12px;cursor:pointer}
+body:not(.demo-after) .dsh-wbd-bind .ap-glyph{width:16px;height:16px;display:inline-block}body:not(.demo-after) .dsh-wbd-bind{width:100%;height:34px;border:1px dashed var(--dsw-alias-border-l1)!important;border-radius:8px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);cursor:pointer;margin-top:12px}
+body:not(.demo-after) .dsh-wbd-entry-main{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+body:not(.demo-after) .dsh-wbd-entry-prev{color:var(--dsw-alias-label-tertiary);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body:not(.demo-after) .dsh-wbd-entry-name{white-space:nowrap;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
+body:not(.demo-after) .ap-item-new,body:not(.demo-after) .dsh-wbd-cards+.ap-popover-wrap{display:block;width:100%}
+body:not(.demo-after) .dsh-wbd-detail .dsh-wbd-fields .fork-inline-field>.fork-inline-value{flex:1 1 auto;min-width:0}
+body:not(.demo-after) .dsh-wbd-channel-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+body:not(.demo-after) .dsh-wbd-entry .ap-item-lamp[data-mode=constant] .ap-lamp-dot,body:not(.demo-after) .dsh-wbd-entry .ap-lamp-button[data-mode=constant] .ap-lamp-dot{background:#3b6fe8!important;border-color:#3b6fe8!important;box-shadow:0 0 0 3px rgba(59,111,232,.2)}
+`;document.head.append(c);})();
   // ---------- AFTER ----------
   afterCss(`
 body.demo-after .wbx{--wbx-gap:12px;font-family:var(--fork-font-ui);color:var(--fork-ink);background:var(--fork-surface);min-height:100%;padding:16px 16px 96px;box-sizing:border-box;max-width:880px;margin:0 auto}

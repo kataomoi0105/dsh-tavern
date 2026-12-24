@@ -406,7 +406,7 @@
       allTags(ctx, S).forEach((t) => { const on = (c.tags || []).includes(t); el.append(optBtn(t, (ev) => { ev.stopPropagation(); c.tags = c.tags || []; if (on) c.tags = c.tags.filter((q) => q !== t); else c.tags.push(t); rr(); build(el); }, { role: 'menuitemcheckbox', checked: on, mark: on ? '✓' : '' })); });
       const inp = h('input', 'dsh-card-ui-input dsh-tavern-card-tag-new', { placeholder: '新建标签,回车添加', 'aria-label': '新建标签', maxlength: 40, onclick: (ev) => ev.stopPropagation(), onkeydown: (ev) => { if (ev.key !== 'Enter' || !inp.value.trim()) return; ev.preventDefault(); const t = inp.value.trim(); if (!S.extraTags.includes(t)) S.extraTags.push(t); c.tags = c.tags || []; if (!c.tags.includes(t)) c.tags.push(t); rr(); build(el); } });
       el.append(inp);
-    }) }, ic('plus', 13));
+    }) }, ic('plus', 13), after || (c.tags || []).length ? null : h('span', '', null, '#添加标签'));
     const head = h('header', 'dsh-card-head', null,
       h('div', 'dsh-card-banner', { 'data-empty': 'true', style: { background: c.cover, opacity: .55 } }),
       h('div', 'dsh-card-title-row', null,
@@ -433,14 +433,18 @@
       SCRIPT_LIB.forEach((s) => el.append(optBtn(s.title, () => { close(); x.style = s.path; rr(); })));
     }, '默认无参考;也可为此卡选一本小说,或手动选择沿用全局默认。');
     const textFields = ['description', 'personality', 'scenario', 'mes_example', 'system_prompt', 'post_history_instructions', 'creator_notes'].map(F);
-    const basicBody = h('div', 'fork-inline-grid dsh-card-fields', { role: 'group', 'aria-label': '基本信息', 'data-columns': '1' }, x.script ? textFields.concat(scriptField, styleField) : [scriptField].concat(textFields, styleField));
+    const basicBody = h('div', 'fork-inline-grid dsh-card-fields', { role: 'group', 'aria-label': '基本信息', 'data-columns': '1' }, after ? (x.script ? textFields.concat(scriptField, styleField) : [scriptField].concat(textFields, styleField)) : (() => {
+      const all = [scriptField].concat(textFields), isChip = (e) => e && e.querySelector && e.querySelector(':scope > .fork-inline-chip-add');
+      const full = all.filter((e) => !isChip(e)), chips = all.filter(isChip);
+      return full.concat(styleField, chips.length ? h('div', '', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', padding: '8px 0 0 24px' } }, chips.map((e) => { e.style.cssText = 'display:block;padding:0;margin:0;width:auto;min-height:0;grid-column:auto'; return e; })) : null);
+    })());
     const basic = section(ctx, S, { key: 'basic', id: 'dc-sec-basic', title: '基本信息', body: basicBody });
 
     /* 世界书 */
     const move = (from, to) => { const a = c.worldbooks; if (to < 0 || to >= a.length || from === to) return; const [m] = a.splice(from, 1); a.splice(to, 0, m); rr(); };
     let dragFrom = -1;
     const wbList = worldBooks.length ? h('ul', 'dsh-tavern-worldbook-list', { role: 'listbox', 'aria-label': '已绑定的世界书' }, worldBooks.map((w, i) => {
-      const where = w.global ? '通用' : (w.cards || []).length + ' 张卡';
+      const where = after ? (w.global ? '通用' : (w.cards || []).length + ' 张卡') : ((w.cards || []).length === 1 && w.cards[0] === c.id ? '本卡自带' : w.global ? '通用' : (w.cards || []).length + ' 张卡');
       const li = h('li', 'dsh-tavern-worldbook-row', { role: 'option', 'aria-selected': 'false', tabindex: '0', draggable: worldBooks.length > 1 ? 'true' : null,
         ondragstart: (e) => { dragFrom = i; e.dataTransfer && (e.dataTransfer.effectAllowed = 'move'); li.classList.add('dragging'); }, ondragend: () => li.classList.remove('dragging'),
         ondragover: (e) => { if (dragFrom >= 0) { e.preventDefault(); } }, ondrop: (e) => { e.preventDefault(); if (dragFrom >= 0) { const f = dragFrom; dragFrom = -1; move(f, i); } } },
