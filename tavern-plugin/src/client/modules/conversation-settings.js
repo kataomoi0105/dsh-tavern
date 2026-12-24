@@ -434,17 +434,13 @@ function createConversationSettingsModule({
         React.useEffect(() => {
             const root = barRef.current?.parentElement;
             if (!root) return undefined;
-            let frame = 0;
             const read = () => {
-                frame = 0;
                 const next = sectionsOf().map(button => button.querySelector(".ap-section-title")?.textContent || "").filter(Boolean);
                 setTitles(prev => prev.join("|") === next.join("|") ? prev : next);
             };
-            const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
-            schedule();
-            const observer = new MutationObserver(schedule);
-            observer.observe(root, { childList: true, subtree: true });
-            return () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); };
+            // 分区随配置分批出现：挂载后隔几次读一遍，不另挂 MutationObserver。
+            const timers = [0, 200, 600, 1500, 3500].map(delay => setTimeout(read, delay));
+            return () => timers.forEach(clearTimeout);
         }, []);
         const jump = index => {
             const button = sectionsOf()[index];
