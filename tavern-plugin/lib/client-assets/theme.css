@@ -3035,10 +3035,14 @@ body[data-dsh-pocket-layout="mobile"] .ap-modal-scrim > .ap-modal[role="dialog"]
 .fork-runtime-state { color: var(--fork-ink-3); font-size: var(--fork-fs-meta); }
 .fork-runtime-head .fork-runtime-state { margin-left: auto; }
 .fork-runtime[data-state=installed] .fork-runtime-state, .fork-runtime-piece[data-installed] .fork-runtime-state { color: var(--fork-ink-2); }
-.fork-runtime-pieces { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); column-gap: 16px; margin: 0; padding: 0; list-style: none; }
-.fork-runtime-piece { display: contents; }
+/* One row per runtime piece: name, then 未安装 + links as one group. In a narrow sidebar the group drops under the name as a whole
+   (it used to be a two-column grid whose right cell wrapped, leaving 「下载 ↗」 alone on a line of its own). */
+.fork-runtime-pieces { display: grid; margin: 0; padding: 0; list-style: none; }
+.fork-runtime-piece { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; min-width: 0; }
+.fork-runtime-piece > .fork-runtime-name { flex: 0 1 auto; min-width: min(8.5em, 100%); }
+.fork-runtime-link { white-space: nowrap; }
 .fork-runtime-name { min-height: 30px; display: flex; align-items: center; overflow-wrap: anywhere; }
-.fork-runtime-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; }
+.fork-runtime-links { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; }
 .fork-runtime-piece > .fork-runtime-state { display: flex; align-items: center; min-height: 30px; }
 .fork-runtime-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; }
 .fork-runtime-link, .fork-runtime-import { appearance: none; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0; border: 0; background: none; color: var(--fork-accent); font: inherit; text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
