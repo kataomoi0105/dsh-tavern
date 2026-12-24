@@ -25,9 +25,10 @@
 .dc-prose p{margin:0 0 12px;line-height:1.85;font-size:15px}
 .dc-prose .qt{color:${V('button-info-fill','#d9694a')}}
 .dc-user{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')});color:${V('label-primary','#222')};border-radius:14px;padding:10px 14px;line-height:1.6}
-.dc-acts{display:flex;gap:2px;margin-top:2px;flex-wrap:wrap}
-.dc-acts button{background:none;border:0;color:${V('label-tertiary','#999')};font-size:12px;padding:6px 8px;border-radius:6px}
-.dc-acts button:hover{background:${V('interactive-bg-hover','#f1f2f4')};color:${V('label-primary','#222')}}
+.dc-col>*{flex-shrink:0;min-width:0}.dc-mode{flex-shrink:0}
+.dc-macts{display:flex;gap:2px;margin-top:2px;flex-wrap:wrap}
+.dc-macts button{white-space:nowrap;background:none;border:0;color:${V('label-tertiary','#999')};font-size:12px;padding:6px 8px;border-radius:6px}
+.dc-macts button:hover{background:${V('interactive-bg-hover','#f1f2f4')};color:${V('label-primary','#222')}}
 .dc-edit{width:100%;box-sizing:border-box;min-height:100px;border:1px solid ${V('border-l3','#ccc')};border-radius:10px;padding:10px;font:inherit;background:${V('bg-base','#fff')};color:${V('label-primary','#222')}}
 .dc-receipt{align-self:flex-start;font-size:12px;color:${V('label-secondary','#666')}}
 .dc-receipt>button{background:none;border:0;padding:6px 0;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:${V('label-secondary','#666')}}
@@ -123,14 +124,14 @@
 body.demo-after .dc-tabs{gap:4px;padding:8px 12px;border:0}
 body.demo-after .dc-tabs button{border:0;border-radius:999px;padding:8px 14px;min-height:36px}
 body.demo-after .dc-tabs button.on{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')})}
-body.demo-after .dc-acts button{min-height:32px;color:${V('label-secondary','#666')}}
+body.demo-after .dc-macts button{min-height:32px;color:${V('label-secondary','#666')}}
 body.demo-after .dc-bar>button{border-radius:999px;padding:8px 14px;min-height:36px}
 body.demo-after .dc-comp{border-radius:22px;box-shadow:0 4px 18px #0000001a}
 body.demo-after .dc-tools button,body.demo-after .dc-tools select{min-height:36px}
 body.demo-after .dc-tools .dc-send{flex:none;width:40px;height:40px}
 body.demo-after .dc-cand .list{flex-direction:row;flex-wrap:wrap;gap:6px}
 body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};border-radius:999px;padding:8px 14px}
-@media(pointer:coarse){body.demo-after .dc-acts button,body.demo-after .dc-tools button{min-height:44px;min-width:44px}}
+@media(pointer:coarse){body.demo-after .dc-macts button,body.demo-after .dc-tools button{min-height:44px;min-width:44px}}
 `);
 
   const GAL = ['linear-gradient(135deg,#3b4a63,#8aa0b8)', 'linear-gradient(135deg,#c06c52,#f2c9a5)', 'linear-gradient(135deg,#1d2b53,#7e57c2)', 'linear-gradient(135deg,#2f5d50,#9fd3c1)'];
@@ -230,14 +231,14 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
     function msgNode(m, idx) {
       if (B) return msgNodeB(m, idx);
       if (m.role === 'user') {
-        return $('div', null, { style: { alignSelf: 'flex-end', maxWidth: '85%' } }, $('div', 'dc-user', null, m.text), $('div', 'dc-acts', { style: { justifyContent: 'flex-end' } },
+        return $('div', null, { style: { alignSelf: 'flex-end', maxWidth: '85%' } }, $('div', 'dc-user', null, m.text), $('div', 'dc-macts', { style: { justifyContent: 'flex-end' } },
           act('复制', () => copy(m.text)), act('编辑', () => { m.editing = true; rr(); }), act('删除', () => del(idx))));
       }
       const prose = m.editing
-        ? $('div', null, null, $('textarea', 'dc-edit', { id: 'dc-ed' + idx }, m.text), $('div', 'dc-acts', null, act('保存', () => { m.text = document.getElementById('dc-ed' + idx).value; m.editing = false; rr(); }), act('取消', () => { m.editing = false; rr(); })))
+        ? $('div', null, null, $('textarea', 'dc-edit', { id: 'dc-ed' + idx }, m.text), $('div', 'dc-macts', null, act('保存', () => { m.text = document.getElementById('dc-ed' + idx).value; m.editing = false; rr(); }), act('取消', () => { m.editing = false; rr(); })))
         : $('div', 'dc-prose', null, m.text.split(/\n+/).map(p => $('p', null, { html: esc(p).replace(/(“[^”]*”)/g, '<span class="qt">$1</span>') })));
       return $('div', null, null, idx === 0 ? $('div', 'dc-chapter', null, '第一章 · 雨夜委托') : null, prose,
-        m.editing ? null : $('div', 'dc-acts', null, act('复制', () => copy(m.text)), act('编辑', () => { m.editing = true; rr(); }), act('朗读', () => ctx.stub('TTS 朗读')), act('回退', () => rollback(idx)), act('删除', () => del(idx)), act('重新生成', () => stream())));
+        m.editing ? null : $('div', 'dc-macts', null, act('复制', () => copy(m.text)), act('编辑', () => { m.editing = true; rr(); }), act('朗读', () => ctx.stub('TTS 朗读')), act('回退', () => rollback(idx)), act('删除', () => del(idx)), act('重新生成', () => stream())));
     }
 
     function floorNo(idx) { return st.msgs.slice(0, idx + 1).filter(x => x.role === 'assistant').length; }
@@ -247,7 +248,7 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
           ibtn('edit', '编辑这条输入', () => { m.editing = true; rr(); }), ibtn('share', '从这一轮分叉', () => ctx.stub('从这一轮分叉')), ibtn('copy', '复制', () => copy(m.text))));
       }
       const prose = m.editing
-        ? $('div', null, null, $('textarea', 'dc-edit', { id: 'dc-ed' + idx }, m.text), $('div', 'dc-acts', null, act('保存', () => { m.text = document.getElementById('dc-ed' + idx).value; m.editing = false; rr(); }), act('取消', () => { m.editing = false; rr(); })))
+        ? $('div', null, null, $('textarea', 'dc-edit', { id: 'dc-ed' + idx }, m.text), $('div', 'dc-macts', null, act('保存', () => { m.text = document.getElementById('dc-ed' + idx).value; m.editing = false; rr(); }), act('取消', () => { m.editing = false; rr(); })))
         : $('div', 'dc-prose', null, m.text.split(/\n+/).map(p => $('p', null, { html: esc(p) })));
       const last = idx === st.msgs.length - 1;
       return $('div', null, null, $('div', 'dcb-floor', { style: { padding: 0 } }, $('b', null, { style: { fontWeight: 500 } }, '第 ' + floorNo(idx) + ' 楼'), idx === 0 ? $('span', 'dcb-pill', null, '开场') : null),

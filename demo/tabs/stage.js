@@ -373,6 +373,14 @@
     if (t === 'switch') {
       const mk = (key, label, ic, go, blockedBy) => h('div', 'stg-a-row', { 'data-off': blockedBy || null }, h('span', 'ic', null, ic), h('span', 'nm', null, label), h('button', 'go', { type: 'button', 'aria-label': label + '设置', onclick: open(go) }, '›'), tagBtn(S.sw[key], label, () => { S.dirty = true; re(); }, !!blockedBy));
       main.append(mk('dialogue', '对话气泡', '💬', 'dialogue'), mk('voice', '配音', '🔊', 'voice'), mk('stage', '舞台模式', '🎭', 'engine', !eff(S.sw.dialogue) ? '需要对话气泡' : null), mk('auto', '自动素材', '✨', 'autocast'));
+      const hl = (label, text) => h('span', 'stg-a-hl', { style: { display: 'inline-flex', alignItems: 'center', gap: '2px' } }, label, help(text, label));
+      main.append(h('div', 'stg-a-hl-row', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px 12px', alignItems: 'center' } },
+        hl('开关状态', '每个开关和模组一样有四种状态：全局开启 / 关闭对没有单独设置的卡生效，并清除这张卡的设置；本卡开启 / 关闭只在这张卡生效，本卡关闭优先。'),
+        hl('素材包导出/导入', '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡，「导入」打开卡片 ZIP。'),
+        hl('开场设置', '新聊天开场时舞台的样子：开场角色、皮肤，以及每段开场白的背景、时段、CG、出场人物和 BGM。未设置的开场白使用主题渐变且不放人物。'),
+        hl('发给导演的内容', '正文写完后发给导演的全部内容，导演按它安排背景、人物、BGM 和演出。'),
+        hl('决策模型', '导演选用素材前，决策模型会根据本轮剧情，从触发词未命中的绿灯素材中补选候选项。以下是实际发送的请求。'),
+        hl('提示词列表', '按发送顺序原样列出舞台设置加进去的内容，带铅笔的可以修改。')));
       main.append(h('div', 'stg-a-links', null, btn('设置向导', () => ctx.stub('设置向导')), btn('开场设置 ›', open('opening')), btn('提示词 ›', open('dialogue'))));
     } else if (t === 'skin') {
       main.append(h('div', 'stg-skins', null, SKINS.map(([id, nm]) => h('button', 'stg-skin', { type: 'button', 'aria-pressed': String((S.cardSkin || S.theme) === id), onclick: () => { S.cardSkin = id; S.dirty = true; re(); } }, h('i', '', { 'data-sk': id }), nm))), h('div', 'stg-a-links', null, S.cardSkin ? btn('用默认皮肤', () => { S.cardSkin = ''; re(); }) : h('small', '', null, '当前跟随默认皮肤：' + SKINS.find((s) => s[0] === S.theme)[1]), btn('默认皮肤…', open('engine'))));
