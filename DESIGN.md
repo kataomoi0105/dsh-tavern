@@ -172,6 +172,25 @@
 9. 文字允许换行和 `overflow-wrap: anywhere`，按钮标签允许两行，不要因为中文长词被截成省略号就丢信息。省略号只用于文件名等次要信息，并提供完整内容的查看方式。
 10. 字号随“界面大小”设置缩放，布局不能因为 15px 或 17px 的基准字号而溢出，至少在最窄的 S1 下用最大字号看一遍。
 
+### 8.4 手机布局（phone 档，< 768px）
+
+`.stitch/DESIGN.md` 只写了桌面三栏。手机上同一批部件这样排（名称见第 13 节）：
+
+| 区域 | 手机上的做法 |
+| --- | --- |
+| 左侧栏 | 收成左侧抽屉（`--dsh-z-drawer`），顶栏左上角汉堡按钮打开，向左划或点遮罩关闭。里面仍是“游玩 / 卡片”切换、新开游玩、游玩历史、设置 |
+| 对话区 | 占满整屏，正文宽度为屏宽减两侧 16px 边距，不再限制 720px。顶栏吸顶，只留局名、视图标签入口和更多菜单 |
+| 视图标签（对话 / 轨迹 / 完整上下文 / 画廊） | 横向可滑动的分段标签，当前项居中，不换行 |
+| 右侧面板 | 收成右侧抽屉或全屏页，由顶栏图标或底部入口打开，一次只开一个标签。标签栏横向滑动 |
+| 输入区（Composer） | 吸附屏幕底部，避开 `--dsh-safe-bottom`；键盘弹起时贴在键盘上方；输入框 16px；附件、模型、权限收进“＋”面板 |
+| 回合操作条与候选行动 | 候选行动做成纵向大按钮（高 ≥ 44px），回合操作只留 3 到 4 个高频图标，其余进“更多” |
+| 选卡弹窗 | 全屏，封面墙 2 列（≥ 430px 宽时 3 列），顶部搜索与导入，卡的“⋯”菜单为底部抽屉 |
+| 人物卡库 / 世界书库 等右栏标签 | 列表整行可点，详情页整页推入，左上角返回；保存按钮固定在底部 |
+| LargeModal 与确认框 | 底部抽屉，顶部圆角，最大高度 `calc(100dvh - 安全区 - 16px)`，内部滚动，拖动手柄可下拉关闭 |
+| 设置页 | 单列，开关行整行可点；分区用折叠标题 |
+
+手势：从屏幕左边缘右划开侧栏，右划返回上一层，下拉关闭抽屉；手势都要有按钮替代，且遵守 `prefers-reduced-motion`。
+
 ## 9. 文字颜色与背景：杜绝深底深字
 
 深色背景配深色文字（或浅配浅）几乎都来自同一个原因：只写了一半。规则是**颜色成对声明，并且跟着令牌走**。
@@ -248,3 +267,38 @@
 3. 先在手机（S2、S4）上设计并验收，再看平板和桌面。在浅色、深色和卡片舞台配色下各看一遍，再把 8 个检查尺寸（第 8.1 节）都过一遍，最低要看 S1、S4、S6、S8 和手机横屏。
 4. 补上悬停、焦点、禁用、加载、错误、空状态。
 5. 客户端源码在 `tavern-plugin/src/client`，改完运行 `node bin/build-tavern-client.mjs` 重新生成产物，不要直接改 `tavern-plugin/lib/client.js`。
+
+## 13. 界面部件与组件对照
+
+部件名取自 Nora 整理的[界面部件命名图](https://claude.ai/artifact/M1Hkd2JXg95PLrgiVwrfc4)，命名以那份为准，有出入时改这里。“组件”列用 `ui-architecture.md` §3.3 的原语名与本文样例页的类名。状态为“已命名”表示名称已定，“待 Nora 确认”表示命名还在整理。
+
+| 部件（叫法） | 代码里的名字 | 用到的组件 | 手机上的形态 |
+| --- | --- | --- | --- |
+| 左侧栏 | `dsh-tavern-sidebar` | Button（Primary 的新开游玩）、Segmented（游玩 / 卡片）、IconButton | 左侧抽屉 |
+| 模式切换：游玩 / 卡片 | `uiMode` | Segmented | 抽屉顶部 |
+| 新开游玩按钮 | 「＋ 选择人物卡 · 新开游玩」 | Button Primary | 抽屉里整行按钮 |
+| 游玩历史列表 | `dsh-tavern-history-group`、`dsh-tavern-side-row` | 分组标题、列表行、Menu（右键或长按） | 抽屉里的列表，长按出菜单 |
+| 选卡弹窗（A） | `dsh-tavern-card-picker` | LargeModal、SearchBox、Select、人物卡网格卡片、Menu | 全屏，封面墙 2 到 3 列 |
+| 开局准备 | `opening-setup-form.js` | FieldRow、Input、Button Primary | 整页，底部固定“开始游玩” |
+| 对话标题栏 | `conversation-header.js` | IconButton、Menu、Segmented | 吸顶顶栏 |
+| 视图标签 | `modules/view-tabs.js` | Tabs / Segmented | 横向滑动标签 |
+| 正文区 | `assistant-renderer.js` | 阅读排版（衬线 15px，行高约 1.65 到 1.9） | 满宽，边距 16px |
+| 变量更新回执 | `variable-receipt.js` | Badge / 折叠行 | 单行，点开展开 |
+| 回合操作条 | `turn-actions.js` | IconButton、Menu | 3 到 4 个图标加“更多” |
+| 候选行动卡 | `gal-choices` / `candidates` | Button Secondary 列表 | 纵向大按钮 |
+| 输入区（Composer） | `native-composer.js` | Textarea、IconButton、Button Primary、Popover | 吸底，键盘上方 |
+| 右侧面板 | `betterSidebar` | Tabs、各库页面 | 右侧抽屉或全屏页 |
+| 面板标签栏 | `betterSidebar tabs` | Tabs | 横向滑动 |
+| 人物卡库（C） | `dsh-tavern:cards` | 人物卡网格卡片、SearchBox、Menu | 列表整行可点 |
+| 人物卡详情 | `card-library.js` | Section、FieldRow、Input / Textarea、Button Primary（保存字段） | 整页推入，保存固定底部 |
+| 世界书库 / 世界书详情 | `dsh-tavern:worldbooks` | 列表、Section、FieldRow、Switch | 同人物卡库 |
+| 预设库、剧情图、人设管理、剧本库、Skill 库、Guide 库、正则库 | `dsh-tavern:*` | 列表、Section、FieldRow | 同人物卡库 |
+| 酒馆状态 | `dsh-tavern:status` | Section、Badge（状态标签）、Chip（打开人物卡 ↗） | 整页，分区折叠 |
+| 本局设置 / 全局设置 | `dsh-tavern:conversation-settings`、设置（齿轮） | SettingsSection、开关行、Select、Slider | 单列，开关行整行可点 |
+| 导出与导入 | `dsh-tavern:transfer` | Button、列表 | 整页 |
+| 舞台设置 / 舞台引擎 | `dsh-tavern:bubbles` / `stage-config` | SettingsSection、Switch、Select | 待 Nora 确认命名 |
+| 游玩历史管理 / 存档管理 | history manager | LargeModal、列表、Button Danger | 底部抽屉或全屏 |
+| 错误中心与通知 | `dsh-tavern-error-center` | Toast / Banner | 顶部 Toast，避开安全区 |
+| 人物卡状态栏（MVU）、舞台内容 | 卡作者自定义 | 豁免，只提供容器与令牌 | 容器满宽，内部不干预 |
+
+标注：“人物卡状态栏（MVU）”和舞台内容属于豁免域（`ui-architecture.md` §2.2），本文规则只约束它们的容器边界。
