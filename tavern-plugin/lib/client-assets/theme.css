@@ -3071,6 +3071,7 @@ body[data-dsh-pocket-layout="mobile"] .ap-modal-scrim > .ap-modal[role="dialog"]
 .fork-runtime-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; min-width: 0; }
 .fork-runtime-link, .fork-runtime-import { appearance: none; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0; border: 0; background: none; color: var(--fork-accent); font: inherit; text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
 .fork-runtime-import { gap: 6px; }
+.fork-runtime-link, .fork-runtime-import { white-space: nowrap; flex: none; }
 .fork-runtime-link:hover, .fork-runtime-import:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
 .fork-runtime-import:disabled { color: var(--fork-ink-2); cursor: progress; }
 .fork-runtime-out { font-size: var(--fork-fs-meta); }
