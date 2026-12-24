@@ -7,37 +7,37 @@
   const NAV = [
     ['appearance', '外观', 'M8 2a6 6 0 1 0 0 12c1 0 1.5-.8 1.2-1.6-.3-.9.2-1.6 1.1-1.6H12a2 2 0 0 0 2-2A6 6 0 0 0 8 2zM5 7.5h.01M8 5.5h.01M11 7.5h.01'],
     ['dsh-tavern', 'DSH Tavern', 'M2.75 4.5h7.5v8a1.25 1.25 0 0 1-1.25 1.25h-5A1.25 1.25 0 0 1 2.75 12.5zM10.25 6.5h1.25a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-1.25'],
-    ['dsh-tavern-image', '配图', 'M8.33 3H3.67a1.33 1.33 0 0 0-1.34 1.33v8a1.33 1.33 0 0 0 1.34 1.34h8a1.33 1.33 0 0 0 1.33-1.34V8M2.33 11.2l3-3a.8.8 0 0 1 1.14 0l2.06 2.06 1.34-1.33a.8.8 0 0 1 1.13 0l2 2'],
     ['tts', '语音后端', 'M2.5 6.5v3M5.25 4.5v7M8 2.5v11M10.75 5v6M13.5 6.5v3'],
-    ['dsh-local-voice', '本地模型', 'M5 4h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM6.5 1.75V4M9.5 1.75V4M6.5 12v2.25M9.5 12v2.25M1.75 6.5H4M1.75 9.5H4M12 6.5h2.25M12 9.5h2.25'],
     ['dsh-tavern-plugins', '酒馆插件', 'M3.1 4.4h2.75a1.6 1.6 0 1 1 3.2 0h2.8v2.8a1.6 1.6 0 1 1 0 3.2v2.75h-2.8a1.6 1.6 0 1 0-3.2 0H3.1v-2.75a1.6 1.6 0 1 0 0-3.2z'],
     ['builtin', '内置插件', 'M2.5 5.5L8 2.5l5.5 3V11L8 14 2.5 11zM2.5 5.5L8 8.5l5.5-3M8 8.5V14'],
-    ['pocket', '手机访问', 'M5 1.75h6a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1zM7 12.25h2'],
-    ['profile-bridge', '酒馆启动器', 'M8 1.75v5.5M4.6 3.75a5.25 5.25 0 1 0 6.8 0'],
-    ['template', '提示词模板调试', 'M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4M9 3L7 13'],
-    ['general', '通用', 'M3 4.5h10M3 8h10M3 11.5h10M6 3v3M10 6.5v3M7 10v3'],
+    ['general', '通用设置', 'M3 4.5h10M3 8h10M3 11.5h10M6 3v3M10 6.5v3M7 10v3'],
     ['dsh-tavern-about', '关于', 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zM8 7.2v3.6M8 5.1h.01'],
   ];
 
   const DB = 'M2.5 4c0-1 2.5-1.75 5.5-1.75S13.5 3 13.5 4 11 5.75 8 5.75 2.5 5 2.5 4zM2.5 4v8c0 1 2.5 1.75 5.5 1.75s5.5-.75 5.5-1.75V4M2.5 8c0 1 2.5 1.75 5.5 1.75S13.5 9 13.5 8';
   const nv = (id) => NAV.find((n) => n[0] === id);
   const NAV_B = [['bgeneral', '通用设置', nv('general')[2]], ['appearance', '外观', nv('appearance')[2]], ['bmodel', '模型', DB], ['builtin', '内置插件', nv('builtin')[2]], ['tts', '语音后端', nv('tts')[2]], ['dsh-tavern', 'DSH Tavern', nv('dsh-tavern')[2]], ['dsh-tavern-plugins', '酒馆插件', nv('dsh-tavern-plugins')[2]], ['dsh-tavern-about', '关于', nv('dsh-tavern-about')[2]]];
+  const PICK = (id) => NAV_B.find((n) => n[0] === id);
+  const NAV_A = ['dsh-tavern', 'appearance', 'bgeneral', 'bmodel', 'tts', 'dsh-tavern-plugins', 'builtin', 'dsh-tavern-about'].map(PICK);
   const MODELS = [['', '跟随'], ['ds-v4', 'DeepSeek · deepseek-v4'], ['claude-s', 'Anthropic · claude-sonnet'], ['gemini', 'Google · gemini-pro'], ['gpt', 'OpenAI · gpt-5']];
   const EFFORT = [['', '模型默认'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['max', 'Max']];
+  // 模组管理 (mods/*/mod.json): names + keys from source; Chinese field labels of keys without a title are not verifiable.
   const MODS = [
-    { id: 'dice', name: 'AI检定', sum: '在剧情需要判定时掷骰子,展示实际结果。', fields: [{ k: 'sound', t: 'sw', l: '骰子音效', d: true }] },
-    { id: 'phone', name: '手机', sum: '将剧情中的通话与消息呈现在手机界面中。', fields: [{ k: 'clockText', t: 'text', l: '状态栏文字', d: '09:41' }, { k: 'statusBar', t: 'sw', l: '显示状态栏', d: true }, { k: 'battery', t: 'num', l: '装饰电量', d: 80, min: 5, max: 100, u: '%' }, { k: 'cutout', t: 'seg', l: '顶部样式', d: 'island', o: [['island', '灵动岛'], ['notch', '刘海'], ['none', '无开孔']] }, { k: 'accentColor', t: 'color', l: '强调色', d: '#6f8fd8' }, { k: 'surfaceColor', t: 'color', l: '界面底色', d: '#f4f2ec' }, { k: 'sound', t: 'menu', l: '提示音', d: 'drop', o: [['drop', 'drop'], ['chime', 'chime'], ['pop', 'pop']] }] },
-    { id: 'redaction', name: '数据删除', sum: '导演把正文里的机密词涂黑或换成乱码,玩家点三下揭开。', fields: [{ k: 'kind', t: 'seg', l: '默认样式', d: 'bar', o: [['bar', '黑条'], ['glitch', '乱码']] }, { k: 'guidance', t: 'text', l: '遮挡指引', d: '', ph: '异常的真名、伤亡人数、机构内部代号', hp: '写给导演看:这张卡里哪些内容该遮' }] },
-    { id: 'textcard', name: '文字演出', sum: '用文字卡呈现剧情中的重要提示与报幕。', fields: [{ k: 'intensity', t: 'seg', l: '强度', d: 'standard', o: [['restrained', '克制'], ['standard', '标准'], ['intense', '浓烈']] }] },
-    { id: 'timer', name: '计时器', sum: '为剧情与辩论演出提供可暂停、继续的倒计时。', fields: [{ k: 'defaultSeconds', t: 'num', l: '默认秒数', d: 60, min: 1, max: 86400, u: '秒' }, { k: 'defaultMode', t: 'seg', l: '默认模式', d: 'story', o: [['story', '剧情'], ['reply', '回复']] }] },
+    { id: 'dice', name: 'AI检定', fields: [{ k: 'sound', t: 'sw', l: '骰子音效', d: true }] },
+    { id: 'phone', name: '手机', fields: [{ k: 'clockText', t: 'text', l: '状态栏文字', d: '09:41' }, { k: 'statusBar', t: 'sw', l: '显示状态栏', d: true }, { k: 'battery', t: 'num', l: '装饰电量', d: 80, min: 0, max: 100, u: '%' }, { k: 'cutout', t: 'seg', l: '顶部样式', d: 'island', o: [['island', '灵动岛'], ['notch', '刘海'], ['none', '无开孔']] }, { k: 'accentColor', t: 'color', l: '强调色', d: '#6f8fd8' }, { k: 'sound', t: 'menu', l: '提示音', d: 'drop', o: [['drop', 'drop'], ['chime', 'chime'], ['pop', 'pop']] }, { k: 'muted', t: 'sw', l: '静音', d: false }] },
+    { id: 'redaction', name: '数据删除', fields: [{ k: 'kind', t: 'seg', l: '默认样式', d: 'bar', o: [['bar', '黑条'], ['glitch', '乱码']] }, { k: 'guidance', t: 'text', l: '遮挡指引', d: '' }] },
+    { id: 'textcard', name: '文字演出', fields: [{ k: 'intensity', t: 'seg', l: '强度', d: 'standard', o: [['restrained', '克制'], ['standard', '标准'], ['intense', '浓烈']] }] },
+    { id: 'timer', name: '计时器', fields: [{ k: 'defaultSeconds', t: 'num', l: '默认秒数', d: 60, min: 1, max: 86400, u: '秒' }, { k: 'defaultMode', t: 'seg', l: '默认模式', d: 'story', o: [['story', '剧情'], ['reply', '回复']] }, { k: 'pauseButton', t: 'sw', l: '暂停按钮', d: true }, { k: 'urgentPulse', t: 'sw', l: '最后 10 秒提醒', d: true }] },
   ];
-  const HEADER_ALL = [['header:export', '导出'], ['dsh-tavern:status', '酒馆状态'], ['trajectory', '轨迹'], ['dsh-tavern:full-context', '完整上下文'], ['dsh-tavern:gallery', '画廊'], ['dsh-tavern:polish', '精修'], ['dsh-tavern:phone', '手机']];
+  const HEADER_ALL = [['header:export', '导出'], ['dsh-tavern:status', '酒馆状态'], ['dsh-tavern:settings', '本局设置'], ['dsh-tavern:cards', '人物卡库'], ['dsh-tavern:worldbooks', '世界书库'], ['dsh-tavern:presets', '预设'], ['dsh-tavern:personas', '人设管理'], ['dsh-tavern:guides', 'Guide 库'], ['dsh-tavern:card-memory', '改卡记忆'], ['dsh-tavern:regex', '正则库'], ['dsh-tavern:scripts', '剧本库'], ['dsh-tavern:skills', 'Skill 库'], ['dsh-tavern:stage-settings', '舞台设置'], ['dsh-tavern:stage-assets', '舞台素材'], ['dsh-tavern:stage-engine', '舞台引擎']];
   const FONTS = [['', '系统字体'], ['"Noto Serif SC",serif', 'Noto Serif SC'], ['"Resource Han Rounded SC","PingFang SC",sans-serif', '资源圆体'], ['ui-monospace,monospace', '等宽']];
   const WALLS = [['', '无'], ['linear-gradient(160deg,#faf9f5,#f5f0e8)', '暖纸'], ['radial-gradient(ellipse at top right,rgba(204,120,92,.35),transparent 65%),linear-gradient(160deg,#2a2622,#181715)', '炉火夜'], ['assets/story-loading/rain.webp', '雨'], ['assets/story-loading/lake.webp', '湖'], ['assets/story-loading/fire.webp', '火'], ['assets/story-loading/snow.webp', '雪']];
 
+  const BP = (name, ver, desc, src, on) => ({ id: name, name, ver, desc, src: src || 'builtin', on: on !== false, builtin: true });
+  const BUILTIN_PLUGINS = [BP('dsh-tavern-STcontext', '0.10.4', '导入 SillyTavern 预设,使用完整可见历史生成或重生成正文。', 'rel', false), BP('dsh-tavern-achievements', '2.9.3', '在 DSH Tavern 首次达成游玩成就时提示,并在酒馆启动器里记录成就。'), BP('dsh-tavern-audiobook', '1.0.2', 'DSH Tavern 有声书:像听有声书一样连续朗读正文,一屏一页自动翻页;用舞台的读法和声音,打开时舞台不配音。'), BP('dsh-tavern-fate-dice', '1.4.2', 'DSH Tavern 命运之骰:插件区极简工作台、无感自动真骰检定、LLM 四源(角色卡/世界书/MVU/正文)动态角色能力推演与叙事阻尼器单趟双向联动。', 'rel'), BP('dsh-tavern-image-bundled', '3.17.60+bundled.5', 'DSH Tavern 剧情配图插件,支持 ComfyUI 工作流、NovelAI、OpenAI Images、Gemini、atlas cloud、自定义 API 等渠道。', 'rel'), BP('dsh-tavern-memory-book', '0.3.0', '记忆簿:把旧剧情里的具体事实按轮整理成条目,玩家可固定与编辑,需要时随本轮召回。'), BP('dsh-tavern-narrative-damper', '1.0.0', 'DSH Tavern 叙事阻尼器插件:防口胡与状态惯性引擎的面板——每轮生成前的裁定开关、判定与阻尼模式、决策模型、密钥、阈值与超时都在这里配置。'), BP('dsh-tavern-plot-compass', '1.2.1', 'DSH Tavern 剧情罗盘插件:今期/中期/长期多路线分支推演、防剧透盲盒、脑暴策划对话、自动节拍核对、候选角标联动与一键分叉试玩。', 'rel'), BP('dsh-tavern-story-director', '1.9.0', '在侧栏讨论剧情、设计人物档案,并以按轮推进的 Guide 队列指导后续正文。'), BP('dsh-tavern-tool-trace-cleaner', '1.0.0', 'DSH Tavern 独立插件:清理前台工具调用(读变量、使用 Skill、查世界书、召回历史)在上下文历史(L1)与正文文本(L2)中留下的痕迹。'), Object.assign(BP('dsh-tavern-stage', '0.1.0', '', 'managed'), { managed: true })];
   function ST(ctx) {
     const s = ctx.state;
-    if (!s.settings) s.settings = { sec: 'dsh-tavern', vals: { reasoningStreamOnly: true, retryOnFailure: true, autoOpenStatusPanel: true, candidateAutoGenerate: true, candidatePickMode: 'fill', candidateDismissMode: 'after-send', disableEnterSend: window.innerWidth < 768, recentReplyFirst: false, cmode: 'manual', crounds: 20, cpercent: 80, cretain: 10, minChars: 50, storyToolHistoryMode: 'story', hdisplay: 'icon-text', sqlite: true, statusBar: 'sidebar', playerName: '', locale: 'zh-CN', safe: 'auto', profiles: [{ id: 'm1', name: '模型方案 1' }], port: 3000, ttsEngine: 'edge', imgOn: true, imgProvider: 'comfy', phoneToken: true }, header: ['header:export', 'dsh-tavern:status', 'trajectory', 'dsh-tavern:gallery'], skin: 'tavern-terracotta', wall: '', font: '', css: '', modOn: { dice: true, phone: true, redaction: false, textcard: true, timer: true }, modVals: {}, mod: null, mobile: 'list', q: '', plugins: [{ id: 'gh1', name: 'mira/dsh-extra-tools', ver: 'v0.3.1', on: true, upd: 'v0.4.0' }, { id: 'gh2', name: 'orin/stage-pack', ver: 'main', on: false }] };
+    if (!s.settings) s.settings = { sec: 'dsh-tavern', vals: { reasoningStreamOnly: true, retryOnFailure: true, autoOpenStatusPanel: true, candidateAutoGenerate: true, candidatePickMode: 'fill', candidateDismissMode: 'after-send', disableEnterSend: window.innerWidth < 768, recentReplyFirst: false, cmode: 'manual', crounds: 20, cpercent: 80, cretain: 10, minChars: 50, storyToolHistoryMode: 'story', hdisplay: 'icon-text', sqlite: true, statusBar: 'sidebar', playerName: '', locale: 'zh-CN', safe: 'auto', profiles: [{ id: 'm1', name: '模型方案 1' }], port: 3000, ttsEngine: 'edge', imgOn: true, imgProvider: 'comfy', phoneToken: true }, header: ['header:export'], skin: 'tavern-terracotta', wall: '', font: '', css: '', modOn: { dice: true, phone: true, redaction: false, textcard: true, timer: true }, modVals: {}, mod: null, mobile: 'list', q: '', plugins: BUILTIN_PLUGINS.map((x) => Object.assign({}, x)) };
     s.settings.disableEnterSend = !!s.settings.vals.disableEnterSend;
     return s.settings;
   }
@@ -47,12 +47,6 @@
     let i = 0, pct = 0, t; const lbl = h('div', '', { style: { fontSize: '13px', margin: '4px 0 8px' } }, steps[0]); const bar = h('i', '', { style: { transform: 'scaleX(0)' } });
     const m = ctx.modal({ title, size: 'sm', body: (el) => el.append(lbl, h('div', 'dm-pgbar', null, bar)), onClose: () => clearInterval(t) });
     t = setInterval(() => { pct += 7 + Math.random() * 9; if (pct >= 100) { clearInterval(t); m.close(); done(); return; } i = Math.min(steps.length - 1, Math.floor(pct / 100 * steps.length)); lbl.textContent = steps[i]; bar.style.transform = 'scaleX(' + pct / 100 + ')'; }, 150);
-  }
-  function qrNode(seed) {
-    let x = 0; for (const c of seed) x = (x * 31 + c.charCodeAt(0)) >>> 0; const rnd = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; const N = 25; let cells = '';
-    const fin = (r, c) => (r < 8 && c < 8) || (r < 8 && c >= N - 8) || (r >= N - 8 && c < 8);
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { let on = rnd() > 0.5; if (fin(r, c)) { const rr = r % (N - 7 > r ? 100 : 1), lr = r >= N - 8 ? r - (N - 8) : r, lc = c >= N - 8 ? c - (N - 8) : c; on = lr === 7 || lc === 7 ? false : (lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4)); } if (on) cells += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>'; }
-    return h('div', '', { style: { textAlign: 'center', padding: '8px 0' }, html: '<svg viewBox="-1 -1 ' + (N + 2) + ' ' + (N + 2) + '" width="200" height="200" style="background:#fff;border-radius:8px" fill="#111" shape-rendering="crispEdges">' + cells + '</svg>' });
   }
   const V = (st, k) => st.vals[k];
 
@@ -79,7 +73,8 @@
 
   /* ---- rows ---- */
   function R(ctx, st, def) {
-    const k = def.k, set = (v) => { st.vals[k] = v; if (k === 'disableEnterSend') st.disableEnterSend = !!v; if (def.after) def.after(v); if (def.rerender) ctx.rerender(); else flash(); };
+    const k = def.k, set0 = (v) => { st.vals[k] = v; if (k === 'disableEnterSend') st.disableEnterSend = !!v; if (def.after) def.after(v); if (def.rerender) ctx.rerender(); else flash(); };
+    const set = (v) => { if (def.pre && v) { Promise.resolve(def.pre(v)).then((ok) => { if (ok) set0(v); else ctx.rerender(); }); } else set0(v); };
     const v = st.vals[k] !== undefined ? st.vals[k] : def.d;
     let c;
     if (def.t === 'sw') c = sw(v, set, def.l); else if (def.t === 'menu') c = sel(def.o, v, set, def.l); else if (def.t === 'seg') c = seg(def.o, v, set, def.l);
@@ -100,41 +95,43 @@
     const cards = [];
     for (const [f, v] of fams) { const t = v[scheme] || v.light || v.dark; const tk = t.tokens; const label = (v.light || t).label.replace(/ · 浅色| · 深色/g, ''); cards.push(sw1(f, label, tk['--dsw-alias-bg-base'], tk['--dsw-alias-label-primary'], tk['--dsw-alias-brand-primary'])); }
     const p = PAPER[scheme];
-    const fi = h('input', '', { type: 'file', accept: '.css', hidden: true, onchange: (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { st.css = t; applySkin(st); ctx.toast('已导入并启用:' + f.name); rr(); }); } });
     return [
       grp('颜色模式', '', row('明暗', '', seg([['light', '浅色'], ['dark', '深色']], scheme, (v) => ctx.setColorScheme(v), '明暗'))),
       grp('皮肤', '选一套皮肤,立即生效;皮肤只改外观,不影响正文和存档。', h('div', 'dm-skins', null, sw1('none', '默认', '#fff', '#222', '#4176e6'), sw1('paper', 'Paper', p['--dsw-alias-bg-base'], p['--dsw-alias-label-primary'], p['--dsw-alias-brand-primary']), cards)),
-      grp('壁纸', '', h('div', 'dm-skins dm-walls', null, WALLS.map(([v, l]) => h('button', 'dm-skin', { type: 'button', 'aria-pressed': String(st.wall === v), onclick: () => { st.wall = v; applySkin(st); rr(); } }, h('span', 'dm-skin-prev', { style: { background: v ? (v.startsWith('assets') ? 'url(' + v + ') center/cover' : v) : 'transparent' } }), h('span', 'dm-skin-name', null, l))))),
-      grp('字体', '', row('界面字体', '', sel(FONTS, st.font, (v) => { st.font = v; applySkin(st); flash(); }, '界面字体'))),
-      grp('自定义 CSS', '导入别人分享的 .css 皮肤文件后也会出现在这里。', row('导入皮肤…', '', h('span', '', null, btn('选择 .css 文件', () => fi.click()), fi, st.css ? btn('移除', () => { st.css = ''; applySkin(st); rr(); }) : null), st.css ? '已启用 · ' + st.css.length + ' 字符' : '')),
     ];
   }
   function secTavern(ctx, st, rr) {
     const B = !ctx.isAfter();
     const def = (o) => R(ctx, st, o);
     const header = h('div', 'dm-header-edit', null);
+    const T0 = ['header:export', 'dsh-tavern:status'];
     function drawHeader() {
       header.textContent = '';
-      header.append(row('显示方式', '手机和窄窗口上统一只显示图标;放不下的页面会收进顶栏末尾的「⋯」菜单。', seg([['icon-text', '图标+文字'], ['icon', '仅图标']], st.vals.hdisplay, (v) => { st.vals.hdisplay = v; flash(); }, '显示方式')));
+      header.append(h('div', 'dm-hhead', null, h('strong', 'dsh-tavern-settings-title', null, '自定义顶栏'), h('p', 'dm-pts', { style: { margin: '2px 0 8px' } }, '决定会话顶栏显示哪些按钮、按什么顺序、要不要文字。改动立即保存,对所有对话生效。全屏和右侧栏按钮由宿主提供,始终保留在最右。')));
+      header.append(h('div', 'dm-hmodes', { role: 'radiogroup', 'aria-label': '顶栏显示方式', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', margin: '0 0 10px' } },
+        [['icon', '只显示图标', '最省空间,悬停显示名称'], ['icon-text', '图标 + 文字', '一眼认出,适合宽屏']].map(([v, t, d]) => h('button', 'dm-hmode', { type: 'button', role: 'radio', 'aria-checked': String(st.vals.hdisplay === v), onclick: () => { st.vals.hdisplay = v; drawHeader(); flash(); } }, h('b', '', null, t), h('small', 'dm-pts', { style: { display: 'block' } }, d)))));
       const list = h('ul', 'dm-hlist-edit', { 'aria-label': '顶栏按钮,拖动排序' });
       let drag = null;
       st.header.forEach((id, i) => {
         const l = (HEADER_ALL.find((x) => x[0] === id) || [id, id])[1];
         const li = h('li', 'dm-hitem', { draggable: 'true', 'data-id': id },
-          h('span', 'dm-grip', { 'aria-hidden': 'true' }, '⋮⋮'), h('span', 'dm-hl', null, l),
-          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '上移', disabled: i === 0, onclick: () => { st.header.splice(i - 1, 0, st.header.splice(i, 1)[0]); drawHeader(); flash(); } }, '↑'),
-          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '下移', disabled: i === st.header.length - 1, onclick: () => { st.header.splice(i + 1, 0, st.header.splice(i, 1)[0]); drawHeader(); flash(); } }, '↓'),
-          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '移除', onclick: () => { st.header.splice(i, 1); drawHeader(); flash(); } }, '×'));
+          h('span', 'dm-grip', { 'aria-hidden': 'true', title: '拖动排序' }, '⋮⋮'), h('span', 'dm-hl', null, h('strong', '', null, l), h('small', 'dm-pts', { style: { display: 'block' } }, T0.includes(id) ? '原有按钮' : '侧栏页面')),
+          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '上移', title: '上移', disabled: i === 0, onclick: () => { st.header.splice(i - 1, 0, st.header.splice(i, 1)[0]); drawHeader(); flash(); } }, '↑'),
+          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '下移', title: '下移', disabled: i === st.header.length - 1, onclick: () => { st.header.splice(i + 1, 0, st.header.splice(i, 1)[0]); drawHeader(); flash(); } }, '↓'),
+          h('button', 'dsh-tavern-btn dm-mini', { type: 'button', 'aria-label': '移除', title: '移除', onclick: () => { st.header.splice(i, 1); drawHeader(); flash(); } }, '×'));
         li.addEventListener('dragstart', (e) => { drag = id; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', id); } catch (x) { /* */ } });
         li.addEventListener('dragend', () => li.classList.remove('drag'));
         li.addEventListener('dragover', (e) => { e.preventDefault(); });
         li.addEventListener('drop', (e) => { e.preventDefault(); if (!drag || drag === id) return; const a = st.header.indexOf(drag); st.header.splice(a, 1); st.header.splice(st.header.indexOf(id) + (a < i ? 1 : 0), 0, drag); drag = null; drawHeader(); flash(); });
         list.append(li);
       });
-      if (!st.header.length) list.append(h('li', 'dm-empty', null, '顶栏上没有可编辑的按钮了。从下方添加,或点「恢复默认」。'));
+      if (!st.header.length) list.append(h('li', 'dm-empty', null, '顶栏上没有可编辑的按钮了。从下方添加,或点「恢复默认」找回导出。'));
       header.append(list);
       const rest = HEADER_ALL.filter((x) => !st.header.includes(x[0]));
-      header.append(h('div', 'dm-hadd', null, h('span', 'dm-pts', null, '可添加'), rest.map(([id, l]) => h('button', 'dm-chip', { type: 'button', onclick: () => { st.header.push(id); drawHeader(); flash(); } }, '＋ ' + l)), btn('恢复默认', () => { st.header = ['header:export', 'dsh-tavern:status']; drawHeader(); })));
+      header.append(h('div', 'dm-hadd', { style: { flexDirection: 'column', alignItems: 'stretch' } }, h('strong', 'dsh-tavern-settings-title', null, '可添加的按钮'), h('p', 'dm-pts', { style: { margin: '2px 0 6px' } }, '「顶栏工具」是顶栏自带的按钮;其余与侧栏开始页一致,插件注册的页面也会出现在这里。'),
+        h('div', '', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } }, rest.map(([id, l]) => h('button', 'dm-chip', { type: 'button', onclick: () => { st.header.push(id); drawHeader(); flash(); } }, '＋ ' + l))),
+        h('p', 'dm-pts', { style: { margin: '8px 0 6px' } }, '手机和窄窗口上统一只显示图标;放不下的页面会收进顶栏末尾的「⋯」菜单。酒馆状态和导出不会收起。'),
+        h('div', '', null, btn('恢复默认', () => { st.header = ['header:export']; st.vals.hdisplay = 'icon-text'; drawHeader(); flash(); }))));
     }
     drawHeader();
     const mdlRows = [['默认前台模型', '前台模型', '写正文、扮演角色'], ['默认后台模型', '后台模型', '变量结算、世界书筛选、候选项'], ['卡片工作台默认模型', '工作台模型', '卡片工作台里的对话'], ['前台对话压缩模型', '压缩模型', '整理较早的前台对话']].map(([k, t, hp], i) => def({ k: 'm' + i, t: 'model', l: t, h: hp }));
@@ -155,44 +152,34 @@
       ];
     })();
     const all = [
-      grp('默认模型', '用于新游戏和新的卡片工作台对话,已有对话保持当前配置。建议使用 High 推理强度。', h('div', '', null, mdlRows)),
+      grp('默认模型', '用于新游戏和新的卡片工作台对话,已有对话保持当前配置。建议使用 High 推理强度;Max 容易过度思考、增加等待。', h('div', '', null, mdlRows)),
       grp('模型方案', '存下常用的一组模型;点「应用」,把它换进正在玩的这一局和以后新开的游戏。', profile),
       grp('开局默认', '新对局继承开局设置。精修适用于所有对局。', def({ k: 'playerName', t: 'text', l: '默认玩家称呼', ph: '你', h: '用于没有应用人设的新游戏。' }), def({ k: 'statusBar', t: 'menu', l: '状态栏位置(所有对局)', o: [['sidebar', '侧边栏'], ['body', '正文下方']] }), def({ k: 'preset', t: 'menu', l: '默认预设', d: 'p1', o: [['', '不使用酒馆预设']].concat(ctx.data.presets.map((p) => [p.id, p.name])) }), def({ k: 'bgPreset', t: 'sw', l: '后台任务附加预设', d: false, h: '默认关闭。开启后,新游戏的全部后台 Agent 任务在生成时也会附加当前对局的三段预设提示词。' }), def({ k: 'web', t: 'sw', l: '联网搜索', d: false, h: '允许新游戏的前台和后台按需搜索。' }), def({ k: 'white', t: 'sw', l: '白手套默认开启', d: false }), def({ k: 'polish', t: 'sw', l: '启用精修', d: false, h: '开启后可在重新生成面板中手动精修。' })),
       grp('候选项', '', def({ k: 'candidateAutoGenerate', t: 'sw', l: '自动生成候选项', h: '正文写完后自动生成候选项。' }), def({ k: 'fgCand', t: 'sw', l: '前台生成候选项', d: false }), def({ k: 'candN', t: 'menu', l: '候选项数量', d: 'compact', o: [['compact', '少量候选'], ['expanded', '大量候选']] }), def({ k: 'candidatePickMode', t: 'menu', l: '点击候选项', o: [['fill', '填入输入框'], ['send', '直接发送']], rerender: true }), st.vals.candidatePickMode === 'fill' ? def({ k: 'candidateDismissMode', t: 'menu', l: '候选项收起时机', o: [['after-fill', '选择一项后即隐藏'], ['after-send', '可选择多项发送后才隐藏']] }) : null),
-      grp('显示与交互', '', def({ k: 'autoOpenStatusPanel', t: 'sw', l: '进入游戏时打开酒馆状态', h: '进入或切换到一局游戏时,右侧面板自动展开。' }), def({ k: 'debug', t: 'sw', l: '调试视图', d: false, h: '显示游玩中的思考、工具调用和执行记录。' }), def({ k: 'uiScale', t: 'menu', l: '界面大小', d: '100', o: [['90', '90%'], ['100', '100%'], ['110', '110%'], ['125', '125%']] }), h('div', 'dm-sub', null, h('h3', 'dsh-tavern-gs-subhead', null, '顶栏设置', help('「顶栏工具」是顶栏自带的按钮;其余与侧栏开始页一致。')), header)),
+      grp('显示与交互', '', def({ k: 'autoOpenStatusPanel', t: 'sw', l: '进入游戏时打开酒馆状态', h: '进入或切换到一局游戏时,右侧面板自动展开并显示本局设置和酒馆状态。关闭后右侧面板保持你上次的样子。' }), def({ k: 'debug', t: 'sw', l: '调试视图', d: false, h: '显示游玩中的思考、工具调用和执行记录,以及轨迹、Token 统计、子代理入口和版本信息。卡片工作台始终显示工作过程。' }), def({ k: 'uiScale', t: 'menu', l: '界面大小', d: '100', o: [['90', '90%'], ['100', '100%'], ['110', '110%'], ['125', '125%']] }), h('div', 'dm-sub', null, header)),
       grp('防截断', '本区域可以帮助支持工具调用的渠道改善 Gemini 模型输出截断问题。', def({ k: 'retryOnFailure', t: 'sw', l: '请求失败自动重试', h: '失败后自动再发一次(一轮最多两次请求)。' }), def({ k: 'storyInputToolCall', t: 'sw', l: '输入走工具调用', d: false }), def({ k: 'storyOutputToolCall', t: 'sw', l: '输出走工具调用', d: false }), def({ k: 'storyToolThinking', t: 'sw', l: '工具内思考槽', d: false }), def({ k: 'storyToolHistoryMode', t: 'menu', l: '工具回放结构', o: [['story', '双端转调用(默认)'], ['bodies', '仅历史正文转调用'], ['envelope', '全信封模式']] })),
-      grp('高级', '', def({ k: 'reasoningStreamOnly', t: 'sw', l: '流式显示思维链' }), def({ k: 'cleanHistoryToolTraces', t: 'sw', l: '清除历史正文工具调用痕迹', d: false, after: (v) => { if (v) ctx.toast('会改写发给模型的历史前缀,可能降低跨轮连贯性'); } }), def({ k: 'longPressSendRegenerate', t: 'sw', l: '长按 1 秒发送键重新生成', d: false }), def({ k: 'disableEnterSend', t: 'sw', l: '关闭回车键发送消息', h: '仅对当前设备生效:手机端默认开启,桌面端默认关闭。' }), def({ k: 'recentReplyFirst', t: 'sw', l: '对话按最新回复排序' }), def({ k: 'minCharsOn', t: 'sw', l: '后台任务最小字数限制', d: false, rerender: true }), st.vals.minCharsOn ? def({ k: 'minChars', t: 'num', l: '后台任务触发最小字数', min: 1, u: '字' }) : null,
+      grp('高级', '', def({ k: 'reasoningStreamOnly', t: 'sw', l: '流式显示思维链' }), def({ k: 'cleanHistoryToolTraces', t: 'sw', l: '清除历史正文工具调用痕迹', d: false, pre: () => ctx.confirm('开启「清除历史正文工具调用痕迹」?\n开启后会改写发给模型的历史消息前缀:已完成轮次的前台工具调用与结果将被清除,Claude 等带签名思考的模型也会因此丢弃更早轮次的思考过程(仅保留当前轮思考),可能降低跨轮连贯性及过往检定的复述准确度。') }), def({ k: 'longPressSendRegenerate', t: 'sw', l: '长按 1 秒发送键重新生成', d: false }), def({ k: 'disableEnterSend', t: 'sw', l: '关闭回车键发送消息', h: '仅对当前设备生效:手机端默认开启,桌面端默认关闭。' }), def({ k: 'recentReplyFirst', t: 'sw', l: '对话按最新回复排序' }), def({ k: 'minCharsOn', t: 'sw', l: '后台任务最小字数限制', d: false, rerender: true }), st.vals.minCharsOn ? def({ k: 'minChars', t: 'num', l: '后台任务触发最小字数', min: 1, u: '字' }) : null,
         def({ k: 'sqlite', t: 'sw', l: '新存档使用新版格式', h: '新版格式更快更省空间。旧版本打不开新版存档。' }),
-        row('升级存档格式(更快更省空间)', '', h('span', '', null, btn('升级所有存档', async () => { if (await ctx.confirm('逐个升级现有存档,校验通过后切换。')) fakeRun(ctx, '升级存档格式', ['逐个读取存档…', '写入新版格式…', '校验后切换…'], () => { st.vals.sqlite = true; info(ctx, { title: '升级完成', rows: [['已升级', ctx.data.sessions.length + ' 个存档'], ['校验', '全部通过'], ['占用空间', '约减少 38%']], note: '旧版本将无法打开这些存档。' }); }); }), btn('全部转回', async () => { if (await ctx.confirm('把所有存档转回旧版格式?')) fakeRun(ctx, '转回原格式', ['导出存档…', '写回旧版格式…'], () => ctx.toast('已转回原格式')); }))),
-        row('提示词模板', '调整 EJS 模板运行、兼容性与性能选项。', btn('提示词模板设置', () => { st.sec = 'template'; st.mobile = 'detail'; rr(true); })),
+        row('升级存档格式(更快更省空间)', '在这里批量升级,或从「酒馆状态」只升级当前一局。更早的存档须先完成存档迁移。', h('span', '', null, btn('升级所有存档', async () => { if (await ctx.confirm('升级所有现有存档的格式?\n逐个升级现有存档,校验通过后切换,失败的存档保持原样。存档多时可能需要几分钟,请等升级完成后再游玩。旧版本 DSH Tavern 打不开升级后的存档,可用「全部转回」恢复。')) { st.vals.convNote = '升级中…'; rr(); fakeRun(ctx, '升级存档格式', ['逐个读取存档…', '写入新版格式…', '校验后切换…'], () => { st.vals.sqlite = true; st.vals.convNote = '已升级 ' + ctx.data.sessions.length + ' 个'; rr(); }); } }), btn('全部转回', async () => { if (await ctx.confirm('把存档全部转回原格式?\n把单文件格式的存档逐个转回原格式,同样逐字节核对后才切换。期间不要游玩。要让之后的新存档也用原格式,请同时关掉上面的开关。')) { st.vals.convNote = '正在转回…'; rr(); fakeRun(ctx, '转回原格式', ['导出存档…', '写回旧版格式…'], () => { st.vals.convNote = '已转回 ' + ctx.data.sessions.length + ' 个'; rr(); }); } })), st.vals.convNote || ''),
+        row('提示词模板', '调整 EJS 模板运行、兼容性与性能选项,对所有游戏生效。', btn('提示词模板设置', () => openTemplate(ctx, st))),
         h('div', 'dsh-tavern-compaction-settings', { role: 'group' }, h('h3', 'dsh-tavern-gs-subhead', null, '上下文压缩', help('把较早的剧情压成摘要;手动模式下只有你主动压缩才执行。原始剧情记录不删。')),
           def({ k: 'cmode', t: 'menu', l: '压缩模式', o: [['manual', '手动压缩(默认,不自动触发)'], ['rounds', '每 N 轮自动压缩'], ['percent', '上下文达到 X% 自动压缩']], rerender: true }),
           st.vals.cmode === 'rounds' ? def({ k: 'crounds', t: 'num', l: '剧情轮数', min: 1, u: '轮' }) : st.vals.cmode === 'percent' ? def({ k: 'cpercent', t: 'num', l: '上下文占用', min: 10, u: '%' }) : null,
           def({ k: 'cretain', t: 'num', l: '保留最近原文', min: 0, u: '轮' }))),
-      grp('关于', '', row('关于 DSH Tavern', '', btn('项目引用与免责声明', () => ctx.openModal('about')), 'GNU AGPL-3.0'), row('版本 v3.7.0', '', btn('检查更新', () => ctx.openModal('update-check', { auto: true })))),
+      grp('关于', '', row('关于 DSH Tavern', '查看本项目开源协议(GNU AGPL-3.0)、上游项目引用说明(含 dsh-web-mobile、dsh-agy-link、SillyTavern 等)以及免责与法律义务声明(支持中/英文切换)。', btn('项目引用与免责声明', () => ctx.openModal('about')), 'GNU AGPL-3.0')),
     ];
-    return B ? [...bGroups, ...all.slice(3, -1)] : all;
+    return B ? [...bGroups, ...all.slice(3)] : all;
   }
-  function secBuiltin(ctx, st, rr) {
+  function secMods(ctx, st, rr) {
+    const back = h('div', 'dm-subhead', null, h('button', 'dsh-tavern-btn', { type: 'button', onclick: () => { if (st.mod) st.mod = null; else { st.sec = 'dsh-tavern-plugins'; } rr(true); } }, ico('left', 14), st.mod ? ' 模组管理' : ' 酒馆插件'), h('b', '', null, st.mod ? MODS.find((x) => x.id === st.mod).name : '模组管理'));
     if (st.mod) {
       const m = MODS.find((x) => x.id === st.mod); const mv = st.modVals[m.id] || (st.modVals[m.id] = {});
-      return [h('div', 'dm-subhead', null, h('button', 'dsh-tavern-btn', { type: 'button', onclick: () => { st.mod = null; rr(); } }, ico('left', 14), ' 内置插件'), h('b', '', null, m.name), sw(st.modOn[m.id], (v) => { st.modOn[m.id] = v; flash(); }, '全局启用 ' + m.name)),
-        h('div', 'dm-pts', { style: { margin: '0 2px 10px' } }, m.sum),
+      return [h('div', 'dm-subhead', null, h('button', 'dsh-tavern-btn', { type: 'button', onclick: () => { st.mod = null; rr(); } }, ico('left', 14), ' 模组管理'), h('b', '', null, m.name), sw(st.modOn[m.id], (v) => { st.modOn[m.id] = v; flash(); }, '全局启用 ' + m.name)),
         h('div', 'dsh-tavern-gs-card fork-cfg-page', null, m.fields.map((f) => R(ctx, { vals: mv }, { k: f.k, t: f.t, l: f.l, d: f.d, o: f.o, min: f.min, max: f.max, u: f.u, ph: f.ph, h: f.hp })), btn('全部恢复默认', () => { st.modVals[m.id] = {}; rr(); }))];
     }
-    return [grp('内置插件', '默认启用,随酒馆更新,不可删除。点进去调整每个插件的设置。', MODS.map((m) => h('div', 'dsh-tavern-settings-row dm-row dm-modrow', { onclick: (e) => { if (!e.target.closest('.dm-sw')) { st.mod = m.id; rr(); } } },
-      h('span', 'dsh-tavern-settings-copy', null, h('span', 'dsh-tavern-settings-title', null, m.name), h('span', 'dsh-tavern-settings-desc dm-pts', { style: { display: 'block' } }, m.sum)), h('span', 'dsh-tavern-settings-control', null, sw(st.modOn[m.id], (v) => { st.modOn[m.id] = v; flash(); }, m.name), ico('right', 14)))))];
+    return [back, grp('模组管理', '由模组管理器维护', MODS.map((m) => h('div', 'dsh-tavern-settings-row dm-row dm-modrow', { onclick: (e) => { if (!e.target.closest('.dm-sw')) { st.mod = m.id; rr(); } } },
+      h('span', 'dsh-tavern-settings-copy', null, h('span', 'dsh-tavern-settings-title', null, m.name)), h('span', 'dsh-tavern-settings-control', null, sw(st.modOn[m.id], (v) => { st.modOn[m.id] = v; flash(); }, m.name), ico('right', 14)))))];
   }
-  function secPlugins(ctx, st, rr) {
-    const url = h('input', 'dm-inp', { type: 'text', placeholder: '粘贴插件的 GitHub 地址,例如 https://github.com/作者/仓库', 'aria-label': '插件地址', style: { flex: 1 } });
-    const fi = h('input', '', { type: 'file', accept: '.zip', hidden: true, onchange: (e) => { const f = e.target.files[0]; if (!f) return; st.plugins.push({ id: 'z' + Date.now(), name: f.name.replace(/\.zip$/i, ''), ver: '本地 ZIP', on: false }); ctx.toast('已添加「' + f.name + '」(演示只登记,不会真的运行插件)'); rr(); } });
-    return [grp('酒馆插件', '插件会运行在你的电脑上,只装信任的作者发布的插件。不支持 SillyTavern 插件。',
-      h('div', 'dm-add', null, url, btn('安装', () => { const v = url.value.trim(); if (!/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(v)) return ctx.toast('请填写 GitHub 仓库地址'); st.plugins.push({ id: 'g' + Date.now(), name: v.replace('https://github.com/', ''), ver: 'v1.0.0', on: true }); ctx.toast('已安装,刷新页面后生效'); rr(); }, 'primary'), btn('上传 ZIP', () => fi.click()), fi),
-      h('div', 'dm-pts', { style: { padding: '8px 16px' } }, '插件获取:前往 Discord 交流群的插件分享'), btn('打开插件文件夹', () => info(ctx, { title: '插件文件夹', rows: [['位置', '~/.dsh-tavern/plugins'], ['已装', st.plugins.length + ' 个']], note: '网页演示无法打开本机文件夹;正式版会在资源管理器 / Finder 中打开此路径。', actions: [['复制路径', () => window.DemoXfer.copy('~/.dsh-tavern/plugins', ctx)]] }))),
-      grp('已装的插件', '', st.plugins.length ? st.plugins.map((p) => row(p.name + ' ' + p.ver, '', h('span', '', null, p.upd ? btn('更新到 ' + p.upd, () => { p.ver = p.upd; p.upd = ''; ctx.toast('已更新,重启 DSH 后生效'); rr(); }) : h('span', 'dm-pts', null, '已是最新'), sw(p.on, (v) => { p.on = v; flash(); }, p.name), btn('删除', async () => { if (await ctx.confirm('删除插件 ' + p.name + '?插件文件夹会移到 plugin-backups。')) { st.plugins = st.plugins.filter((x) => x !== p); rr(); } })))) : h('div', 'dm-empty', null, '还没有安装的插件'),
-        row('检查更新', '', btn('检查更新', () => { ctx.toast('检查中…'); setTimeout(() => ctx.toast('mira/dsh-extra-tools 有新版本'), 700); }))), grp('舞台模组', '', row('管理模组', '由模组管理器维护', btn('管理模组', () => { st.sec = 'builtin'; rr(true); })))];
-  }
-
   /* ---- BEFORE (faithful to real dialog) ---- */
   const crow = (title, desc, ctrl) => h('div', 'dsh-tavern-settings-row dm-row dm-brow', null, h('span', 'dsh-tavern-settings-copy', null, h('span', 'dsh-tavern-settings-title', null, title), desc ? h('span', 'dsh-tavern-settings-desc dm-pts', { style: { display: 'block' } }, desc) : null), h('span', 'dsh-tavern-settings-control', null, ctrl));
   const bh = (t, sub) => h('div', 'dm-bh', null, h('h2', '', null, t), sub ? h('p', 'dm-pts', null, sub) : null);
@@ -210,7 +197,7 @@
       crow('工作步骤收起时机', '选择何时自动收起工作步骤', S('fold', [['end', '回答结束后'], ['never', '不自动收起']], 'end', '收起时机')),
       crow('收起后显示的回复', '工作步骤收起后,保留哪些助手回复', S('keep', [['all', '全部回复'], ['last', '仅最后一条']], 'all', '收起后显示')),
       crow('显示代码工作视图', '开启后,显示轨迹、本轮代码差异,可选择完整的 Agent 预设切换', sw(v.codeView !== false, (x) => { v.codeView = x; flash(); }, '显示代码工作视图')),
-      crow('快捷键', '查看和编辑当前可用的快捷键和输入操作', btn('编辑快捷键', () => info(ctx, { title: '快捷键', rows: [['发送', 'Enter'], ['换行', 'Shift + Enter'], ['打开设置', 'Ctrl + ,'], ['新开游玩', 'Ctrl + N']], note: '演示:不能真的修改。' }))),
+      crow('快捷键', '查看和编辑当前可用的快捷键和输入操作', btn('编辑快捷键', () => info(ctx, { title: '快捷键', rows: [['发送消息', 'Enter'], ['关闭回车键发送后', 'Ctrl / Cmd + Enter']], note: '快捷键编辑器由宿主提供,网页演示里不能修改。' }))),
     ];
   }
   function bAppearance(ctx, st, rr) {
@@ -237,17 +224,21 @@
       h('div', 'dsh-tavern-gs-card dm-bcard dm-prov', null, h('b', '', null, 'DeepSeek ', h('i', 'dm-dot', { style: { background: v.provKey ? '#2ba55a' : '#e5484d' }, title: v.provKey ? '已配置' : '未配置密钥' })), btn('编辑', () => ctx.toast('演示:提供商编辑'))),
       dash('添加模型提供商', () => ctx.toast('演示:添加模型提供商')),
       h('h2', 'dm-bh2', null, '决策模型'),
-      crow('决策模型', '', sel([['gemini-decision-2', 'gemini-decision-2'], ['ds-decision', 'deepseek-decision']], v.decision || 'gemini-decision-2', (x) => { v.decision = x; flash(); }, '决策模型')),
+      crow('决策模型', '', sel([['gemini-decision-2', 'gemini-decision-2']], v.decision || 'gemini-decision-2', (x) => { v.decision = x; flash(); }, '决策模型')),
       h('div', 'dm-bsub2', null, '模型与连接'),
-      crow('服务提供方', '', sel([['gemini', 'Google Gemini'], ['ds', 'DeepSeek'], ['openai', 'OpenAI 兼容']], v.bprov || 'gemini', (x) => { v.bprov = x; flash(); }, '服务提供方')),
+      crow('服务提供方', '', sel([['gemini', 'Google Gemini'], ['jev', 'Typesafe JEV'], ['openai', 'OpenAI']], v.bprov || 'gemini', (x) => { v.bprov = x; flash(); }, '服务提供方')),
       crow('模型名称', '', inp(v.decision || 'gemini-decision-2', (x) => { v.decision = x; flash(); }, { label: '模型名称' })),
       crow('模型能力', '', h('span', '', null, '概率判断、选项判断、评分')),
       crow('API Key', '', inp(v.provKey || '', (x) => { v.provKey = x; rr(); }, { placeholder: '密钥或环境变量名', label: 'API Key' })),
       h('div', 'dm-btns', null, btn('保存连接', () => ctx.toast('已保存连接')), btn('测试连接', () => fakeRun(ctx, '测试连接', ['连接…', '请求示例…'], () => info(ctx, { title: v.provKey ? '连接成功' : '连接失败', rows: v.provKey ? [['延迟', '142 ms']] : [['原因', '缺少 API Key']], note: '演示:没有真的联网。' }))))];
   }
   function bBuiltin(ctx, st, rr) {
-    if (st.mod) return secBuiltin(ctx, st, rr);
-    return [bh('内置插件', '查看内置部署的插件列表'), h('div', 'dm-bgrid', null, MODS.map((m) => h('div', 'dsh-tavern-gs-card dm-bcard dm-modcard', { onclick: (e) => { if (!e.target.closest('.dm-sw')) { st.mod = m.id; rr(); } } }, h('div', 'dm-modh', null, h('b', '', null, m.name), sw(st.modOn[m.id], (x) => { st.modOn[m.id] = x; flash(); }, m.name)), h('span', 'dm-pts', null, m.sum))))];
+    // 设置 › 内置插件 (host page, screenshot 79): 「查看内置部署的插件列表」, 搜索插件, 会话插件 group, cards = name · description · id. Expanded card content not in any screenshot.
+    const CARDS = [['tavern-plugin/host-tools', '', 'tavern-native-tools'], ['智能体角色设定', '为当前智能体提供组合中定义的角色与行为说明。', 'persona'], ['Bash 命令工具', '让 AI 执行 Bash 命令,并按配置管理后台运行和权限申请。', 'tool-bash'], ['PowerShell 命令工具', '让 AI 执行 PowerShell 命令。', 'tool-pwsh', true], ['文件读写工具', '让 AI 读取、创建和编辑工作文件。', 'tool-fs'], ['网页搜索与读取工具', '让 AI 搜索网页并读取页面内容。', 'tool-web'], ['技能加载工具', '让 AI 按需加载技能说明。', 'tool-skill'], ['插件 API 查询工具', '让 AI 在开发插件前查询服务端和浏览器端的可用 API。', 'tool-cordis'], ['tavern-plugin/user-tools-bridge', '', 'user-tools'], ['上下文压缩', '在上下文达到阈值时,使用模型总结历史内容。', 'compaction-basic']];
+    const q = (st.bq || '').trim().toLowerCase();
+    const grid = h('div', 'dm-bgrid', null, CARDS.filter((c) => !q || (c[0] + c[1] + c[2]).toLowerCase().includes(q)).map(([n, d, id, off]) => h('div', 'dsh-tavern-gs-card dm-bcard dm-modcard', null, h('div', 'dm-modh', null, h('b', '', null, n), off ? h('span', 'dm-pts', null, '已停用') : null), d ? h('span', 'dm-pts', null, d) : h('span', '', { style: { flex: 1 } }), h('code', 'dm-pts', null, id))));
+    const search = h('div', 'dm-search', { style: { margin: '0 0 12px' } }, ico('search', 15), h('input', '', { type: 'search', placeholder: '搜索插件', value: st.bq || '', 'aria-label': '搜索插件', oninput: (e) => { st.bq = e.target.value; const pos = e.target.selectionStart; rr(); const i = document.querySelector('.dm-sbody .dm-search input'); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } }));
+    return [bh('内置插件', '查看内置部署的插件列表'), search, h('div', '', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '6px 0 2px' } }, h('div', '', null, h('b', '', null, '会话插件'), h('div', 'dm-pts', null, '由 Agent 预设按会话组成')), sel([['tavern', '酒馆模式(默认)']], 'tavern', () => {}, '会话插件预设')), grid];
   }
   function bTts(ctx, st, rr) {
     const v = st.vals, SV = v.ttsSvc || (v.ttsSvc = { browser: true });
@@ -260,39 +251,35 @@
   }
   function bPlugins(ctx, st, rr) {
     const url = h('input', 'dm-inp', { type: 'text', placeholder: '粘贴插件的 GitHub 地址,例如 https://github.com/作者/仓库', 'aria-label': '插件地址', style: { flex: 1, minWidth: '0' } });
-    const fi = h('input', '', { type: 'file', accept: '.zip', hidden: true, onchange: (e) => { const f = e.target.files[0]; if (!f) return; st.plugins.push({ id: 'z' + Date.now(), name: f.name.replace(/\.zip$/i, ''), ver: '本地 ZIP', on: false }); ctx.toast('已添加「' + f.name + '」(演示只登记)'); rr(); } });
+    const fi = h('input', '', { type: 'file', accept: '.zip', hidden: true, onchange: (e) => { const f = e.target.files[0]; if (!f) return; const nm = f.name.replace(/\.zip$/i, ''); st.plugins.push({ id: 'z' + Date.now(), name: nm, ver: '', desc: '', src: 'zip', on: true, pending: 'refresh' }); ctx.toast('已安装 ' + nm + ',刷新页面后生效。'); rr(); } });
     const path = '/home/you/.dsh-tavern/data/plugins';
+    const stateOf = (p) => (p.on === false ? '已停用' : p.pending === 'restart' ? '重启 DSH 后生效' : p.pending === 'refresh' ? '刷新后生效' : '已启用');
+    const srcOf = (p) => (p.src === 'builtin' ? '内置插件 · 默认启用,随酒馆更新,不可删除' : p.src === 'rel' ? '内置插件 · 支持单独更新' : p.src === 'managed' ? '舞台模组 · 由模组管理器维护' : p.src === 'zip' ? 'ZIP 上传' : 'GitHub · ' + p.name);
+    const prow = (p) => h('div', 'dm-plrow', null,
+      h('div', 'dm-plmain', null, h('div', '', null, h('b', '', null, p.name), p.ver ? h('span', 'dm-pts', { style: { margin: '0 6px' } }, p.ver) : null, h('span', 'dm-plstate', null, stateOf(p))), p.desc ? h('div', 'dm-pts', null, p.desc) : null, h('div', 'dm-pts', null, srcOf(p)), p.upd ? null : null),
+      h('div', 'dm-plact', null, p.upd ? btn('更新到 ' + p.upd, () => { p.ver = p.upd; p.upd = ''; p.pending = 'restart'; ctx.toast('已更新 ' + p.name + ',重启 DSH 后生效。'); rr(); }) : null,
+        p.managed ? btn('管理模组', () => { st.sec = 'mods'; st.mod = null; rr(true); }) : btn(p.on === false ? '启用' : '停用', () => { p.on = p.on === false; if (!p.builtin || true) p.pending = p.pending; ctx.toast((p.on ? '已启用 ' : '已停用 ') + p.name + ',刷新页面后生效。'); rr(); }),
+        p.managed || p.builtin ? null : btn('删除', async () => { if (await ctx.confirm('删除插件 ' + p.name + '?\n插件文件夹会移到 plugin-backups 备份目录,可以手动找回。')) { st.plugins = st.plugins.filter((q) => q !== p); ctx.toast('已删除 ' + p.name + ',刷新页面后生效。'); rr(); } }, 'danger')));
     return [h('h2', 'dm-bh2 dm-bh2first', null, '酒馆插件'), h('div', 'dsh-tavern-gs-card dm-bcard dm-pl', null,
-      h('p', '', null, '插件获取:前往 ', h('a', '', { href: '#', onclick: (e) => { e.preventDefault(); ctx.toast('演示:打开 Discord 交流群'); } }, 'Discord 交流群'), '的插件分享,查找社区作者发布的插件及使用说明。'),
+      h('p', '', null, '插件获取:前往 ', h('a', '', { href: '#', onclick: (e) => { e.preventDefault(); ctx.toast('演示页面不能打开外链'); } }, 'Discord 交流群'), '的插件分享,查找社区作者发布的插件及使用说明。'),
       h('p', '', null, '给酒馆加功能:粘贴插件作者的 GitHub 地址,或上传 ZIP 安装包。不支持 SillyTavern 插件。'),
-      h('div', 'dm-add dm-add0', null, url, btn('安装', () => { const x = url.value.trim(); if (!/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(x)) return ctx.toast('请填写 GitHub 仓库地址'); st.plugins.push({ id: 'g' + Date.now(), name: x.replace('https://github.com/', ''), ver: 'v1.0.0', on: true }); ctx.toast('已安装,刷新页面后生效'); rr(); }), btn('上传 ZIP', () => fi.click()), fi),
+      h('div', 'dm-add dm-add0', null, url, btn('安装', () => { const x = url.value.trim(); if (!/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(x)) return ctx.toast('请填写 GitHub 仓库地址'); const nm = x.replace('https://github.com/', ''); st.plugins.push({ id: 'g' + Date.now(), name: nm, ver: 'v1.0.0', desc: '', src: 'github', on: true, pending: 'refresh' }); ctx.toast('已安装 ' + nm + ' v1.0.0,刷新页面后生效。'); rr(); }, 'primary'), btn('上传 ZIP', () => fi.click()), fi),
       h('p', 'dm-pts', null, '插件会运行在你的电脑上,只装信任的作者发布的插件。有 Release 时安装最新 Release,否则安装默认分支;连不上 GitHub 时会自动改用 jsDelivr,两边都不通时可以在仓库页面下载 ZIP 后上传。'),
-      st.plugins.length ? h('div', 'dm-pllist', null, st.plugins.map((p) => row(p.name + ' ' + p.ver, '', h('span', '', null, p.upd ? btn('更新到 ' + p.upd, () => { p.ver = p.upd; p.upd = ''; ctx.toast('已更新,重启后生效'); rr(); }) : null, sw(p.on, (x) => { p.on = x; flash(); }, p.name), btn('删除', async () => { if (await ctx.confirm('删除插件 ' + p.name + '?')) { st.plugins = st.plugins.filter((q) => q !== p); rr(); } }))))) : h('div', 'dm-emp', null, h('span', 'dm-empi', null, '▭'), h('div', '', null, '还没有插件')),
-      h('div', 'dm-plfoot', null, h('span', 'dm-pts dm-path', null, '插件文件夹:' + path), btn('打开插件文件夹', () => info(ctx, { title: '插件文件夹', rows: [['位置', path], ['已装', st.plugins.length + ' 个']], note: '网页演示无法打开本机文件夹。', actions: [['复制路径', () => window.DemoXfer.copy(path, ctx)]] }))))];
+      h('div', '', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '8px 0' } }, h('span', 'dm-pts', null, '已装的插件'), btn('检查更新', () => { const n = st.plugins.filter((p) => p.upd).length; ctx.toast(n ? '检查完成:有 ' + n + ' 个插件可以更新。' : '检查完成:没有发现新版本。'); })),
+      st.plugins.length ? h('div', 'dm-pllist', null, st.plugins.map(prow)) : h('div', 'dm-emp', null, h('span', 'dm-empi', null, '▭'), h('div', '', null, '还没有插件')),
+      h('div', 'dm-plfoot', null, h('span', 'dm-pts dm-path', null, '插件文件夹:' + path), btn('打开插件文件夹', () => ctx.toast('网页演示无法打开本机文件夹'))))];
   }
-  function bAbout(ctx, st) {
-    const L = st.vals.aboutLang || 'zh', zh = L === 'zh';
-    const link = (t) => h('button', 'dsh-tavern-btn dm-lnk', { type: 'button', onclick: () => ctx.toast('演示:打开 ' + t) }, t + ' ↗');
-    const items = [['DeepSeek Harness (DSH)', 'Upstream Runtime', '底层 Agent 与插件运行框架;DSH Tavern 基于其插件与运行时生态构建,Android 早期封装架构参考 DSHA 方案。'], ['dsh-web-mobile', 'MIT · © 2026 mexiaosqwq', '移动端竖屏布局与触控体验适配插件(由 mexiaosqwq 开发,随本 Profile 集成与分发)。', 'https://github.com/mexiaosqwq/dsh-web-mobile'], ['dsh-agy-link', 'MIT', '可选 Antigravity (agy) 接入插件,支持多账号池化、配额监控与浏览器 OAuth 登录。', 'https://github.com/bigmalove/dsh-agy-link'], ['dsh-mnemon', 'MIT', 'DSH 生态记忆与检索侧插件依赖。', 'https://github.com/omdsh-dev/dsh-mnemon'], ['SillyTavern (Macros)', 'AGPL-3.0', '酒馆宏引擎(Macros)语法与行为兼容改编来源。', 'https://github.com/SillyTavern/SillyTavern'], ['ST-Prompt-Template', 'AGPL-3.0', 'EJS / 提示词模板引擎兼容改编来源(由 zonde306 开发)。', 'https://github.com/zonde306/ST-Prompt-Template']];
-    return [seg([['zh', '中文'], ['en', 'English']], L, (x) => { st.vals.aboutLang = x; ctx.rerender(); }, '语言'),
-      h('div', 'dsh-tavern-gs-card dm-bcard', { style: { marginTop: '10px' } }, h('b', '', { style: { fontSize: '16px' } }, 'DSH Tavern'), h('p', '', null, zh ? '本项目整体按 GNU AGPL-3.0 许可发布,所含各独立子模块与第三方组件分别保留其原有开源许可证。完整对应源码(Corresponding Source)可在下方开源仓库获取。' : 'This project is released as a whole under GNU AGPL-3.0; bundled sub-modules and third-party components keep their original licenses. The Corresponding Source is available in the repository below.'), h('div', 'dm-lnks', null, link('项目仓库'), link('AGPL-3.0 协议'), link('完整第三方清单'), btn('复制声明', () => window.DemoXfer.copy('DSH Tavern · GNU AGPL-3.0', ctx)))),
-      h('div', 'dm-bsub2', null, '项目引用与开源致谢'),
-      h('div', 'dsh-tavern-gs-card dm-bcard dm-credits', null, items.map(([n, lic, d, u]) => h('div', 'dm-cr', null, h('div', '', null, h('b', '', null, n), ' ', h('small', 'dm-lic', null, lic)), h('div', 'dm-pts', null, d), u ? h('div', 'dm-url', null, u + ' ↗') : null))),
-      h('div', 'dm-brow', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, h('span', '', null, '版本 v3.7.0'), btn('检查更新', () => ctx.openModal('update-check', { auto: true })))];
+  function bAbout(ctx, st) { return [K.aboutBody(ctx, () => ctx.rerender(), true)]; }
+  const SECS = { appearance: bAppearance, 'dsh-tavern': secTavern, bgeneral: bGeneral, bmodel: bModel, builtin: bBuiltin, mods: secMods, tts: bTts, 'dsh-tavern-plugins': bPlugins, 'dsh-tavern-about': bAbout };
+  // 提示词模板设置 (full-template-executor.js createServerTemplatePanel, global mode): fields + labels from source.
+  const TPL = [['enabled', '启用提示词模板', 1], ['generate_enabled', '生成时执行模板', 1], ['generate_loader_enabled', '生成时加载 GENERATE 世界书条目', 1], ['inject_loader_enabled', '启用 @INJECT 注入', 0], ['render_enabled', '显示时执行模板', 1], ['render_loader_enabled', '显示时加载 RENDER 世界书条目', 1], ['preload_worldinfo_enabled', '预加载世界书', 1], ['preload_only', '仅预加载 PRELOAD 条目', 1], ['code_blocks_enabled', '处理消息中的代码块', 0], ['raw_message_evaluation_enabled', '将模板结果写入原始消息', 1], ['filter_message_enabled', '生成时过滤消息中的模板代码', 1], ['depth_limit', '消息处理深度(-1 表示不限)', -1], ['autosave_enabled', '自动保存变量更新', 0], ['with_context_disabled', '禁用 with 上下文', 0], ['invert_enabled', '旧设定兼容模式', 1], ['sandbox', '模板兼容沙箱', 0], ['compile_workers', '异步编译', 0], ['cache_enabled', '编译缓存', 0, [[0, '关闭'], [1, '开启'], [2, '仅世界书']]], ['cache_size', '缓存数量(0 表示不限)', 64], ['cache_hasher', '缓存哈希函数', 'h32ToString', [['h32ToString', 'h32ToString'], ['h64ToString', 'h64ToString']]], ['debug_enabled', '调试日志', 0]];
+  function openTemplate(ctx, st) {
+    const cur = st.tpl || (st.tpl = {}); const status = h('span', 'dm-pts', { role: 'status' }, '');
+    const inputs = [];
+    const fld = ([k, l, d, ch], i) => { const v = cur[k] !== undefined ? cur[k] : d; let c; if (ch) { c = sel(ch.map(([a, b]) => [String(a), b]), String(v), () => {}, l); } else if (typeof d === 'number' && (d === 0 || d === 1) && k !== 'depth_limit' && k !== 'cache_size' && k !== 'cache_enabled') { c = h('input', '', { type: 'checkbox', checked: !!v, 'aria-label': l }); } else c = h('input', 'dm-inp', { type: 'number', step: 1, min: k === 'depth_limit' ? -1 : 0, value: v, 'aria-label': l }); inputs.push([k, c, ch, typeof d]); return h('label', 'dsh-template-setting', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', minHeight: '36px' } }, h('span', '', null, l), c); };
+    const m = ctx.modal({ title: '提示词模板设置', size: 'md', body: (el) => { el.append(h('p', 'dm-pts', null, '模板运行、兼容性与性能设置,对所有游戏生效。'), h('b', '', null, '模板运行设置'), h('p', 'dm-pts', null, '关闭模板可能影响依赖 EJS 的人物卡或状态栏。修改后点击保存设置。'), h('div', '', null, TPL.slice(0, 8).map(fld)), h('details', '', null, h('summary', '', { style: { cursor: 'pointer', margin: '8px 0' } }, '高级兼容与性能选项'), h('div', '', null, TPL.slice(8).map((f, i) => fld(f, i + 8))))); },
+      footer: (f) => f.append(status, h('span', '', { style: { flex: 1 } }), btn('保存设置', () => { inputs.forEach(([k, c, ch, t]) => { cur[k] = c.type === 'checkbox' ? (c.checked ? 1 : 0) : (c.tagName === 'SELECT' ? (isNaN(Number(c.value)) ? c.value : Number(c.value)) : Number(c.value)); }); status.textContent = '已保存'; }, 'primary'), btn('关闭', () => m.close())) });
   }
-  const SECS_B = { bgeneral: bGeneral, appearance: bAppearance, bmodel: bModel, builtin: bBuiltin, tts: bTts, 'dsh-tavern-plugins': bPlugins, 'dsh-tavern-about': bAbout };
-  function simple(title, rows) { return (ctx, st) => [grp(title, '', rows.map((d) => R(ctx, st, d)))]; }
-  const SECS = {
-    appearance: secAppearance, 'dsh-tavern': secTavern, builtin: secBuiltin, 'dsh-tavern-plugins': secPlugins,
-    'dsh-tavern-image': simple('配图', [{ k: 'imgOn', t: 'sw', l: '启用配图', d: true }, { k: 'imgProvider', t: 'menu', l: '配图后端', d: 'comfy', o: [['comfy', 'ComfyUI(本机)'], ['nai', 'NovelAI'], ['openai', 'OpenAI 兼容']] }, { k: 'imgStyle', t: 'menu', l: '默认画风', d: '', o: [['', '跟随角色卡'], ['anime', '动画'], ['paint', '厚涂'], ['none', '无画风']], h: '来自卡 / 素材包 / 配图插件的画风,可按用途分别设。' }, { k: 'imgAuto', t: 'sw', l: '每轮自动生成场景图', d: false }, { k: 'imgKey', t: 'text', l: 'API Key', ph: 'sk-…' }, { k: 'imgTest', t: 'btn', l: '测试连接', bl: '测试', fn: (c) => { const v = c.state.settings.vals; fakeRun(c, '测试连接', ['连接 ' + (v.imgProvider || 'comfy') + '…', '请求示例图…'], () => { const bad = v.imgProvider !== 'comfy' && !(v.imgKey || '').trim(); info(c, { title: bad ? '连接失败' : '连接成功', rows: bad ? [['原因', '缺少 API Key'], ['后端', v.imgProvider]] : [['后端', { comfy: 'ComfyUI 127.0.0.1:8188', nai: 'NovelAI', openai: 'OpenAI 兼容' }[v.imgProvider || 'comfy']], ['延迟', '142 ms'], ['示例图', '512×768 已生成']], note: '演示:结果由填写情况推断,没有真的联网。' }); }); } }]),
-    tts: simple('语音后端', [{ k: 'ttsEngine', t: 'menu', l: '语音引擎', d: 'edge', o: [['edge', 'Edge TTS(免费)'], ['fish', 'Fish Audio(付费)'], ['openai', 'OpenAI 兼容'], ['browser', '浏览器朗读']] }, { k: 'ttsKey', t: 'text', l: 'API Key', ph: 'Fish Audio API Key' }, { k: 'ttsLang', t: 'menu', l: '配音语言', d: 'zh', o: [['zh', '中文'], ['en', '英语'], ['ja', '日语']] }, { k: 'ttsAuto', t: 'sw', l: '自动朗读新回复', d: false }, { k: 'ttsTry', t: 'btn', l: '试听', bl: '写一句台词来试听', fn: (c) => { const v = c.state.settings.vals, ss = window.speechSynthesis; if (ss && window.SpeechSynthesisUtterance) { const u = new SpeechSynthesisUtterance('雨声里,门铃响了。'); u.lang = 'zh-CN'; ss.cancel(); ss.speak(u); c.toast('试听中(用浏览器朗读代替 ' + (v.ttsEngine || 'edge') + ')'); } else info(c, { title: '试听', rows: [['引擎', v.ttsEngine || 'edge']], note: '这个浏览器没有语音朗读,演示无法发声。' }); } }]),
-    'dsh-local-voice': simple('本地模型', [{ k: 'lvOn', t: 'sw', l: '启用本地语音识别', d: false }, { k: 'lvModel', t: 'menu', l: '模型', d: 'small', o: [['tiny', 'tiny(75 MB)'], ['small', 'small(480 MB)'], ['medium', 'medium(1.5 GB)']] }, { k: 'lvDl', t: 'btn', l: '下载模型', bl: '下载', fn: (c) => { const v = c.state.settings.vals, nm = v.lvModel || 'small'; fakeRun(c, '下载 ' + nm + ' 模型', ['连接下载源…', '下载中…', '校验…'], () => { v.lvDownloaded = nm; info(c, { title: '下载完成', rows: [['模型', nm], ['位置', '~/.dsh-tavern/models/' + nm]], note: '演示:没有真的下载文件。' }); }); } }]),
-    pocket: simple('手机访问', [{ k: 'phoneOn', t: 'sw', l: '允许同一网络的手机访问', d: false }, { k: 'phoneToken', t: 'sw', l: '需要访问口令', d: true }, { k: 'phoneAddr', t: 'btn', l: '访问地址 http://192.168.1.20:3000', bl: '显示二维码', fn: (c) => { const v = c.state.settings.vals, url = 'http://192.168.1.20:' + (v.port || 3000) + (v.phoneToken ? '/?t=a1b2c3' : ''); info(c, { title: '手机访问', rows: [['状态', v.phoneOn ? '已开启' : '未开启(先打开上面的开关)'], ['地址', url]], node: qrNode(url), note: '示意二维码,图案不能被扫描。', actions: [['复制地址', () => window.DemoXfer.copy(url, c)]] }); } }]),
-    'profile-bridge': simple('酒馆启动器', [{ k: 'port', t: 'num', l: '端口', d: 3000, min: 1 }, { k: 'autoStart', t: 'sw', l: '开机自动启动', d: false }, { k: 'restart', t: 'btn', l: '重启酒馆', bl: '重启', fn: (c) => c.openModal('restarting', { label: '正在重启酒馆服务…', done: '酒馆服务已重启' }) }, { k: 'sw', t: 'btn', l: '切换到另一份酒馆', bl: '切换…', fn: (c) => { const v = c.state.settings.vals; const cur = v.activeProfile || 'main'; const list = [['main', '默认酒馆', '~/.dsh-tavern'], ['test', '测试用酒馆', '~/.dsh-tavern-test']]; info(c, { title: '切换到另一份酒馆', rows: [], node: h('div', '', null, list.map(([id, n, pth]) => h('button', 'dsh-tavern-btn', { type: 'button', style: { display: 'block', width: '100%', textAlign: 'left', margin: '6px 0', minHeight: '48px' }, onclick: () => { v.activeProfile = id; c.toast(id === cur ? '已经是当前酒馆' : '已切换到「' + n + '」,重启后生效'); } }, n + (id === cur ? ' · 当前' : ''), h('small', 'dm-pts', { style: { display: 'block' } }, pth)))) }); } }]),
-    template: simple('提示词模板调试', [{ k: 'ejs', t: 'sw', l: '运行 EJS 模板', d: true }, { k: 'ejsCompat', t: 'sw', l: '兼容 SillyTavern 宏', d: true }, { k: 'ejsCache', t: 'sw', l: '缓存已编译模板', d: true }, { k: 'ejsRun', t: 'btn', l: '本局模板命令', bl: '打开', fn: (c) => { const vars = c.data.variables, ta = h('textarea', 'dsh-tavern-input', { rows: 3, style: { width: '100%', fontSize: '16px', boxSizing: 'border-box' } }, ''); ta.value = '现在是 <%= 时间 %>,你有 <%= 金币 %> 枚金币。'; const out = h('pre', '', { style: { whiteSpace: 'pre-wrap', margin: '8px 0 0', padding: '8px', borderRadius: '8px', background: 'var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.15))', minHeight: '40px' } }, ''); const run = () => { out.textContent = ta.value.replace(/<%=\s*([^%]+?)\s*%>/g, (m0, k) => (k in vars ? vars[k] : '〈未定义:' + k + '〉')); }; run(); info(c, { title: 'EJS 命令行与变量', size: 'md', rows: Object.entries(vars).map(([k, v]) => [k, String(v)]), node: h('div', '', { style: { marginTop: '10px' } }, ta, out), actions: [['运行', () => run()]], note: '演示:只支持 <%= 变量 %> 的替换。' }); } }]),
-    general: simple('通用', [{ k: 'locale', t: 'menu', l: '界面语言 / Language', d: 'zh-CN', o: [['zh-CN', '简体中文'], ['en', 'English']], after: (v) => ctx0 && ctx0.toast(v === 'en' ? 'Language set (labels stay Chinese in this demo)' : '界面语言:简体中文') }, { k: 'safe', t: 'menu', l: '安全区(刘海/手势条)', d: 'auto', o: [['auto', '自动'], ['on', '始终避让'], ['off', '不避让']] }, { k: 'motion', t: 'menu', l: '动画', d: 'full', o: [['full', '完整'], ['reduced', '减少']] }]),
-    'dsh-tavern-about': (ctx) => [grp('关于', '', row('DSH Tavern', '', h('span', 'dm-pts', null, 'v3.7.0')), row('开源协议', '', 'GNU AGPL-3.0'), row('检查更新', '', btn('检查更新', () => ctx.openModal('update-check', { auto: true }))), row('项目引用与免责声明', '', btn('查看', () => ctx.openModal('about'))))],
-  };
   let ctx0;
 
   D.css(`
@@ -331,7 +318,7 @@
 .dm-plfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--dsw-alias-border-l1,#8883);padding-top:12px;margin-top:6px}.dm-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dm-lnks{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px}.dm-lnk{color:var(--dsh-tavern-accent,#cc785c)}.dm-bcard>.dm-lnks{padding-top:4px}
 .dm-credits{padding:4px 16px}.dm-cr{padding:12px 0;border-bottom:1px solid var(--dsw-alias-border-l1,#8883);font-size:13px;line-height:1.5}.dm-cr:last-child{border:0}.dm-lic{color:var(--dsh-tavern-accent,#cc785c)}.dm-url{font-family:ui-monospace,monospace;font-size:12px;color:var(--dsh-tavern-accent,#cc785c);word-break:break-all}
-.dm-cfg{margin-left:auto;margin-right:8px;font-size:12px;min-height:28px;padding:0 10px}.dm-btns{display:flex;gap:8px}
+.dm-plrow{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-top:1px solid var(--dsw-alias-border-l1,#8883)}.dm-plmain{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.5}.dm-plstate{font-size:11px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--dsh-tavern-accent,#cc785c) 16%,transparent)}.dm-plact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dm-hmode{text-align:left;font:inherit;border:1px solid var(--dsw-alias-border-l2,#8886);border-radius:10px;background:transparent;color:inherit;padding:10px 12px;cursor:pointer}.dm-hmode[aria-checked=true]{border-color:var(--dsh-tavern-accent,#cc785c);box-shadow:0 0 0 1px var(--dsh-tavern-accent,#cc785c)}.dm-hhead{padding:10px 16px 0}.dm-hmodes,.dm-hadd{padding:0 16px}.dm-cfg{margin-left:auto;margin-right:8px;font-size:12px;min-height:28px;padding:0 10px}.dm-btns{display:flex;gap:8px}
 @media(max-width:767px){.dm-bgrid{grid-template-columns:1fr}.dm-tiles{gap:6px}.dm-slrow{grid-template-columns:52px 1fr 48px;gap:8px}.dm-plfoot{flex-direction:column;align-items:stretch}}
 `);
   D.afterCss(`
@@ -367,18 +354,18 @@ body.demo-after .dm-search-set{margin:0 0 10px}
         const old = mdl.body.querySelector('.dm-sbody'), sc = old ? old.scrollTop : 0;
         const body = mdl.body; body.textContent = ''; body.style.padding = '0'; body.style.overflow = 'hidden'; body.style.display = 'flex'; body.style.flexDirection = 'column';
         const q = st.q.trim();
-        const A = after(), NV = A ? NAV : NAV_B; if (!NV.some((n) => n[0] === st.sec)) st.sec = A ? 'dsh-tavern' : (st.sec === 'general' ? 'bgeneral' : 'dsh-tavern');
+        const A = after(), NV = A ? NAV_A : NAV_B; if (!NV.some((n) => n[0] === st.sec) && st.sec !== 'mods') st.sec = 'dsh-tavern';
         const navItems = NV.filter((n) => !q || n[1].includes(q));
         const nav = h('nav', 'dm-snav', { 'aria-label': '设置分区' });
         if (after()) nav.append(h('div', 'dm-search dm-search-set', { style: { margin: '4px 4px 8px', minHeight: '40px' } }, ico('search', 15), h('input', '', { type: 'search', placeholder: '搜索设置', value: st.q, 'aria-label': '搜索设置', oninput: (e) => { st.q = e.target.value; const p = e.target.selectionStart; draw(true); const i = mdl.body.querySelector('.dm-snav input'); i.focus(); i.setSelectionRange(p, p); } })));
         for (const [id, label, path] of navItems) nav.append(h('button', '', { type: 'button', 'aria-current': st.sec === id ? 'page' : undefined, onclick: () => { st.sec = id; st.mod = null; st.mobile = 'detail'; draw(); } }, ico2(path), h('span', 't', null, label), after() && phone() ? h('span', '', { style: { marginLeft: 'auto', opacity: .5 } }, ico('right', 14)) : null));
         const c = h('div', 'dsh-tavern-settings-section dsh-tavern-global-settings', { style: { position: 'relative' } });
-        const label = (NV.find((n) => n[0] === st.sec) || [])[1];
+        const label = (NV.find((n) => n[0] === st.sec) || (st.sec === 'mods' ? [0, '模组管理'] : []))[1];
         if (after()) c.append(h('button', 'dsh-tavern-btn dm-back', { type: 'button', onclick: () => { st.mobile = 'list'; draw(); } }, ico('left', 14), ' 设置'));
         if (A) c.append(h('div', 'dm-top', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, h('h1', '', { style: { margin: 0, fontSize: '18px' } }, label), h('span', 'dm-saved', { role: 'status' }, '')));
-        const fn = (A ? SECS : Object.assign({}, SECS, SECS_B))[st.sec];
+        const fn = SECS[st.sec];
         if (!A) c.append(h('span', 'dm-saved', { role: 'status', style: { position: 'absolute', right: '16px', top: '4px' } }, ''));
-        const hd = mdl.el.querySelector('.demo-md-h'); if (hd) { hd.querySelectorAll('.dm-cfg').forEach((n) => n.remove()); if (!A) hd.insertBefore(btn('打开配置文件', () => info(ctx, { title: '配置文件', rows: [['位置', '~/.dsh-tavern/config.json']], note: '网页演示无法打开本机文件。' }), 'dm-cfg'), hd.querySelector('.demo-md-x')); } let nodes = [];
+        const hd = mdl.el.querySelector('.demo-md-h'); if (hd) { hd.querySelectorAll('.dm-cfg').forEach((n) => n.remove()); if (!A) hd.insertBefore(btn('打开配置文件', () => ctx.toast('网页演示无法打开本机配置文件'), 'dm-cfg'), hd.querySelector('.demo-md-x')); } let nodes = [];
         try { nodes = fn(ctx, st, (jump) => draw(!jump)); } catch (e) { console.error(e); nodes = [h('div', 'dm-empty', null, '出错:' + e.message)]; }
         c.append(...nodes.flat(9).filter(Boolean));
         const view = after() && phone() ? st.mobile : 'both';

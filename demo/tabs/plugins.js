@@ -32,7 +32,7 @@
 .pg-btn[disabled]{opacity:.5;cursor:default}
 .pg-btn:active,.pg-sw:active,.pg-seg button:active,.pg-pill:active{transform:scale(.97)}
 .pg-q{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid ${B1};background:${L1};color:${T2};font:11px/1 inherit;cursor:pointer;padding:0;flex:none}
-.pg-ex{font-size:12px;color:${T2};margin:4px 0 6px;padding:6px 8px;border-left:3px solid ${B1};background:${L1};border-radius:0 6px 6px 0}
+.pg-ex{white-space:pre-wrap;font-size:12px;color:${T2};margin:4px 0 6px;padding:6px 8px;border-left:3px solid ${B1};background:${L1};border-radius:0 6px 6px 0}
 .pg-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid ${B1}}
 .pg-row:first-of-type{border-top:0}
 .pg-row .t{min-width:0;flex:1}.pg-row .t b{display:flex;align-items:center;gap:6px;font-size:13px}.pg-row .t span{display:block;font-size:12px;color:${T2}}
@@ -94,7 +94,7 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
     fate: { on: false, seg: 'checks', open: false, pts: 2, fail: 0, dice: '2d6', opts: {}, sens: 'mid', tone: 'bal', reveal: 'now', pauseScope: 'both', pauseSec: '18', multi: 2, help: {} },
     damper: { on: false, show: true, mode: 'rp', pace: 'std', r18: true, mvu: true, four: true, th: '0.72', ms: '2500', rule: '', help: {} },
     compass: { on: false, range: 'now', gen: false },
-    dir: { model: '', msgs: [], guides: [], chars: [], draft: '', ran: false, busy: false },
+    dir: { model: '', msgs: [], guides: [], chars: [], draft: '', ran: false, busy: false, chOpen: false, chEdit: null, chConf: '', chNote: '' },
   });
   function sw(on, fn, label) { return h('button', 'pg-sw', { type: 'button', role: 'switch', 'aria-checked': String(!!on), 'aria-label': label || '开关', onclick: fn }); }
   function seg(opts, val, fn) { return h('div', 'pg-seg', { role: 'group' }, opts.map(([v, l]) => h('button', val === v ? 'on' : '', { type: 'button', 'aria-pressed': String(val === v), onclick: () => fn(v) }, l))); }
@@ -102,17 +102,17 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
 
   // ================= 命运之骰 =================
   const FATE_NOTES = {
-    sens: '决定「什么时候该自动发起一次检定」的门槛，越高越少打扰、越低越积极。',
-    always: '开启后，只要你发送行动，本轮就一定投一次真骰。',
-    tone: '在所有检定目标值上加一个统一偏置，整体调故事的宽容度，不改角色能力加值。',
-    crush: '行动难度为「极易」或「容易」且能力稳压时，直接判为「⚡ 稳妥达成（免骰直通）」。',
-    duel: '识别到战斗挥砍、格挡、追击等正面交锋时，我方与对手各掷一组真骰对撞。',
-    blind: '察觉、侦查、识破谎言等感知型检定自动走「暗骰」，正文只写主观感受。',
-    link: '同一决策模型时，检定与阻尼器合并成单趟请求；真骰结果回写阻尼器配额。',
-    local: '未配决策模型时改用内置本地动词规则做粗略检定。',
-    seq: '每轮预掷 6 组真骰随主正文按顺位取用，零小模型 API 消耗。',
-    multi: '默认每回合仅裁定 1 项主检定；开启后一回合最多 2~3 次独立真骰裁定。',
-    pause: '检定失败或大失败时，先暂停正文发送，弹窗让你选「✦ 逆命重投 / 🔥 孤注一掷 / 接受命运」。',
+    sens: "决定「什么时候该自动发起一次检定」的门槛，越高越少打扰、越低越积极。",
+    always: "开启后，只要你在聊天框发送行动，本轮就一定投一次真骰，不再受「触发概率」门槛限制——适合想看骰子驱动每一段剧情的玩法。",
+    tone: "在所有检定目标值上加一个统一偏置，用来整体调故事的宽容度，不改角色能力加值。",
+    crush: "开启后，当行动难度为「极易」或「容易」，且角色能力加值 + 环境修正即便掷出最低骰面也稳跨目标值时，系统会直接判为「⚡ 稳妥达成（免骰直通）」。",
+    duel: "开启后，识别到战斗挥砍、格挡、追击、决斗等正面交锋行动时，我方与对手各掷一组真骰在 3D 舞台左右迎面对撞，按净差值 z 裁定胜负：",
+    blind: "开启后，察觉、侦查、识破谎言、微表情洞察这类感知型检定会自动走「暗骰」：正文只写角色主观能感知到的表象（「你总觉得他的笑有点用力」），不写骰点与成败结论，避免玩家读到「侦查 4 失败」就直接判断屋里没人。",
+    link: "开启后，若使用同一决策模型，本面板与「叙事阻尼器」的判定合并成单趟请求：一次调用同时拿到检定结果与阻尼器档位，省掉第二次往返的等待（关掉则各走各的）。",
+    local: "开启后，在纯离线环境、或暂时不想消耗 API Key 时，改用内置的本地动词规则做粗略检定：从玩家输入里提取动作动词与技能名做关键词匹配，命中即按该技能加值掷骰；匹配不上或语义模糊时直接跳过，绝不硬编结果。",
+    seq: "未配置决策模型且未开本地关键词兜底时生效：每轮发送行动前用密码学真随机预掷 6 组（①~⑥）骰点注入上下文，由主模型仅在遇到不确定性或连续事件时按顺序取骰并在末尾静默回传标记。",
+    multi: "开启后，当玩家一条输入里同时干了多件事（如“边稳住守卫边偷钥匙顺便听动静”），或剧情展开中突发次生危机时，系统可在一回合内完成最多 2~3 次独立真骰裁定。",
+    pause: "开启后，检定结果一落定为失败或大失败，就把这一轮的正文请求按住，先弹窗问你怎么处理：掷骰面板里那颗失败骰已经看得见，但字还没开始写。",
   };
   function renderFate(root, ctx) {
     const P = ns(ctx), S = P.fate, after = ctx.isAfter();
@@ -143,7 +143,7 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
       kids.push(notice);
       const pts = S.pts;
       const c2 = h('div', 'pg-card', null, h('h4', '', null, h('span', '', null, '✦ 命运点与逆命重投 ', qmark(S, 'fp', rr)), h('small', '', null, `当前可用 ${pts}/3 点`)));
-      if (S.help.fp) c2.append(h('div', 'pg-ex', null, '每局开局自带 2 点命运点（上限 3 点）。✦ 逆命重投耗 1 点无惩罚重掷；🔥 孤注一掷不耗点但失败恶化为大失败。不重投认栽才会回充。'));
+      if (S.help.fp) c2.append(h('div', 'pg-ex', null, "方式一【✦ 逆命重投（耗 1 点命运点）】：每局开局自带 2 点命运点（上限 3 点）。消耗 1 点即可无任何额外惩罚重掷一次真骰，适合关键剧情稳妥改命。\n方式二【🔥 孤注一掷（耗 0 点，高危搏命）】：当命运点用光，或你想省下命运点留给决战时，仍可强行搏命重投 1 次——但代价极重：① 若重投仍失败，普通失败将【强制恶化升级为大失败】并收紧叙事阻尼器配额；② 就算重投逆转成功，最高封顶为普通【成功】（不出无伤大成功），且系统会向正文强制注入挂彩负伤、体力/魔力透支或暴露行踪的实质代价！\n命运点怎么恢复（厄运回充）？只有当你【不重投、坦然接受坏结果落盘结算】时才会回充：接受 1 次「大失败」立刻恢复 +1 点；或累计接受 2 次普通「失败」自动恢复 +1 点（最多存满 3 点）。"));
       const inner = h('div', 'pg-card warn', null, h('div', '', null, '当前可用命运点（每局初始 2 点 · 上限 3 点）'),
         h('div', 'pg-stars', null, [0, 1, 2].map((i) => h('span', 'pg-star' + (i < pts ? ' on' : ''), null, i < pts ? '✦' : '✧')), h('span', 'pg-big', null, `${pts} / 3`)),
         h('div', '', null, pts > 0 ? `✨ 可用 ${pts} 次无惩罚逆命重投 · 请在下方「当前最新回合操作」点按钮触发` : '🔥 命运点已耗尽：本轮若需重投，请点击高风险「孤注一掷」'),
@@ -153,14 +153,11 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
       c2.append(inner); kids.push(c2);
       kids.push(h('div', 'pg-card', null, h('h4', '', null, '🎯 当前最新回合操作'),
         h('div', 'pg-sub', null, '发送一条行动消息触发检定后，若未达成功，将在此出现「✦ 逆命重投 / 🔥 孤注一掷」操作按钮。'),
-        h('div', '', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-          h('button', 'pg-btn p', { type: 'button', onclick: () => { if (S.pts > 0) { S.pts--; ctx.toast('✦ 已消耗 1 点命运点(示例,未真实掷骰)'); } else ctx.toast('命运点已耗尽'); rr(); } }, '✦ 逆命重投'),
-          h('button', 'pg-btn', { type: 'button', onclick: () => { S.fail = Math.min(2, S.fail + 1); if (S.fail >= 2) { S.fail = 0; S.pts = Math.min(3, S.pts + 1); ctx.toast('累计 2 次失败 → 回充 +1 ✦'); } rr(); } }, '认栽 · 接受失败')),
         h('details', '', { style: { marginTop: '10px' } }, h('summary', '', { style: { cursor: 'pointer', minHeight: after ? '44px' : '', display: 'flex', alignItems: 'center' } }, '📖 锁骰与重投规则说明'),
           h('div', 'pg-sub', null, '• 锁骰防刷：未改行动直接点「重新生成正文」必锁原骰；仅【最新楼层 · 非暗骰 · 首次未成功】开放 1 次重投，认栽吃瘪才能攒回命运点。'),
           h('div', 'pg-sub', null, '• 两种改命：耗 1 点命运点可无惩罚「逆命重投」；0 点「孤注一掷」若败强制恶化为大失败，就算翻盘也封顶普通成功且正文必写挂彩代价。'))));
       const auto = h('div', 'pg-card', null, h('h4', '', null, h('span', '', null, '⚡ 自动行动检定 ', qmark(S, 'auto', rr)), h('small', '', null, '发送前定难并投掷真骰')));
-      if (S.help.auto) auto.append(h('div', 'pg-ex', null, '发送行动后，决策模型评估不确定性并裁定 5 档难度（极难 / 困难 / 普通 / 容易 / 极易），再由密码学真随机数投骰。关闭后正文照常生成，没有骰子。'));
+      if (S.help.auto) auto.append(h('div', 'pg-ex', null, "随后由密码学真随机数投骰，把骰面、总计、档位结论注入本轮上下文，再交还给宿主继续生成正文——整个过程不额外消耗一次主模型对话轮次。\n模型会结合【角色卡/玩家人设 + 启用世界书 + 当前 MVU 变量 + 近期正文】实时评定主角在该行动上的能力加减值（−2 ~ +3），并按处境裁定 5 档难度（极难 / 困难 / 普通 / 容易 / 极易）——无需任何手填技能表。"));
       auto.append(h('div', 'pg-row', null, h('div', 't', null, h('b', '', null, '自动行动检定'), h('span', '', null, '发送行动前毫秒定难并投掷密码学真骰，不额外占用对话轮次')), sw(O('auto', true), set('auto'), '自动行动检定')));
       auto.append(h('div', 'pg-sub', null, '🎲 检定骰制'), seg([['2d6', '2d6'], ['d10', 'd10'], ['d20', 'd20'], ['d100', 'd100']], S.dice, (v) => { S.dice = v; rr(); }));
       auto.append(h('div', 'pg-sub', null, '🤖 AI 动态角色能力画像：尚未建档'), h('button', 'pg-btn', { type: 'button', onclick: () => ctx.stub('从本局设定与正文重新提取') }, '✨ 从本局设定与正文重新提取'));
@@ -188,15 +185,15 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
 
   // ================= 叙事阻尼器 =================
   const DAMP_NOTES = {
-    show: '开启（默认）后，每轮回复楼层顶部会展示一枚紧凑的裁定状态胶囊。关闭后仅隐藏楼层界面的胶囊，后台裁定照常执行。',
-    mode: '角色扮演（默认）：你只控制自己的角色；写作 · 上帝视角：允许你替任意角色落笔，仅拦截与既定设定矛盾的吃书。',
-    pace: '标准拉扯：常规推进单轮上限 ±5、突破 ±12；慢热严苛：常规 ±3、突破 ±8，阈值再收紧 0.08。',
-    r18: '开启（默认）后，发往云端决策模型的临时评估副本会自动脱敏，保留原文给主写作模型。',
-    mvu: '开启（默认）后，后台结算层把变量写回楼层前按本轮裁定档位限制好感/防线单轮涨跌。',
-    four: '开启（默认）后，无 MVU 变量表的普通卡自动维护 信任 / 防线 / 张力 / 筹码 四维状态，支持回退。',
-    th: '触发裁定干预的概率门槛，范围 0.50–0.95，默认 0.72；越低越严格。',
-    ms: '单次决策请求允许等待的最长时间，范围 300–30000 毫秒，默认 2500；超时静默放行，不阻塞正文。',
-    rule: '可选补充规则（最多 2000 字），随状态快照一同发给决策模型，留空使用内置通用规则。',
+    show: "关闭后仅隐藏楼层界面的状态胶囊，后台裁定与数值钳制仍按配置照常执行，适合偏好纯净阅读界面的玩家。",
+    mode: "角色扮演（默认）：系统认定你只控制自己的角色。你可以自由描写主角的动作、语言、心理与尝试，但如果直接替 NPC 落笔情绪崩溃/立刻屈服、无依据篡改既有事实，或调用角色不可能知道的场外情报（天眼），会被判为越权并剥离结果，交由主模型按当前好感与防线自然演绎。",
+    pace: "标准拉扯（推荐）：适合绝大多数恋爱、拉扯、NTR 与剧情向游玩。常规推进单轮上限 ±5，铺陈充分达成突破时上限 ±12；判定阈值按下方设定原值执行。",
+    r18: "开启（默认）后，发往云端决策模型的「临时评估副本」会自动将露骨词汇映射为中性强度等级标签，防止触发云端决策接口的内容安全拦截；发给主写作模型的提示词始终保留 100% 完整原文，不影响正文尺度。",
+    mvu: "开启（默认）后，当人物卡自带 MVU（变量更新）系统时，后台结算层在把变量写回楼层之前，会按本轮裁定配额（反弹 / 冻结 / 微调 / 突破）限制好感、信任、沦陷、防线等关系与情绪指标的单轮跳变幅度。",
+    four: "开启（默认）后，当游玩的人物卡没有自带 MVU 变量表时，引擎会自动为该对话维护一套轻量的四维惯性状态锚点（0–100）：亲密信任、心理防线、情绪张力与筹码深度。",
+    th: "触发裁定干预的概率门槛，可调范围 0.50–0.95，默认 0.72；数值越低把关越严格，数值越高越宽松。",
+    ms: "单次决策请求允许等待的最长时间，可调范围 300–30000 毫秒，默认 2500 毫秒（2.5 秒）。",
+    rule: "可选补充规则（最多 2000 字），每轮会随状态快照一同发给决策模型，一般留空使用内置通用规则即可。",
   };
   function renderDamper(root, ctx) {
     const S = ns(ctx).damper, rr = () => ctx.rerender(), after = ctx.isAfter();
@@ -206,10 +203,10 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
     const clamp = (key, lo, hi, def, int) => (e) => { let v = parseFloat(e.target.value); if (isNaN(v)) { ctx.toast('请填写数字'); v = def; } v = Math.min(hi, Math.max(lo, v)); S[key] = int ? String(Math.round(v)) : String(v); ctx.toast('已保存'); rr(); };
     const kids = [];
     kids.push(h('div', 'pg-head', null, h('h3', '', null, '⚖️ 叙事阻尼器', qmark(S, 'about', rr)), sw(S.on, () => { S.on = !S.on; rr(); }, '启用叙事阻尼器'), h('span', 'pg-st', null, S.on ? '已开启' : '已关闭')));
-    if (S.help.about) kids.push(h('div', 'pg-ex', null, '通用「防口胡与状态惯性」引擎：每轮正文生成前，轻量决策模型识别「替 NPC 强行落笔反应 / 无依据篡改事实」并限制数值涨跌。顶栏总开关控制是否介入正文。'));
+    if (S.help.about) kids.push(h('div', 'pg-ex', null, "叙事阻尼器是通用「防口胡与状态惯性」引擎：每轮正文生成前，轻量决策模型会结合当前 MVU 变量（或内置四维惯性状态）与剧情上下文并发评估你的行动意图。"));
     kids.push(h('div', 'pg-sub', null, `跟随全局默认（${S.on ? '已开启' : '已关闭'}）· 切换后只记住本局`));
     const c = h('div', 'pg-card', null, h('h4', '', null, h('span', '', null, '⚙️ 裁定与惯性设置 ', qmark(S, 'cfg', rr)), h('small', '', null, '改动即时生效 · 自动保存')));
-    if (S.help.cfg) c.append(h('div', 'pg-ex', null, '每项标题右侧的 ? 可展开详细说明，点「收起」或 × 即可折叠。'));
+    if (S.help.cfg) c.append(h('div', 'pg-ex', null, "每项标题右侧的 ? 可展开详细说明，点「收起」或 × 即可折叠，保持侧栏清爽单列布局。"));
     c.append(trow('show', '在对话楼层显示裁定结果', '默认开启：在每轮回复顶部展示状态胶囊与钳制摘要'));
     c.append(h('div', 'pg-sub', null, '判定模式', qmark(S, 'mode', rr)), ex('mode'), seg([['rp', '角色扮演'], ['god', '写作 · 上帝视角']], S.mode, (v) => { S.mode = v; rr(); }),
       h('div', 'pg-sub', null, S.mode === 'rp' ? '当前：你只控制主角，替 NPC 落笔反应或调用场外情报会被剥离' : '当前：可为任意角色落笔与切镜头，仅拦截与既定设定矛盾的吃书'));
@@ -243,15 +240,23 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
         h('div', 'pg-sub', null, '开启后，剧情罗盘会结合人物卡、当前剧情与未触发的世界书暗线，为您推演今期 / 中期 / 长期多路线分支方向，并支持点亮导向、脑暴讨论与一键分叉试玩。'),
         h('button', 'pg-btn p', { type: 'button', onclick: () => { S.on = true; rr(); } }, '开启剧情罗盘')));
     } else {
-      kids.push(h('div', 'pg-sub', null, S.gen ? '状态：已推演（示例数据）' : '状态：已开启，尚未推演'));
-      kids.push(seg([['now', '今期'], ['mid', '中期'], ['long', '长期'], ['brain', '脑暴'], ['book', '拆书']], S.range, (v) => { S.range = v; rr(); }));
-      if (S.range === 'brain') {
-        kids.push(h('div', 'pg-chips', null, ['🔍 挖掘未触发暗线', '⚡ 加一个冲突反转', '🎭 探讨角色真实动机', '🗝️ 设计破局契机', '🎭 给反派加反制', '🔥 压缩为1轮爆发', '🪝 埋中期伏笔', '🔀 改和解分支'].map((t) => h('button', 'pg-chip', { type: 'button', onclick: () => ctx.stub('脑暴: ' + t) }, t))));
-      } else if (S.range === 'book') {
-        kids.push(h('div', 'pg-card', null, h('h4', '', null, '小说拆书'), h('div', 'pg-sub', null, '拆解段数：单段 (~0.8万字) / 4段 (~3.2万字) / 10段 (~8万字) / 连拆全书'), h('button', 'pg-btn', { type: 'button', onclick: () => ctx.stub('小说拆书(需上传文件与模型)') }, '选择小说文件')));
+      kids.push(h('div', 'pg-sub', null, S.gen ? '状态：已开启（基于第 1 轮）' : '状态：已开启，尚未推演'));
+      const PG = S.pg || 'route';
+      kids.push(seg([['route', '路线'], ['brain', '脑爆'], ['novel', '小说'], ['set', '设置']], PG, (v) => { S.pg = v; rr(); }));
+      if (PG === 'brain') {
+        kids.push(h('div', 'pg-chips', null, ['🔍 挖掘未触发暗线', '⚡ 加一个冲突反转', '🎭 探讨角色真实动机', '🗝️ 设计破局契机', '🎭 给反派加反制', '🔥 压缩为1轮爆发', '🪝 埋中期伏笔', '🔀 改和解分支'].map((t) => h('button', 'pg-chip', { type: 'button', onclick: () => ctx.stub('脑爆: ' + t) }, t))));
+      } else if (PG === 'novel') {
+        kids.push(h('div', 'pg-card', null, h('h4', '', null, '小说参考'), h('div', 'pg-sub', null, '全局叙事骨架库暂无参考小说。'), h('div', 'pg-sub', null, '拆书规模：'),
+          seg([['1', '单段 (~0.8万字)'], ['4', '4段 (~3.2万字)'], ['10', '10段 (~8万字)']], S.scale || '1', (v) => { S.scale = v; rr(); }),
+          h('div', '', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, h('button', 'pg-btn', { type: 'button', onclick: () => ctx.stub('从剧本库拆书(需模型)') }, '+ 从剧本库拆书'), h('button', 'pg-btn', { type: 'button', onclick: () => ctx.stub('粘贴小说片段拆书(需模型)') }, '+ 粘贴小说片段'))));
+      } else if (PG === 'set') {
+        kids.push(h('div', 'pg-card', null, h('h4', '', null, '⚙️ 推演与引导设置'), h('div', 'pg-sub', null, '今期 / 中期 / 长期每个跨度最多保留与推演 N 条剧情规划（范围 1–10，默认 4）'),
+          h('input', 'pg-in s', { type: 'number', min: 1, max: 10, value: S.cap || 4, 'aria-label': '每跨度路线条数', onchange: (e) => { S.cap = Math.min(10, Math.max(1, parseInt(e.target.value, 10) || 4)); rr(); } }),
+          h('div', 'pg-sub', { style: { marginTop: '8px' } }, '🤖 推演模型设置：全局设置，所有对话共用')));
       } else {
-        kids.push(h('button', 'pg-btn p', { type: 'button', onclick: () => { ctx.stub('全层推演(真实模型调用)'); S.gen = true; rr(); } }, S.gen ? '重试推演' : '全层推演'));
-        if (S.gen) (ROUTES[S.range] || []).forEach(([t, d, tag]) => kids.push(h('div', 'pg-route', null, h('b', '', null, t, h('span', 'pg-tag', { style: { marginLeft: '6px' } }, tag)), h('div', 'pg-sub', null, d), h('button', 'pg-btn', { type: 'button', onclick: () => ctx.toast('已点亮导向: ' + t) }, '应用'))));
+        kids.push(h('button', 'pg-btn p', { type: 'button', onclick: () => { ctx.stub('✦ 推演多路线(真实模型调用)'); S.gen = true; rr(); } }, S.gen ? '重试推演' : '✦ 推演多路线'));
+        kids.push(seg([['now', '今期'], ['mid', '中期'], ['long', '长期']], S.range === 'mid' || S.range === 'long' ? S.range : 'now', (v) => { S.range = v; rr(); }));
+        if (S.gen) (ROUTES[S.range === 'mid' || S.range === 'long' ? S.range : 'now'] || []).forEach(([t, d, tag]) => kids.push(h('div', 'pg-route', null, h('b', '', null, t, h('span', 'pg-tag', { style: { marginLeft: '6px' } }, tag)), h('div', 'pg-sub', null, d), h('button', 'pg-btn' + ((S.lit || {})[t] ? ' p' : ''), { type: 'button', onclick: () => { S.lit = S.lit || {}; S.lit[t] = !S.lit[t]; rr(); } }, (S.lit || {})[t] ? '✓ 已点亮（取消）' : '点亮'))));
       }
     }
     root.append(h('div', 'pg', null, ...kids));
@@ -260,9 +265,9 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
   // ================= 侧边导演 =================
   const MODELS = ['gemini-2.5-pro', 'gpt-4.1', 'claude-sonnet-4.5', 'deepseek-chat'];
   const PROMPTS = {
-    plot: '和我商量接下来几轮的剧情走向：有哪些冲突、伏笔值得推进？',
-    pace: '和我商量接下来几轮怎么调整节奏。看看哪些发展该加快，哪些该放慢，以及铺垫与阻力怎么安排。',
-    char: '请为本局设计一位重要人物，并同步写入本局世界书。',
+    plot: "结合当前局势和已有目标，和我讨论接下来几轮的剧情。给我几个可选走向，说说各自的切入点、可能的冲突，以及可以回收的伏笔。",
+    pace: "和我商量接下来几轮怎么调整节奏。看看哪些发展该加快，哪些该放慢，以及需要留多少铺垫、阻力和角色反应空间。",
+    char: "根据当前剧情和已有设定，为本局需要补充或新登场的重要人物设计完整档案，并保存到本局世界书。先查阅本局世界书和已有人物档案，已有完整设定的直接复用；新设计或修订的人物补全身份、性格、外貌（含日常穿着）、说话方式和剧情作用五项。",
   };
   function renderDirector(root, ctx) {
     const S = ns(ctx).dir, rr = () => ctx.rerender(), after = ctx.isAfter();
@@ -278,7 +283,7 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
       S.msgs.push({ u: true, t }); S.draft = ''; S.busy = true; rr();
       setTimeout(() => {
         let r = '我看了最近几轮的正文。建议：先让冲突在下一轮自然升温，不要急着揭晓真相；把那条未触发的暗线作为中期伏笔，下一轮 Guide 可以写「保留角色自主反应，关系渐进变化」。要我把它排进待用 Guide 吗？';
-        if (/人物|人物设计/.test(t)) { S.chars.push({ name: '青灯客', role: '剧情作用：为主角提供不可信的情报来源' }); r = '已设计人物档案「青灯客」，并同步写入本局世界书（非常驻条目）。可在「人物档案」中查看与编辑。'; }
+        if (/人物|人物设计/.test(t)) { if (!S.chars.some((c) => c.name === '青灯客')) S.chars.push({ name: '青灯客', aliases: ['老沈'], identity: '夜市里专卖旧消息的游商', personality: '圆滑多疑，嘴上从不吃亏，对承诺格外谨慎', appearance: '瘦高，常披一件洗得发白的青布长衫，手里提一盏旧灯笼', speechStyle: '语速慢，爱用反问，喜欢把关键信息藏在玩笑里', narrativeRole: '为主角提供真假难辨的情报，并在中期牵出暗线' }); S.chNote = '已写入世界书：青灯客'; r = '已设计人物档案「青灯客」，并同步写入本局世界书。可在「人物档案」中查看与编辑。（示例文本，未调用真实模型）'; }
         else if (/节奏/.test(t)) r = '节奏建议：第 1–2 轮放慢，铺垫环境与关系；第 3 轮加一次小阻力；第 4 轮再给出推进窗口。已整理为 Guide，可在「Guide」中查看。';
         if (/Guide|节奏|剧情/.test(t) && !/人物/.test(t)) S.guides.push(r.slice(0, 28) + '…');
         S.msgs.push({ t: r }); S.busy = false; S.ran = true; ctx.toast('导演回复为示例文本(未调用真实模型)'); rr();
@@ -287,16 +292,48 @@ body.demo-after .pg-card.sum{display:flex;align-items:center;justify-content:spa
     send.onclick = doSend;
     ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); doSend(); } };
     const pill = (label, fn, dis) => h('button', 'pg-pill', { type: 'button', onclick: fn, disabled: !!dis }, label);
+    const ctaV = (v, a) => { const t = h('textarea', 'pg-ta', a); t.value = v; return t; };
+    const CF = [['identity', '身份'], ['personality', '性格'], ['appearance', '外貌'], ['speechStyle', '说话方式'], ['narrativeRole', '剧情作用']];
+    const chPanel = () => {
+      const E = S.chEdit; const ready = E && CF.every(([k]) => String(E[k] || '').trim());
+      const items = S.chars.map((c) => {
+        const d = h('details', 'pg-route', E && E.name === c.name || S.chConf === c.name ? { open: true } : null, h('summary', '', { style: { cursor: 'pointer', minHeight: after ? '44px' : '' } }, h('b', '', { style: { display: 'inline' } }, c.name), c.identity ? h('span', 'pg-st', { style: { marginLeft: '8px' } }, c.identity) : NIL()));
+        if (E && E.name === c.name) {
+          d.append(h('div', '', null,
+            h('label', '', { style: { display: 'block', margin: '6px 0' } }, h('span', 'pg-sub', null, '别名（选填，用顿号或逗号分隔）'), h('input', 'pg-in', { value: E.aliases, placeholder: '例如：青灯客、老沈', 'aria-label': c.name + '的别名', oninput: (e) => { E.aliases = e.target.value; } })),
+            CF.map(([k, l]) => h('label', '', { style: { display: 'block', margin: '6px 0' } }, h('span', 'pg-sub', null, l), ctaV(E[k], { rows: 2, maxlength: 4000, style: { minHeight: '56px' }, 'aria-label': c.name + '的' + l, oninput: (e) => { E[k] = e.target.value; const sv = d.querySelector('[data-save]'); if (sv) sv.disabled = !CF.every(([kk]) => String(E[kk] || '').trim()); } }))),
+            h('div', '', { style: { display: 'flex', gap: '8px' } },
+              h('button', 'pg-btn p', { type: 'button', 'data-save': '1', disabled: !ready, onclick: () => { Object.assign(c, E, { aliases: String(E.aliases).split(/[、,，]/).map((x) => x.trim()).filter(Boolean) }); delete c.role; S.chEdit = null; S.chNote = '已保存「' + c.name + '」并同步本局世界书。'; rr(); } }, '保存修改'),
+              h('button', 'pg-btn', { type: 'button', onclick: () => { S.chEdit = null; rr(); } }, '取消'))));
+        } else {
+          const dl = h('dl', '', { style: { margin: '6px 0' } });
+          if (c.aliases && c.aliases.length) dl.append(h('dt', 'pg-sub', null, '别名'), h('dd', '', { style: { margin: '0 0 6px' } }, c.aliases.join('、')));
+          CF.forEach(([k, l]) => { if (c[k]) dl.append(h('dt', 'pg-sub', null, l), h('dd', '', { style: { margin: '0 0 6px' } }, c[k])); });
+          d.append(dl);
+          if (S.chConf === c.name) d.append(h('div', '', { role: 'group', 'aria-label': '确认删除人物档案' }, h('p', 'pg-sub', null, '删除档案会移除本局自动生成且未被手动修改的世界书条目。'),
+            h('div', '', { style: { display: 'flex', gap: '8px' } }, h('button', 'pg-btn', { type: 'button', onclick: () => { S.chConf = ''; rr(); } }, '取消'),
+              h('button', 'pg-btn p', { type: 'button', onclick: () => { S.chars = S.chars.filter((x) => x !== c); S.chConf = ''; S.chEdit = null; S.chNote = '档案已删除。'; rr(); } }, '确认删除'))));
+          else d.append(h('div', '', { style: { display: 'flex', gap: '8px' } },
+            h('button', 'pg-btn', { type: 'button', onclick: () => { S.chConf = ''; S.chEdit = { name: c.name, aliases: (c.aliases || []).join('、'), identity: c.identity || '', personality: c.personality || '', appearance: c.appearance || '', speechStyle: c.speechStyle || '', narrativeRole: c.narrativeRole || '' }; rr(); } }, '编辑'),
+            h('button', 'pg-btn', { type: 'button', onclick: () => { S.chEdit = null; S.chConf = c.name; rr(); } }, '删除')));
+        }
+        return d;
+      });
+      return h('div', 'pg-card', { role: 'region', 'aria-label': '人物档案', style: { maxHeight: '55%', overflow: 'auto', flex: 'none' } },
+        h('h4', '', null, h('span', '', null, '人物档案 ', h('small', '', null, `${S.chars.length} 份`)), h('button', 'pg-btn', { type: 'button', onclick: () => { S.chNote = ''; rr(); } }, '刷新')),
+        S.chNote ? h('p', 'pg-sub', { role: 'status' }, S.chNote) : NIL(),
+        S.chars.length ? h('div', '', null, items) : h('p', 'pg-sub', null, '本局还没有人物档案。点击下方「人物设计」让导演生成。'));
+    };
     const listModal = (title, items, empty) => ctx.modal({ title, size: 'sm', body: (el) => { el.append(items.length ? h('div', '', null, items.map((x, i) => h('div', 'pg-route', null, `${i + 1}. ${x}`))) : h('div', 'pg-sub', null, empty)); } });
     const pills = h('div', 'pg-pills', null,
-      pill('Guide', () => listModal('Guide 队列', S.guides, '待用 Guide 为空。')),
-      pill('人物档案', () => listModal('人物档案', S.chars.map((c) => `${c.name} — ${c.role}`), '本局还没有人物档案。点击下方「人物设计」让导演生成。')),
+      pill('Guide', () => { S.chOpen = false; listModal('Guide 队列', S.guides, '队列为空，下一轮不会注入 Guide。'); }),
+      pill(S.chars.length ? `人物档案 (${S.chars.length})` : '人物档案', () => { S.chOpen = !S.chOpen; S.chNote = ''; rr(); }),
       pill('查看轨迹', () => ctx.stub('查看子代理轨迹'), !S.ran),
       pill('重开对话', async () => { if (await ctx.confirm('重开对话将清空本局导演对话和 Guide 队列,保留已生成正文与模型选择。')) { S.msgs = []; S.guides = []; S.ran = false; rr(); } }),
       pill('讨论后续剧情', fill('plot')), pill('调控剧情节奏', fill('pace')), pill('人物设计', fill('char')));
     let mh; const pick = h('button', 'pg-btn', { type: 'button', onclick: () => { mh = ctx.modal({ title: '侧边导演模型', size: 'sm', body: (el, m) => { el.append(h('div', '', null, MODELS.map((m2) => h('button', 'pg-pill', { type: 'button', style: { display: 'block', width: '100%', margin: '6px 0', textAlign: 'left' }, onclick: () => { S.model = m2; mh && mh.close(); rr(); } }, (S.model === m2 ? '✓ ' : '') + m2)))); } }); } }, S.model || '选择导演模型');
     const bar = h('div', 'bar', null, pick, send);
-    root.append(h('div', 'pg-dir', null, msgs, S.model ? NIL() : h('div', 'pg-sub', null, '请先选择侧边导演的模型。'), pills, h('div', 'pg-compose', null, ta, bar)));
+    root.append(h('div', 'pg-dir', null, msgs, S.model ? NIL() : h('div', 'pg-sub', null, '请先选择侧边导演的模型。'), S.chOpen ? chPanel() : NIL(), pills, h('div', 'pg-compose', null, ta, bar)));
     if (S.busy) msgs.append(h('div', 'pg-m', null, '导演正在回复…'));
     msgs.scrollTop = msgs.scrollHeight;
   }

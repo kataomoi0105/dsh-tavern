@@ -105,7 +105,7 @@
     wrap.append(h('div', 'dsh-tavern-preset-list',
       h('div', 'dsh-tavern-preset-selector', h('span', 'dsh-tavern-preset-selector-label', '新游戏默认预设'),
         h('div', 'dsh-tavern-preset-selector-controls', sel(s.activePresetPath, [['', '不使用酒馆预设（默认）']].concat(s.presets.map(p => [p.path, p.title])), selectPreset, '新游戏默认预设'),
-          btn(after ? '修改' : '修改当前预设', '', () => { s.detailPath = s.activePresetPath; ctx.rerender(); }, { disabled: !active }))),
+          btn(after ? '编辑' : '编辑当前预设', '', () => { s.detailPath = s.activePresetPath; ctx.rerender(); }, { disabled: !active }))),
       after ? null : h('details', 'dsh-tavern-preset-summary dsh-tavern-external-preset-notice dsh-tavern-help',
         h('summary', null, h('strong', null, active ? '当前预设：' + active.title : '当前使用内置设置')),
         h('p', 'dsh-tavern-preset-warning', h('strong', null, '使用建议：'), '一般用内置设置就够了。想改文风或写法，可以在卡片模式里让 Agent 修改人物卡，也可以在游玩时用 Guide 告诉它你的要求。酒馆预设也会影响模型怎么写，使用前先看看里面写了什么。'),

@@ -120,7 +120,7 @@ body.demo-after .dm-empty{padding:24px;text-align:center;color:var(--dsh-ui-text
         const d = h('details', 'dsh-tavern-memory-entry', { open: M.openId === e.id || null, ontoggle: (ev) => { M.openId = ev.target.open ? e.id : null; } },
           h('summary', '', null, e.title + ' · ' + (e.scope === 'shared' ? '通用' : '当前卡片'), after ? h('span', 'dm-pill', { style: { marginLeft: '8px' } }, STATUS[r.status]) : null),
           after ? null : h('p', '', null, STATUS[r.status]),
-          [['问题', 'problem'], ['尝试', 'attempts'], ['修复方法', 'solution'], ['验证依据', 'evidence']].map(([l, k]) => r[k] ? h('p', '', null, h('strong', '', null, l + ':'), r[k]) : null),
+          [['问题', 'problem'], ['尝试', 'attempts'], ['修复方法', 'solution'], ['验证依据', 'evidence']].map(([l, k]) => r[k] ? h('p', '', null, h('strong', '', null, l + '：'), r[k]) : null),
           h('div', 'dsh-tavern-memory-actions', null, btn('修改', () => { M.draft = Object.assign({}, r, { id: e.id, scope: e.scope, title: e.title }); rr(); }),
             btn('删除', async () => { if (await ctx.confirm('删除这条改卡经验?\n删除后不再检索或用于改卡,底层记录仍保留。')) { M.experiences = M.experiences.filter((x) => x.id !== e.id); rr(); } }, { danger: true })));
         wrap.append(d);

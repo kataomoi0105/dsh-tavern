@@ -30,6 +30,14 @@
 .stg-card h4{margin:0 0 10px;font-size:15px}
 .stg-card .r{padding:8px 0;border-bottom:1px solid #fff1;font-size:13px;line-height:1.5}.stg-card .r small{opacity:.6;display:block}
 .stg-card button.m{display:block;width:100%;text-align:left;background:#fff1;border:0;border-radius:8px;padding:12px;margin-top:6px}
+.rb-card{width:min(92vw,560px)}
+.rb-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rb-head h4{margin:0}
+.rb-x{background:none;border:0;font-size:20px;line-height:1;width:30px;height:30px;border-radius:6px}.rb-x:hover{background:#fff2}
+.rb-help{position:relative;width:18px;height:18px;border:1px solid #fff6;border-radius:50%;font-size:11px;display:inline-flex;align-items:center;justify-content:center;opacity:.8;cursor:help}
+.rb-tip{display:none;position:absolute;left:0;top:24px;z-index:5;width:220px;background:#000d;padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.6;flex-direction:column}.rb-help:hover .rb-tip,.rb-help:focus .rb-tip{display:flex}
+.rb-div{font-size:12px;opacity:.65;letter-spacing:.1em;margin:12px 0 4px;border-bottom:1px solid #fff2;padding-bottom:3px}
+.rb-row{padding:6px 4px;font-size:13px;line-height:1.6;display:flex;gap:8px;border-radius:6px}.rb-row b{flex:none;color:#e9b8c6;font-weight:500}.rb-row.cur{cursor:pointer}.rb-row.cur:hover{background:#fff1}.rb-row.here{background:#fff2}
+.rb-pl{opacity:.75;border-left:2px solid #fff4;padding-left:8px}
 .stg-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;background:#000a;padding:4px 12px;border-radius:12px;z-index:4}
 @media (max-width:760px){.stg-keys{display:none}.stg-ov .stg-box{padding:10px 16px 44px;left:2%;right:2%;max-height:45%}.stg-txt{max-height:calc(45vh - 110px)}.stg-pg{left:16px;bottom:14px}.stg-ic{bottom:5px;right:8px}.stg-ov .stg-box:after{content:'';position:absolute;left:12px;right:12px;bottom:40px;border-top:1px solid #fff1}}
 @media (max-height:480px){.stg-ov .stg-box{min-height:30%;max-height:52%;padding:8px 16px 36px}.stg-txt{min-height:3.4em;max-height:calc(52vh - 70px)}.stg-fig{bottom:30%;transform:translateX(-50%) scale(.55);transform-origin:bottom}}
@@ -464,7 +472,7 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
       const hb = $('div', 'dcb-head', null, $('span', 't', null, sess.name), $('button', null, { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, ico('full')),
         $('span', 'dc-sub', null, $('button', null, { onclick: () => { st.sub = !st.sub; rr(); } }, ico('agent'), '子代理'), st.sub ? $('div', 'dc-menu', null, subItems.map(x => $('button', null, { onclick: () => { st.sub = false; ctx.toast(x); rr(); } }, x))) : null),
         $('span', 'dc-sp'), $('button', 'dc-btn dc-stg', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'), $('span', 'dc-sub', { style: { position: 'relative' } }, $('button', null, { title: '更多', onclick: () => { st.hm = !st.hm; rr(); } }, ico('more')),
-          st.hm ? $('div', 'dc-menu', { style: { left: 'auto', right: 0 } }, [['酒馆状态', () => ctx.openTab('status')], ['导出对话', () => ctx.stub('导出对话')]].map(([l, f]) => $('button', null, { onclick: () => { st.hm = false; f(); rr(); } }, l))) : null));
+          st.hm ? $('div', 'dc-menu', { style: { left: 'auto', right: 0 } }, [['存档', () => ctx.stub('导出存档')], ['日志（用于排查错误）', () => ctx.stub('导出日志')], ['故事正文', () => ctx.stub('导出故事正文')], ['SillyTavern 聊天记录（.jsonl）', () => ctx.stub('导出 SillyTavern 记录')]].map(([l, f]) => $('button', null, { onclick: () => { st.hm = false; f(); rr(); } }, l))) : null));
       el.append(hb);
     } else el.append($('div', 'dc-head', null,
       $('span', 'dc-title', null, st.noSession ? '未选择对局' : sess.name), st.noSession ? null : $('span', 'dc-sep dc-hide-m', null, '/'),
@@ -522,12 +530,20 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
         ? $('div', null, null, $('textarea', 'dc-edit', { id: 'dc-ed' + idx }, m.text), $('div', 'dc-macts', null, act('保存', () => { m.text = document.getElementById('dc-ed' + idx).value; m.editing = false; rr(); }), act('取消', () => { m.editing = false; rr(); })))
         : $('div', 'dc-prose', null, m.text.split(/\n+/).map(p => $('p', null, { html: esc(p) })));
       const last = idx === st.msgs.length - 1;
+      const nv = Object.keys(ctx.data.variables || {}).length, rt = '变量已更新 · ' + nv + ' 项（点击查看详情）';
+      const receipt = ibtn('sliders', rt, () => receiptDialog(floorNo(idx), nv));
+      const menuItems = last ? [['编辑正文', () => { m.editing = true; }], ['回退本轮', () => rollback(Math.max(0, idx - 1))]] : [['编辑正文', () => { m.editing = true; }], ['回退到这一轮', () => rollback(idx)]];
       return $('div', null, null, $('div', 'dcb-floor', { style: { padding: 0 } }, $('b', null, { style: { fontWeight: 500 } }, '第 ' + floorNo(idx) + ' 楼'), idx === 0 ? $('span', 'dcb-pill', null, '开场') : null),
         $('div', 'dcb-msg', { style: { paddingLeft: 0, marginTop: '10px' } }, prose, m.editing ? null : $('div', 'dcb-icons', null,
-          ibtn('copy', '复制', () => copy(m.text)), ibtn('edit', '编辑', () => { m.editing = true; rr(); }), ibtn('eye', '查看原文', () => ctx.stub('查看这一楼原文 / 提示词')),
-          ibtn('sliders', '调整', () => ctx.stub('调整这一楼')), ibtn('regen', '重新生成', () => last ? stream() : ctx.toast('只能重新生成最新一楼')),
+          ibtn('copy', '复制', () => copy(m.text)), last ? ibtn('edit', '编辑正文', () => { m.editing = true; rr(); }) : null, ibtn('eye', '查看提示词', () => ctx.stub('查看提示词')),
+          receipt, last ? ibtn('regen', '重新生成这一轮正文', () => stream()) : null,
           ibtn('more', '更多', () => { st.pop = st.pop === 'm' + idx ? null : 'm' + idx; rr(); }), ibtn('share', '从这一轮分叉', () => ctx.stub('从这一轮分叉'))),
-        st.pop === 'm' + idx ? $('div', 'dc-menu', { style: { position: 'relative', top: 0 } }, [['回退到这一楼', () => rollback(idx)], ['删除', () => del(idx)], ['朗读', () => ctx.stub('TTS 朗读')]].map(([l, f]) => $('button', null, { onclick: () => { st.pop = null; f(); rr(); } }, l))) : null));
+        st.pop === 'm' + idx ? $('div', 'dc-menu', { style: { position: 'relative', top: 0 } }, menuItems.map(([l, f]) => $('button', null, { onclick: () => { st.pop = null; f(); rr(); } }, l))) : null));
+    }
+    function receiptDialog(n, nv) {
+      const vars = ctx.data.variables || {};
+      ctx.modal({ title: '变量变化', size: 'sm', body: el => el.append($('div', null, { style: { fontSize: '12px', opacity: .7, marginBottom: '8px' } }, '第 ' + n + ' 轮 · ' + nv + ' 项'),
+        $('table', null, { style: { width: '100%', borderCollapse: 'collapse' } }, Object.entries(vars).map(([k, v]) => $('tr', null, null, $('td', null, { style: { padding: '5px 8px 5px 0', opacity: .7 } }, k), $('td', null, null, String(v)))))) });
     }
     function ibtn(ic, l, f) { return $('button', null, { title: l, 'aria-label': l, onclick: f }, ico(ic)); }
     function renderScript() {
@@ -570,7 +586,7 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
           $('div', 'dc-prose', null, s.text.split(/\n+/).map(p => $('p', null, null, p)))));
       } else {
         const vars = ctx.data.variables, open = st.open.rc;
-        col.append($('div', 'dc-receipt', null, $('button', null, { onclick: () => { st.open.rc = !open; rr(); } }, $('span', 'dc-dot'), '变量已更新 · ' + Object.keys(vars).length + ' 项', open ? ' ▴' : ' ▾'),
+        if (!B) col.append($('div', 'dc-receipt', null, $('button', null, { onclick: () => { st.open.rc = !open; rr(); } }, $('span', 'dc-dot'), '变量已更新 · ' + Object.keys(vars).length + ' 项', open ? ' ▴' : ' ▾'),
           open ? $('table', null, null, Object.entries(vars).map(([k, v]) => $('tr', null, null, $('td', null, null, k), $('td', null, null, String(v))))) : null));
         const bar = B ? null : $('div', 'dc-bar', null, $('button', null, { onclick: () => { st.cand = true; ctx.toast('候选项已重新生成'); rr(); } }, '重新生成候选项'), $('button', null, { onclick: () => stream() }, '重新生成正文'),
           $('button', null, { onclick: () => { st.more = !st.more; rr(); } }, '更多 ▾'));
@@ -678,7 +694,17 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
     function close() { clearInterval(timer); clearTimeout(ct); document.removeEventListener('keydown', onKey, true); ov.remove(); }
     function closePanel() { if (panel) { panel.remove(); panel = null; } }
     function openPanel(card) { closePanel(); panel = $('div', 'stg-panel', { onclick: e => { if (e.target === panel) closePanel(); } }, card); ov.append(panel); }
-    function history() { openPanel($('div', 'stg-card', null, $('h4', null, null, '履历'), lines.map((l, k) => $('div', 'r', { style: { cursor: 'pointer' }, onclick: () => { i = k; closePanel(); show(); } }, $('small', null, null, l.who + ' · ' + (k + 1)), l.text.slice(0, 120))))); }
+    function history() {
+      // faithful to stage backlog-view.cjs: 第 N 轮 dividers (· 本轮 for the current one), player input rows, story rows; click a current-turn row to jump back.
+      const turns = []; let cur = null;
+      lines.forEach((l, k) => { if (l.who === '你' || !cur) { cur = { n: turns.length + 1, rows: [] }; turns.push(cur); } cur.rows.push({ l, k }); });
+      const list = $('div', 'rb-list', { tabindex: 0, 'aria-label': '已读内容' }, turns.map((t, ti) => $('div', null, null,
+        $('div', 'rb-div', null, '第 ' + t.n + ' 轮' + (ti === turns.length - 1 ? ' · 本轮' : '')),
+        t.rows.map(({ l, k }) => $('div', 'rb-row' + (k === i ? ' here' : '') + (ti === turns.length - 1 ? ' cur' : ''), { title: ti === turns.length - 1 ? (k === i ? '当前这一页（点击回到舞台）' : '回到这一页') : null, onclick: () => { if (ti === turns.length - 1) { i = k; closePanel(); show(); } } },
+          l.who === '你' ? $('span', 'rb-pl', null, l.text.slice(0, 160)) : [$('b', null, null, l.who), $('span', null, null, l.text.slice(0, 160))])))));
+      const tip = $('span', 'rb-help', { title: '履历操作说明', 'aria-label': '履历操作说明', tabindex: 0 }, '?', $('span', 'rb-tip', null, $('span', null, null, '点击本轮的句子回到那一页'), $('span', null, null, '滚轮向下到底、右键或 Esc 关闭')));
+      openPanel($('div', 'stg-card rb-card', null, $('div', 'rb-head', null, $('h4', null, null, '履历'), tip, $('span', 'dc-sp'), $('button', 'rb-x', { title: '关闭履历', 'aria-label': '关闭履历', onclick: closePanel }, '×')), lines.length ? list : $('p', null, null, '还没有可以回看的内容')));
+    }
     function menu() { if (panel) return closePanel(); const mb = (t, f) => $('button', 'm', { onclick: f }, t); openPanel($('div', 'stg-card', null, $('h4', null, null, '舞台菜单'), mb('继续', closePanel), mb('回聊天', () => { closePanel(); close(); }), mb('舞台设置', () => { closePanel(); close(); ctx.openTab('stage'); }), mb('履历', history))); }
     function regen() { const l = lines[i]; if (l.who === '你') return ctx.toast('只能重新生成角色台词'); const alts = ['（她轻轻点了点头，眼神里带着一丝笑意。）', '「好的，那就这样决定了。」', '雨声渐渐小了，空气里是潮湿而安静的气息。']; l.text = alts[(i + 1) % alts.length]; ctx.toast('已重新生成（演示文本）'); show(); }
     function onKey(e) {

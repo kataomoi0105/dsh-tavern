@@ -85,7 +85,7 @@
   function visibleCards(ctx, S) {
     const q = S.query.trim().toLowerCase(), f = S.filter;
     let list = ctx.data.cards.filter((c) => {
-      if (q && ![c.name, c.desc, (c.tags || []).join(' ')].join(' ').toLowerCase().includes(q)) return false;
+      if (q && !String(c.name || '').toLowerCase().includes(q)) return false;
       const tests = [];
       if (f.starred) tests.push(!!ext(c).starred);
       if (f.untagged) tests.push(!(c.tags || []).length);
@@ -96,7 +96,6 @@
     if (S.sort === 'played') list.sort((a, b) => ext(b).lastPlayedAt - ext(a).lastPlayedAt);
     else if (S.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
     else if (S.sort === 'imported') list.sort((a, b) => ext(b).importedAt - ext(a).importedAt);
-    else list.sort((a, b) => (ext(b).starred ? 1 : 0) - (ext(a).starred ? 1 : 0));
     return S.reversed ? list.reverse() : list;
   }
   const filterActive = (f) => f.starred || f.untagged || f.tags.length > 0;
@@ -153,6 +152,7 @@
       },
       async remove(c) {
         if (!await ctx.confirm('从人物卡库删除“' + c.name + '”?\n人物卡文件会被删除,不能撤销。')) return;
+        if (c.sessions) { const all = await ctx.confirm('这张人物卡还有 ' + c.sessions + ' 个游玩记录,要一起彻底删除吗?\n选“确定”一起彻底删除,选“取消”保留游玩记录。'); S.note = all ? '游玩记录删除 ' + c.sessions + ' 个' : ''; }
         const i = ctx.data.cards.indexOf(c); if (i >= 0) ctx.data.cards.splice(i, 1);
         if (S.openId === c.id) S.openId = null; S.sel = S.sel.filter((x) => x !== c.id); rr();
       },
@@ -219,9 +219,21 @@
         el.append(opt('收藏', f.starred, () => { f.starred = !f.starred; }), opt('未打标签', f.untagged, () => { f.untagged = !f.untagged; if (f.untagged) f.tags = []; }));
         tags.forEach((t) => el.append(opt(t, f.tags.includes(t), () => { f.tags = f.tags.includes(t) ? f.tags.filter((x) => x !== t) : f.tags.concat(t); if (f.tags.length) f.untagged = false; })));
         el.append(h('div', 'dsh-tavern-card-menu-divider'));
-        [['any', '或'], ['all', '且'], ['none', '非']].forEach(([v, l]) => el.append(optBtn(l, (e) => { e.stopPropagation(); f.match = v; redo(); }, { role: 'menuitemradio', checked: f.match === v, mark: f.match === v ? '●' : '' })));
+        const ticked = (f.starred ? 1 : 0) + (f.untagged ? 1 : 0) + f.tags.length;
+        [['any', '满足任一条件(或)', 1], ['all', '满足全部条件(且)', 2], ['none', '不满足所选条件(非)', 1]].forEach(([v, l, need]) => el.append(optBtn(l, (e) => { e.stopPropagation(); if (ticked < need) return; f.match = v; redo(); }, { role: 'menuitemradio', checked: f.match === v, disabled: ticked < need, mark: f.match === v ? '✓' : '' })));
         el.append(optBtn('新建标签', (e) => { e.stopPropagation(); closePop(); prompt(ctx, '新建标签', '', (v) => { if (!S.extraTags.includes(v)) S.extraTags.push(v); rr(); }, { max: 40 }); }, { mark: '＋' }));
+        if (tags.length) el.append(optBtn('管理标签', (e) => { e.stopPropagation(); closePop(); manageTags(); }, { mark: '' }));
       });
+    }
+    function manageTags() {
+      const m = ctx.modal({ title: '管理标签', size: 'sm', body: function draw(el) {
+        el.textContent = '';
+        const cur = allTags(ctx, S);
+        if (!cur.length) { el.append(h('div', 'fork-empty', null, '还没有标签')); return; }
+        el.append(h('div', 'dsh-tavern-group-manager-list', null, cur.map((t) => h('div', 'dsh-tavern-group-manager-row', { style: { display: 'flex', gap: '8px', alignItems: 'center', padding: '4px 0' } }, h('span', '', { style: { flex: 1 } }, t),
+          h('button', 'dsh-card-ui-btn is-ghost is-sm', { type: 'button', 'aria-label': '重命名标签:' + t, onclick: () => prompt(ctx, '重命名标签', t, (v) => { if (v === t) return; ctx.data.cards.forEach((c) => { if ((c.tags || []).includes(t)) c.tags = c.tags.map((x) => x === t ? v : x).filter((x, i, a) => a.indexOf(x) === i); }); S.extraTags = S.extraTags.map((x) => x === t ? v : x); S.filter.tags = S.filter.tags.map((x) => x === t ? v : x); rr(); draw(el); }, { max: 40 }) }, '重命名'),
+          h('button', 'dsh-card-ui-btn is-ghost is-sm is-danger', { type: 'button', 'aria-label': '删除标签:' + t, onclick: async () => { if (!await ctx.confirm('删除标签“' + t + '”?\n只去掉这个标签,人物卡不受影响。')) return; ctx.data.cards.forEach((c) => { c.tags = (c.tags || []).filter((x) => x !== t); }); S.extraTags = S.extraTags.filter((x) => x !== t); S.filter.tags = S.filter.tags.filter((x) => x !== t); rr(); draw(el); } }, '删除')))));
+      }, footer: (f) => f.append(h('button', 'dsh-tavern-btn', { onclick: () => m.close() }, '关闭')) });
     }
     function sortPop(anchor) {
       popup(anchor, 'dsh-card-native-menu', function build(el, close) {
@@ -246,7 +258,12 @@
         h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn', { type: 'button', 'aria-label': '排序:' + SORTS.find((s) => s[0] === S.sort)[1], title: '排序:' + SORTS.find((s) => s[0] === S.sort)[1], onclick: (e) => sortPop(e.currentTarget) }, ic(S.reversed ? 'sortR' : 'sort', 15)),
         h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn' + (S.managing ? ' is-active' : ''), { type: 'button', 'aria-label': '多选', title: '多选(也可以 Ctrl+点卡片)', onclick: () => { S.managing = !S.managing; S.sel = []; rr(); } }, ic('select', 15)),
         importBtn())),
-        null));
+        (tags.length || ctx.data.cards.some((c) => ext(c).starred) || filterActive(S.filter)) ? h('div', 'dsh-tavern-card-pills', { role: 'group', 'aria-label': '按标签筛选', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', padding: '8px 0 0' } },
+          [['全部', !filterActive(S.filter), () => { S.filter = { starred: false, untagged: false, tags: [], match: 'any' }; rr(); }],
+            ...(ctx.data.cards.some((c) => ext(c).starred) || S.filter.starred ? [['★ 收藏', S.filter.starred, () => { S.filter.starred = !S.filter.starred; rr(); }]] : []),
+            ...tags.map((t) => [t, S.filter.tags.includes(t), () => { const f = S.filter; f.tags = f.tags.includes(t) ? f.tags.filter((x) => x !== t) : f.tags.concat(t); f.untagged = false; rr(); }]),
+            ...(tags.length ? [['未打标签', S.filter.untagged, () => { S.filter.untagged = !S.filter.untagged; if (S.filter.untagged) S.filter.tags = []; rr(); }]] : [])]
+            .map(([l, on, fn]) => h('button', 'dsh-card-ui-btn is-sm ' + (on ? 'is-primary' : 'is-ghost'), { type: 'button', 'aria-pressed': String(on), onclick: fn, style: { borderRadius: '999px' } }, l))) : null));
     } else {
       const chip = (label, on, fn, extra) => h('button', 'dc-chip' + (on ? ' is-on' : ''), { type: 'button', 'aria-pressed': String(on), onclick: fn }, extra || null, label);
       wrap.append(h('div', 'dc-bar', null,
@@ -287,9 +304,11 @@
   function gridItem(ctx, S, A, c) {
     const x = ext(c), sel = S.sel.includes(c.id);
     const item = h('div', 'dsh-tavern-card-grid-item has-corner' + (S.managing ? ' picking' : '') + (sel ? ' selected' : '') + (x.starred ? ' starred' : ''), { style: { '--dsh-tavern-card-corner-n': '2' }, oncontextmenu: (e) => { if (S.managing) return; e.preventDefault(); cardMenu(ctx, S, A, c, { x: e.clientX, y: e.clientY }); } });
-    item.append(h('button', 'dsh-tavern-card-grid-open is-placeholder', { type: 'button', title: c.name + (x.script ? '\n剧本:' + x.script.title : ''), 'aria-label': c.name, 'aria-pressed': S.managing ? String(sel) : null, onclick: (e) => openCard(ctx, S, c, e) },
+    item.append(h('button', 'dsh-tavern-card-grid-open is-placeholder', { type: 'button', title: c.name + '\n' + (x.script ? '剧本:' + x.script.title : '自由故事') + ((c.tags || []).length ? '\n标签:' + c.tags.join('、') : ''), 'aria-label': c.name, 'aria-pressed': S.managing ? String(sel) : null, onclick: (e) => openCard(ctx, S, c, e) },
       h('span', 'dsh-tavern-card-media is-placeholder', { 'aria-hidden': 'true' }, h('span', 'dsh-tavern-card-grid-cover placeholder', { style: { aspectRatio: '3/4', display: 'flex' } }, h('span', 'dsh-tavern-card-placeholder-glyph', null, initial(c)))),
-      h('span', 'dsh-tavern-card-overlay', null, h('span', 'dsh-tavern-card-grid-name', null, c.name), null)));
+      h('span', 'dsh-tavern-card-overlay', null, h('span', 'dsh-tavern-card-grid-name', null, c.name), x.script ? h('span', 'dsh-tavern-card-script-tag', { style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '11px', opacity: .8 } }, ic('script', 11), h('span', '', null, x.script.title)) : null)));
+    const gt = c.tags || [];
+    if (x.starred && !S.managing || gt.length) item.append(h('div', 'dsh-tavern-card-grid-band', { style: { position: 'absolute', top: '6px', left: '6px', display: 'flex', gap: '4px', alignItems: 'center', maxWidth: '55%', overflow: 'hidden', fontSize: '11px', pointerEvents: 'none' } }, x.starred && !S.managing ? h('span', 'dsh-tavern-card-star-badge', { 'aria-hidden': 'true', style: { color: '#e0a82e' } }, ic('starOn', 12)) : null, gt.length ? h('span', 'dc-gtag', { style: { display: 'inline-block', width: 'auto', background: 'rgba(255,255,255,.85)', color: '#333', borderRadius: '6px', padding: '1px 5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, gt[0] + (gt.length > 1 ? ' +' + (gt.length - 1) : '')) : null));
     if (S.managing) item.append(h('span', 'dsh-tavern-card-grid-check', { 'aria-hidden': 'true' }, sel ? ic('check', 13) : null));
     else item.append(h('span', 'dsh-tavern-card-grid-corner', null,
       h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn dsh-tavern-card-corner-btn' + (x.starred ? ' is-starred' : ''), { type: 'button', 'aria-label': x.starred ? '取消收藏' : '收藏', title: x.starred ? '取消收藏' : '收藏', onclick: (e) => { e.stopPropagation(); A.star(c); } }, ic(x.starred ? 'starOn' : 'star', 14)),
@@ -303,7 +322,7 @@
       h('div', 'dc-cwrap', null, h('button', 'dc-cover', { type: 'button', 'aria-label': S.managing ? (sel ? '取消选择 ' : '选择 ') + c.name : '打开 ' + c.name, 'aria-pressed': S.managing ? String(sel) : null, style: { background: c.cover }, onclick: (e) => openCard(ctx, S, c, e) },
         h('span', 'dc-initial', null, initial(c)),
         S.managing ? h('span', 'dc-check', null, sel ? ic('check', 16) : null) : null,
-        x.script ? h('span', 'dc-badge', null, ic('script', 12), '剧本') : null),
+        x.script ? h('span', 'dc-badge', null, ic('script', 12), x.script.title) : null),
         S.managing ? null : h('div', 'dc-acts', null, [
           h('button', 'dc-ib' + (x.starred ? ' is-on' : ''), { type: 'button', 'aria-label': x.starred ? '取消收藏' : '收藏', 'aria-pressed': String(!!x.starred), onclick: () => A.star(c) }, ic(x.starred ? 'starOn' : 'star', 18)),
           h('button', 'dc-ib', { type: 'button', 'aria-label': c.name + ' 操作', 'aria-haspopup': 'menu', onclick: (e) => cardMenu(ctx, S, A, c, e.currentTarget) }, ic('more', 18))])),
@@ -495,7 +514,7 @@
       body: h('ul', 'dsh-card-plugins', { 'aria-label': '卡内插件' }, plugins.map((p) => h('li', 'dsh-card-plugin-row', null,
         h('span', 'dsh-card-plugin-text', null, h('span', 'dsh-card-book-name', null, p.name), p.purpose ? h('span', 'dsh-card-plugin-purpose', null, p.purpose) : null),
         h('span', 'dsh-card-plugin-state' + (p.enabled ? '' : ' off'), null, p.enabled ? '已启用' : '未启用'),
-        h('button', 'dsh-tavern-btn', { type: 'button', title: '上传插件的新版本', onclick: () => pickFile('.js,.zip,.json', (f) => ctx.toast('「' + p.name + '」已用「' + f.name + '」比对:演示不解析插件,未发现破坏性变更')) }, '更新')))) }) : null;
+        h('button', 'dsh-tavern-btn', { type: 'button', title: '上传插件的新版本', onclick: () => pickFile('.js,.zip,.json', (f) => ctx.toast('「' + p.name + '」已用「' + f.name + '」比对:演示不解析插件,未发现破坏性变更')) }, '更新…')))) }) : null;
 
     /* 扩展内容 */
     const E = x.ext, total = E.regex.length + E.helper.length + E.other.length + E.mvu.length;

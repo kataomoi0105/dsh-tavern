@@ -499,7 +499,7 @@
       h('div', '', { style: { display: 'flex', gap: '4px', alignItems: 'center' } }, q,
         ib('⚲', '筛选', () => { A.filter = { all: 'on', on: 'off', off: 'all' }[A.filter]; ctx.toast('筛选：' + { all: '全部', on: '已开启', off: '未开启' }[A.filter]); draw(); }),
         ib('⇅', '排序', () => { A.sort = A.sort === 'name' ? 'size' : 'name'; ctx.toast('排序：' + (A.sort === 'name' ? '名称' : '大小')); draw(); }),
-        ib('⤴', '导出', () => ctx.stub('导出素材包文件')), ib('⤓', '导入', () => file.click()), ib('✎', '新建空素材包', () => { A.items.push({ name: '新素材包 ' + (A.items.length + 1), size: 1, on: false }); draw(); }), ib('＋', '获取素材包', () => getDialog(ctx, A, draw, file)), file),
+        ib('⤴', '导出', () => ctx.stub('导出素材包文件')), ib('⤓', '导入', () => file.click()), ib('✎', '新建素材包', () => { A.items.push({ name: '新素材包 ' + (A.items.length + 1), size: 1, on: false }); draw(); }), ib('＋', '获取素材包', () => getDialog(ctx, A, draw, file)), file),
       list); draw();
   }
   function castSection(ctx, S, re) {

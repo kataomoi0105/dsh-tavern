@@ -58,8 +58,7 @@
   function st(ctx) {
     const s = ctx.state.status = ctx.state.status || {
       guides: [{ id: 1, text: '多写环境声音,少写心理描写。' }], draft: '', settle: 'done', updateShown: true,
-      mvu: JSON.parse(JSON.stringify(ctx.data.variables)), mvuOpen: false, mvuTab: 'fields', mvuJson: '', folded: {}, scriptCursor: 3, ledgerOpen: false, designOpen: false,
-      tasks: [{ key: 't1', name: '整理变量快照' }, { key: 't2', name: '重新生成状态栏' }],
+      mvu: JSON.parse(JSON.stringify(ctx.data.variables)), mvuOpen: false, mvuTab: 'fields', mvuJson: '', folded: {}, scriptCursor: 3, 
     };
     return s;
   }
@@ -84,7 +83,7 @@
   function renderStatus(root, ctx) {
     root.textContent = '';
     const s = st(ctx), A = ctx.isAfter(), d = ctx.data;
-    const busy = s.settle === 'running';
+    const busy = s.settle === 'running';  // real: settle state shows in the tab icon; error => alert with 重试
     const card = d.cards[0];
     const links = h('nav', 'dsh-tavern-status-resource-links', { 'aria-label': '本局资料' },
       h('button', { type: 'button', onclick: () => ctx.openTab('cards', card.id) }, '打开人物卡 ↗'),
@@ -93,21 +92,27 @@
     const body = h('div', 'dsh-tavern-status-body fork-status-body');
     // alerts
     if (s.updateShown) body.append(h('div', 'fork-status-alert', { 'data-kind': 'info' }, h('span', { title: '保留剧情和数值,替换本局人物卡与世界书' }, '人物卡或世界书有变化,空闲时自动重新加载'),
-      h('button', { type: 'button', disabled: busy, onclick: () => { s.updateShown = false; ctx.toast('已重新加载人物卡与世界书'); ctx.rerender(); } }, '立即加载')));
+      ));
     if (s.settle === 'error') body.append(h('div', 'fork-status-alert', { 'data-kind': 'error' }, h('span', null, '后台结算失败'),
-      h('button', { type: 'button', onclick: () => runSettle(ctx) }, '重试结算')));
+      h('button', { type: 'button', onclick: () => runSettle(ctx) }, '重试')));
     // MVU status bar (card drawn)
     const v = s.mvu;
     body.append(h('div', 'fork-status-card', null, h('div', 'dm-mvu-bar', null,
       Object.entries(v).map(([k, val]) => h('span', null, k + ' ', h('b', null, String(val)))))));
-    // script progress
-    const total = 12;
-    body.append(section(ctx, 'script', '脚本进度', h('span', 'fork-status-count', null, s.scriptCursor + ' / ' + total),
-      h('div', 'dm-pad', null, h('div', 'fork-status-card', { style: { padding: '8px' } },
-        h('div', 'dm-row', null, h('span', null, '第 ' + s.scriptCursor + ' 段(共 ' + total + ' 段)'),
-          h('span', null, h('button', { type: 'button', class: 'dsh-tavern-btn', disabled: s.scriptCursor <= 1, onclick: () => { s.scriptCursor--; ctx.rerender(); } }, '上一段'), ' ',
-            h('button', { type: 'button', class: 'dsh-tavern-btn', disabled: s.scriptCursor >= total, onclick: () => { s.scriptCursor++; ctx.rerender(); } }, '下一段'))),
-        h('div', 'dm-meter', { style: { height: '6px', borderRadius: '3px', background: 'var(--dsw-alias-border-l2)', overflow: 'hidden' } }, h('div', null, { style: { width: (s.scriptCursor / total * 100) + '%', height: '100%', background: 'var(--dsw-alias-brand-primary)' } }))))));
+    // script progress (real: ScriptNavigation, 剧本进度 — block list / 跳到第 N 块 / 每轮推进字数)
+    const total = 12, from = Math.max(1, Math.min(total - 3, s.scriptCursor - 1)), to = Math.min(total, from + 3);
+    const goTo = n => { s.scriptCursor = Math.max(1, Math.min(total, n)); s.scriptNote = '下一轮从第 ' + s.scriptCursor + ' 块继续。'; ctx.rerender(); };
+    const jump = h('input', { type: 'number', min: 1, max: total, step: 1, 'aria-label': '跳到第几块', placeholder: String(s.scriptCursor) });
+    body.append(section(ctx, 'script', '剧本进度', h('span', 'fork-status-count', null, s.scriptCursor + ' / ' + total),
+      h('div', 'dm-pad', null,
+        h('div', null, null, Array.from({ length: to - from + 1 }, (_, k) => from + k).map(n => h('div', 'fork-status-card', { style: { padding: '8px', marginBottom: '6px' } },
+          h('div', 'dm-row', null, h('span', null, '第 ' + n + ' 块', n === s.scriptCursor ? h('span', 'dsh-script-nav-badge', null, ' 当前') : null),
+            n === s.scriptCursor ? h('span', 'dsh-script-nav-here', null, '下一轮从这里继续') : h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => goTo(n) }, '从这里继续'))))),
+        s.scriptNote ? h('p', { role: 'status', style: { fontSize: '12px', opacity: .8 } }, s.scriptNote) : null,
+        h('div', 'dm-row', null, h('button', { type: 'button', disabled: from <= 1, onclick: () => goTo(from - 4) }, '‹ 上一页'),
+          h('span', null, h('label', null, '跳到第 ', jump, ' 块'), ' ', h('button', { type: 'button', onclick: () => { const v = Number(jump.value); if (v >= 1 && v <= total) goTo(v); else ctx.toast('请输入 1–' + total + ' 的整数'); } }, '跳转'), ' ', h('button', { type: 'button', onclick: () => ctx.toast('已回到当前') }, '回到当前')),
+          h('button', { type: 'button', disabled: to >= total, onclick: () => goTo(to + 1) }, '下一页 ›')),
+        h('details', null, null, h('summary', null, '每轮推进字数：500'), h('p', { style: { fontSize: '12px', opacity: .75 } }, '可填 100–10000。保存后当前局下一轮生效，新建剧本会话也会沿用，已读到的位置不变。')))));
     // story graph summary
     body.append(section(ctx, 'graph', '剧情图', h('span', 'fork-status-count', null, G.visited.length + ' / ' + G.nodes.length + ' 阶段'),
       h('div', 'dsh-sg-summary-card', null,
@@ -129,18 +134,14 @@
           h('button', { type: 'button', onclick: () => ctx.openTab('guide-library') }, '打开 Guide 库 ↗'),
           h('button', { type: 'button', disabled: !s.guides.length, onclick: () => ctx.toast('已保存到 Guide 库') }, '保存到 Guide 库')),
         h('div', 'fork-status-guide-row', null, gin, save))));
-    // background tasks (后台结算状态)
-    body.append(section(ctx, 'tasks', '后台任务', settleDot, h('div', 'dm-pad', null,
-      s.tasks.map(t => h('div', 'dm-row', null, h('span', null, t.name), h('button', { type: 'button', class: 'dsh-tavern-btn', disabled: busy, onclick: () => runSettle(ctx, t.key === 't1' ? 'ok' : 'ok') }, busy ? '运行中…' : '运行'))),
-      h('div', 'dm-row', null, h('span', null, '变量结算(每轮自动)'), h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.settle = 'error'; ctx.toast('已模拟一次结算失败'); ctx.rerender(); } }, '模拟失败')))));
     // MVU variables editor
     body.append(mvuSection(ctx));
     // foot
     body.append(h('footer', 'fork-status-foot', null,
       h('details', 'fork-status-menu', null, h('summary', null, '调整文风'), h('div', null,
-        h('button', { type: 'button', onclick: () => { gin.scrollIntoView({ block: 'center' }); gin.focus(); } }, '只改这一局'),
-        h('button', { type: 'button', onclick: () => agentDialog(ctx, { title: '改人物卡文风', ask: '把「雾港侦探社」的文风调得更冷峻、少形容词。', steps: ['读取人物卡「雾港侦探社」的描述与开场白', '对照当前文风样例与预设「猫猫文风」', '生成 3 处修改建议'], reply: '建议改动（演示的预设回复，未调用真实模型）：\n1. 描述里把「阴郁而神秘的港口」改为「雾。码头。没人说话。」\n2. 开场白删去两处比喻，改为短句动作。\n3. 在 system 提示加一条「多用短句，让动作替代心理描写」。', applyLabel: '应用到人物卡', applied: '已应用到人物卡（仅演示内存，未写入文件）' }) }, '改人物卡'),
-        h('button', { type: 'button', onclick: () => ctx.openTab('presets', { section: 'preset' }) }, '换预设'))),
+        h('button', { type: 'button', onclick: () => { gin.scrollIntoView({ block: 'center' }); gin.focus(); } }, '只改这一局', h('small', null, '写作指引')),
+        h('button', { type: 'button', onclick: () => agentDialog(ctx, { title: '改人物卡文风', ask: '把「雾港侦探社」的文风调得更冷峻、少形容词。', steps: ['读取人物卡「雾港侦探社」的描述与开场白', '对照当前文风样例与预设「猫猫文风」', '生成 3 处修改建议'], reply: '建议改动（演示的预设回复，未调用真实模型）：\n1. 描述里把「阴郁而神秘的港口」改为「雾。码头。没人说话。」\n2. 开场白删去两处比喻，改为短句动作。\n3. 在 system 提示加一条「多用短句，让动作替代心理描写」。', applyLabel: '应用到人物卡', applied: '已应用到人物卡（仅演示内存，未写入文件）' }) }, '改这张卡', h('small', null, '卡片助手')),
+        h('button', { type: 'button', onclick: () => ctx.openTab('presets', { section: 'preset' }) }, '换预设', h('small', null, '酒馆预设')))),
       h('button', { type: 'button', class: 'fork-status-link', onclick: () => agentDialog(ctx, { title: '调试 Agent', ask: '本轮状态栏的「好感度」没有按规则增加，请帮我排查。', steps: ['读取最近一轮的 mvu_update 条目「好感度规则」', '核对变量 好感度: 35 与本轮输出', '检查规则触发条件「主动关心委托人」'], reply: '排查结果（演示的预设回复）：本轮玩家没有表达对委托人的关心，所以规则未触发，属于预期行为。如果想更容易触发，可以把条件放宽为「玩家询问委托人状况」。', applyLabel: '按建议修改规则', applied: '已记录修改建议（演示，未改动世界书）' }) }, '交给调试 Agent')));
     const aside = h('aside', 'dsh-tavern-status fork-status' + (A ? ' dm-after-status' : ''));
     if (A) { aside.append(h('div', 'dm-st-top', null, links, settleDot)); } else body.prepend(links);
@@ -162,11 +163,12 @@
       [['fields', '字段'], ['json', 'JSON']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'aria-selected': s.mvuTab === k, class: s.mvuTab === k ? 'is-active' : '', onclick: () => { s.mvuTab = k; ctx.rerender(); } }, l))));
     let dirty = false;
     const draft = JSON.parse(JSON.stringify(s.mvu));
-    const mark = () => { dirty = true; saveBtn.disabled = false; dirtyEl.hidden = false; };
+    const mark = () => { dirty = true; saveBtn.disabled = false; resetBtn.disabled = false; dirtyEl.hidden = false; };
     const dirtyEl = h('span', 'dsh-mvu-dirty', { hidden: true }, '有未保存的修改');
     const saveBtn = h('button', { type: 'button', class: 'dsh-tavern-btn primary', disabled: true, onclick: () => {
       if (s.mvuTab === 'json') { try { s.mvu = JSON.parse(ta.value); } catch (e) { return ctx.toast('JSON 无法解析:' + e.message); } } else s.mvu = draft;
-      ctx.toast('已保存到当前楼层。下一轮生成会读取新变量。'); ctx.rerender(); } }, '保存');
+      ctx.toast('已保存到当前楼层（第 3 轮）。'); ctx.rerender(); } }, '保存修改');
+    const resetBtn = h('button', { type: 'button', class: 'dsh-mvu-reset', disabled: true, onclick: () => { s.mvuJson = JSON.stringify(s.mvu, null, 2); ctx.rerender(); } }, '还原');
     let ta;
     if (s.mvuTab === 'fields') {
       sec.append(h('div', 'dsh-mvu-tree', null, Object.keys(draft).map(k => {
@@ -178,7 +180,7 @@
     } else {
       ta = h('textarea', 'dsh-mvu-json dm-ejs', { rows: 8, 'aria-label': 'MVU 状态数据 JSON', oninput: mark }); ta.value = s.mvuJson; sec.append(ta);
     }
-    sec.append(h('div', 'dsh-mvu-actions', null, saveBtn, dirtyEl));
+    sec.append(h('div', 'dsh-mvu-actions', null, dirtyEl, resetBtn, saveBtn));
     return sec;
   }
 
@@ -188,7 +190,7 @@
     return ctx.state.convSettings = ctx.state.convSettings || {
       saved: 'saved', fold: {}, player: '', preset: 'p1', bgModel: '', bgEffort: '', compModel: 'follow-bg', compOn: true, display: 'follow-global',
       cands: 'few', fgCands: false, bgPreset: false, search: true,
-      tools: { read_variable: true, set_variable: true, roll_dice: true, web_search: true, submit_story: false },
+      tools: { '读取变量': true, '使用 Skill': true, '查询世界书': true, '召回历史': true },
       skills: { '环境描写': true, '对话节奏': true, '战斗调度': false },
       ejsHistory: [], ejsOut: '',
     };
@@ -248,7 +250,7 @@
           row('后台任务附加预设', sw('bgPreset', s), '开启后,后台 Agent 任务也附加本局预设提示词。'),
           row('联网搜索', sw('search', s), '前台和后台可按需搜索。')),
         secB('tools', '前台工具', '前台可调用的工具', Object.keys(s.tools).slice(0, 4).length + ' / 4',
-          h('div', 'dsh-session-request-tools-head', null, h('button', { type: 'button', class: 'dsh-tavern-btn dm-more', 'aria-label': '更多', onclick: () => ctx.toast('全部开启 / 全部关闭') }, '⋯')),
+          h('div', 'dsh-session-request-tools-head', null, h('button', { type: 'button', class: 'dsh-tavern-btn dm-more', 'aria-label': '更多', onclick: async () => { const on = await ctx.confirm('全部开启前台工具?(取消 = 全部关闭)'); Object.keys(s.tools).forEach(k => s.tools[k] = on); touch(); ctx.rerender(); } }, '⋯')),
           ...Object.keys(s.tools).slice(0, 4).map(k => row(k, sw(k, s.tools)))),
         secB('btools', '后台工具', '后台任务可用的工具', refresh),
         secB('skills', '写作 Skill', '写作风格 Skill', null, ...Object.keys(s.skills).map(k => row(k, sw(k, s.skills)))));
@@ -259,27 +261,23 @@
       h('div', 'dsh-session-bar', null, h('span', 'dsh-session-scope', null, '只影响这一局,改动自动保存'), stat,
         h('button', { type: 'button', class: 'dsh-tavern-btn dsh-session-template-trigger', onclick: async () => {
           const pick = await ctx.confirm('保存目前设置为默认模板?(取消 = 恢复默认模板)'); ctx.toast(pick ? '已保存目前设置为默认模板' : '已恢复默认模板'); if (!pick) { ctx.state.convSettings = null; ctx.rerender(); } } }, '模板 ▾')),
-      sec('base', '基础', null,
-        row('玩家称呼', player, '本局故事使用的称呼。留空时使用「你」。'),
-        row('预设', sel([['', '不使用酒馆预设'], ...ctx.data.presets.map(p => [p.id, p.name])], s, 'preset', '本局预设'), '为本局选择一套酒馆预设,应用其中的提示词和正则。')),
-      sec('model', '模型', null,
-        row('后台模型', h('span', 'dsh-session-model-picks', null, sel(bgOpts, s, 'bgModel', '本局后台模型'), sel(effOpts, s, 'bgEffort', '本局后台推理强度')), '结算、候选、精修、导演等幕后任务用的模型。只影响这一局,下一次后台任务生效。'),
-        row('上下文压缩模型', sel(compOpts, s, 'compModel', '压缩模型')),
-        row('上下文压缩', sw('compOn', s)),
-        row('显示', sel(FOLLOW_G, s, 'display', '本局显示'), '本局显示覆盖项:跟随全局时使用酒馆全局设置。')),
-      sec('stage', '舞台', '未开启', h('div', 'dsh-session-stage-state', null, '舞台模式:仅对话气泡'), h('div', 'dm-pad', null, h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.openTab('stage-settings') }, '打开舞台设置'))),
       sec('play', '玩法', null,
-        row('候选项数量', sel([['few', '少量候选'], ['many', '大量候选']], s, 'cands', '候选项数量'), '少量候选提供 4 条行动和 1 条场景切换。大量候选按角色和全局事件分组,并提供精选。'),
-        row('前台生成候选项', sw('fgCands', s), '仅自由模式。让主模型在正文结尾后直接生成本轮候选项。'),
-        row('后台任务附加预设', sw('bgPreset', s), '开启后,全部后台 Agent 任务生成时也附加本局的三段预设提示词。')),
-      sec('feat', '功能', null, row('联网搜索', sw('search', s), '前台和后台可按需搜索。')),
+        row('玩家称呼', player, '本局故事使用的称呼。人设管理中的绑定会填入人设名称。留空时使用「你」。'),
+        row('预设', sel([['', '不使用酒馆预设'], ...ctx.data.presets.map(p => [p.id, p.name])], s, 'preset', '本局预设'), '为本局选择一套酒馆预设,应用其中的提示词和正则。'),
+        row('候选项数量', sel([['few', '少量候选'], ['many', '大量候选']], s, 'cands', '候选项数量'), '少量候选提供 4 条行动和 1 条场景切换。大量候选按角色和全局事件分组,并提供精选。')),
+      sec('stage', '舞台', null, row('舞台设置', h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.openTab('stage-settings') }, '未开启 ›'))),
+      sec('model', '模型', null,
+        row('后台模型', h('span', 'dsh-session-model-picks', null, sel(bgOpts, s, 'bgModel', '本局后台模型'), sel(effOpts, s, 'bgEffort', '本局后台推理强度')), '结算、候选、精修、导演等幕后任务用的模型。只影响这一局,下一次后台任务生效;正在运行的任务不变。建议 High 推理强度,Max 容易过度思考、增加等待。')),
+      sec('feat', '功能',  null,
+        row('前台生成候选项', sw('fgCands', s), '仅自由模式。让主模型在正文结尾后直接生成本轮候选项,写完即显示,不等待后台任务。'),
+        row('后台任务附加预设', sw('bgPreset', s), '开启后,全部后台 Agent 任务(结算、候选、精修、导演等)生成时也附加本局的三段预设提示词。'),
+        row('联网搜索', sw('search', s), '前台和后台可按需搜索。')),
       sec('tools', '前台工具', toolsOn + ' / ' + Object.keys(s.tools).length,
         h('div', 'dsh-session-request-tools-head', null, h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { Object.keys(s.tools).forEach(k => s.tools[k] = true); touch(); ctx.rerender(); } }, '全部开启'), ' ',
           h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { Object.keys(s.tools).forEach(k => s.tools[k] = false); touch(); ctx.rerender(); } }, '全部关闭')),
         ...Object.keys(s.tools).map(k => row(k, sw(k, s.tools)))),
-      sec('skills', '写作 Skill', null, ...Object.keys(s.skills).map(k => row(k, sw(k, s.skills)))),
-      sec('ejs', '本局模板命令', null, h('div', 'dm-pad', null, ejsIn, h('div', 'dm-row', null, h('span', 'dsh-tavern-settings-desc', null, '执行 EJS 命令,查看或调整本局变量。'),
-        h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: ejsRun }, '执行')), ejsOut)));
+      sec('btools', '后台工具', null, h('div', 'dm-pad', null, h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.toast('已刷新') }, '刷新'), h('p', 'dsh-tavern-settings-desc', null, '按任务显示本局最近一次模型请求携带的工具。时间对应请求发送时的配置。'))),
+      sec('skills', '写作 Skill', null, ...Object.keys(s.skills).map(k => row(k, sw(k, s.skills)))));
     root.append(h('div', 'fork-tab-scroll', null, page));
   }
 
@@ -292,7 +290,7 @@
       null, h('header', 'dsh-sg-entry-head', null, h('div', 'dsh-sg-entry-title-row', null, h('span', 'dsh-sg-kind-pill ' + k[1], null, k[0]), h('strong', 'dsh-sg-entry-title', null, e.title), !e.enabled ? h('span', 'dsh-sg-tag', null, '已禁用') : null), src ? h('span', 'dsh-sg-entry-source', null, src) : null),
       e.keys.length ? h('div', 'dsh-sg-entry-keys', null, h('span', 'dsh-sg-key-label', null, '触发词'), e.keys.map(x => h('span', 'dsh-sg-key-chip', null, x))) : null,
       h('pre', 'dsh-sg-entry-body' + (e.kind !== 'normal' ? ' is-code' : ''), null, e.body),
-      long ? h('button', { type: 'button', class: 'dsh-sg-expand-btn', onclick: () => { s.exp[e.uid] = !open; ctx.rerender(); } }, open ? '收起' : '展开') : null);
+      long ? h('button', { type: 'button', class: 'dsh-sg-expand-btn', onclick: () => { s.exp[e.uid] = !open; ctx.rerender(); } }, open ? '收起内容' : '展开全文（' + e.body.length + ' 字）') : null);
   }
   function inspector(ctx) {
     const s = sg(ctx), live = s.mode === 'live', isG = s.sel === '__global__', n = nodeById[s.sel] || nodeById[G.current];
@@ -313,20 +311,30 @@
       const incoming = G.nodes.filter(x => x.next.includes(n.id)), outgoing = n.next.map(i => nodeById[i]);
       const chip = (x, pre) => h('button', { type: 'button', class: 'dsh-sg-link-chip', onclick: () => { s.sel = x.id; ctx.rerender(); } }, pre + x.title + ' (' + x.id + ')');
       body = h('div', 'dsh-sg-tab-body dsh-sg-flow-body', null,
-        h('div', 'dsh-sg-block', null, h('h4', null, '进入本阶段的条件(' + n.conds.length + ')'), n.conds.length ? h('ul', 'dsh-sg-cond-list', null, n.conds.map(c => { const ok = cand ? (cand.conditions.find(z => z.id === c.id) || {}).satisfied : live && G.visited.includes(n.id); return h('li', 'dsh-sg-cond-item' + (ok ? ' is-satisfied' : ''), null, h('span', 'dsh-sg-cond-mark', null, ok ? '✓' : '○'), h('code', null, c.id), h('span', null, c.text)); })) : h('p', 'dsh-sg-muted', null, '这是入口阶段,无需条件。')),
-        h('div', 'dsh-sg-block', null, h('h4', null, '前驱阶段(从哪里进入)'), incoming.length ? h('div', 'dsh-sg-link-chips', null, incoming.map(x => chip(x, '← '))) : h('p', 'dsh-sg-muted', null, '无前驱阶段(入口节点)。')),
-        h('div', 'dsh-sg-block', null, h('h4', null, '后继分支(可推进到哪些阶段)'), outgoing.length ? h('div', 'dsh-sg-link-chips', null, outgoing.map(x => chip(x, '→ '))) : h('p', 'dsh-sg-muted', null, '终局阶段,没有后继。')));
+        h('div', 'dsh-sg-block', null, h('h4', null, '进入本阶段的条件'), n.conds.length ? h('ul', 'dsh-sg-cond-list', null, n.conds.map(c => { const ok = cand ? (cand.conditions.find(z => z.id === c.id) || {}).satisfied : live && G.visited.includes(n.id); return h('li', 'dsh-sg-cond-item' + (ok ? ' is-satisfied' : ''), null, h('span', 'dsh-sg-cond-mark', null, ok ? '✓' : '○'), h('code', null, c.id), h('span', null, c.text)); })) : h('p', 'dsh-sg-muted', null, '这是入口阶段，开局自动进入，无需准入条件。')),
+        h('div', 'dsh-sg-block', null, h('h4', null, '前驱阶段（从哪里进入）'), incoming.length ? h('div', 'dsh-sg-link-chips', null, incoming.map(x => chip(x, '← '))) : h('p', 'dsh-sg-muted', null, '无前驱阶段（入口节点）。')),
+        h('div', 'dsh-sg-block', null, h('h4', null, '后继分支（可推进到哪些阶段）'), outgoing.length ? h('div', 'dsh-sg-link-chips', null, outgoing.map(x => chip(x, '→ '))) : h('p', 'dsh-sg-muted', null, '这是终局阶段，没有后续分支。')));
     } else {
-      body = h('div', 'dsh-sg-tab-body', null, h('pre', 'dsh-sg-entry-body is-code', null, '[gate] 评估候选 s2a: c1=false → 未通过\n[gate] 评估候选 s2b: c2=false → 未通过\n[gate] 当前阶段 s1 保持'));
+      const gi = h('textarea', { rows: 2, placeholder: '例如：我趁女管家转身倒茶时，悄悄推开了西翼书房的门…', 'aria-label': '模拟玩家行动', value: s.gateIn || '', oninput: e => { s.gateIn = e.target.value; gb.disabled = !s.gateIn.trim(); } }); gi.value = s.gateIn || '';
+      const gb = h('button', { type: 'button', class: 'dsh-tavern-btn dsh-sg-switch-btn', disabled: !(s.gateIn || '').trim(), onclick: () => { gb.disabled = true; gb.textContent = '评估中…'; setTimeout(() => { const hit = /书房|潜入/.test(s.gateIn) ? 's2a' : /管家|摊牌/.test(s.gateIn) ? 's2b' : null; s.gateRes = hit ? { to: hit, ev: '玩家行动命中「' + (hit === 's2a' ? '玩家决定潜入书房' : '玩家向管家摊牌') + '」' } : { to: null }; ctx.rerender(); }, 600); } }, '试跑门控');
+      const gr = s.gateRes ? h('div', 'dsh-sg-gate-result', null, s.gateRes.to ? [h('div', 'dsh-sg-gate-verdict', null, '判定结果：切换到「' + nodeById[s.gateRes.to].title + '」（试跑，未修改存档）'), h('div', 'dsh-sg-gate-match', null, '• [' + s.gateRes.to + ' / ' + (s.gateRes.to === 's2a' ? 'c1' : 'c2') + '] ' + s.gateRes.ev)] : [h('div', 'dsh-sg-gate-verdict', null, '判定结果：留在当前阶段（未触发切换）'), h('div', 'dsh-sg-muted', null, '未命中任何条件')]) : null;
+      const cands = nodeById[G.current].next.map(i => nodeById[i]);
+      body = h('div', 'dsh-sg-tab-body dsh-sg-debug-body', null,
+        h('div', 'dsh-sg-block', null, h('h4', null, '全局门控判定口径'), h('p', 'dsh-sg-muted', null, '每个候选后继按其「准入条件」判定：全部满足 / 任一满足。')),
+        h('div', 'dsh-sg-block', null, h('h4', null, '当前阶段（' + nodeById[G.current].title + '）候选后继进度'), cands.length ? cands.map(c => h('div', 'dsh-sg-branch-card', null, h('div', 'dsh-sg-branch-head', null, h('strong', null, c.title), h('span', 'dsh-sg-tag', null, '任一满足'),
+          h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: async () => { if (await ctx.confirm('强制切换到「' + c.title + '」?')) { G.current = c.id; if (!G.visited.includes(c.id)) G.visited.push(c.id); s.sel = c.id; ctx.toast('已切换到「' + c.title + '」'); ctx.rerender(); } } }, '直接切入')),
+          h('ul', 'dsh-sg-cond-list', null, c.conds.map(k => h('li', 'dsh-sg-cond-item', null, h('span', 'dsh-sg-cond-mark', null, '○'), h('code', null, k.id), h('span', null, k.text)))))) : h('p', 'dsh-sg-muted', null, '当前处于终局阶段，无候选后继。')),
+        h('div', 'dsh-sg-block', null, h('h4', null, '试跑门控（Dry-Run，不修改存档）'), h('p', 'dsh-sg-muted', null, '输入一句模拟玩家行动，调用后台门控模型查看会命中哪些条件与证据。'), gi, gb, gr),
+        h('div', 'dsh-sg-block', null, h('h4', null, '最近门控记录与切换历史'), h('p', 'dsh-sg-muted', null, '本局暂无门控命中记录。')));
     }
-    const head = h('header', 'dsh-sg-inspector-head', null, h('div', 'dsh-sg-inspector-title-group', null, h('h3', null, isG ? '全局世界书' : n.title),
-      !isG ? h('div', 'dsh-sg-inspector-badges', null, h('code', 'dsh-sg-tag', null, n.id), n.isEntry ? h('span', 'dsh-sg-tag', null, '入口阶段') : null, n.isTerminal ? h('span', 'dsh-sg-tag', null, '终局阶段') : null, live && n.id === G.current ? h('span', 'dsh-sg-tag is-accent', null, '当前生效中') : null, live && G.candidates[n.id] ? h('span', 'dsh-sg-tag is-candidate', null, '候选后继') : null) : h('div', 'dsh-sg-inspector-badges', null, h('span', 'dsh-sg-tag', null, '全局 1 本 · 1 条'))),
+    const head = h('header', 'dsh-sg-inspector-head', null, h('div', 'dsh-sg-inspector-title-group', null, h('h3', null, isG ? '全局世界书（所有阶段常驻）' : n.title),
+      !isG ? h('div', 'dsh-sg-inspector-badges', null, h('code', 'dsh-sg-tag', null, n.id), n.isEntry ? h('span', 'dsh-sg-tag', null, '入口阶段') : null, n.isTerminal ? h('span', 'dsh-sg-tag', null, '终局阶段') : null, live && n.id === G.current ? h('span', 'dsh-sg-tag is-accent', null, '当前生效中') : null, live && G.candidates[n.id] ? h('span', 'dsh-sg-tag is-candidate', null, '候选后继') : null) : h('div', 'dsh-sg-inspector-badges', null, h('span', 'dsh-sg-tag', null, '1 本世界书 · 1 条目'))),
       live && !isG && n.id !== G.current ? h('button', { type: 'button', class: 'dsh-tavern-btn dsh-sg-switch-btn', onclick: async () => { if (await ctx.confirm('强制切换到「' + n.title + '」?')) { G.current = n.id; if (!G.visited.includes(n.id)) G.visited.push(n.id); s.sel = n.id; ctx.toast('已切换到「' + n.title + '」'); ctx.rerender(); } } }, '切换到此阶段') : null);
     return h('section', 'dsh-sg-inspector', null, head, tabBtns, body);
   }
   function renderGraph(root, ctx, arg) {
-    root.textContent = ''; const s = sg(ctx), A = ctx.isAfter(), live = s.mode === 'live' && A;
-    if (arg) s.demoLoaded = true;
+    root.textContent = ''; const s = sg(ctx), A = ctx.isAfter(); let live = s.mode === 'live';
+    if (arg) { s.demoLoaded = true; if (arg.mode) { s.mode = arg.mode; if (arg.mode === 'live') s.sel = G.current; } live = s.mode === 'live'; }
     if (!A && !s.demoLoaded) {
       root.append(h('div', 'dsh-sg-empty-wrap', { style: { padding: '12px' } }, h('div', 'dsh-sg-empty', { style: { border: '1px dashed var(--dsh-ui-border, #ccc)', borderRadius: '10px', padding: '16px' } },
         h('h3', '', { style: { margin: '0 0 8px', fontSize: '16px', fontWeight: 600 } }, '暂无剧情图人物卡'),
@@ -357,8 +365,8 @@
       h('div', 'dsh-sg-title-line', null, h('h2', null, G.title), h('span', 'dsh-sg-mode-badge ' + (live ? 'is-live' : 'is-preview'), null, live ? '游玩实况' : '卡片预览')),
       h('div', 'dsh-sg-subtitle', null, G.cardName + ' · ' + G.nodes.length + ' 个阶段 · 全局 1 本 + 阶段 ' + G.nodes.filter(n => n.entries.length).length + ' 本世界书')),
       h('div', 'dsh-sg-header-actions', null,
-        A ? h('select', 'dm-sel dsh-sg-select', { 'aria-label': '选择要查看的剧情图', onchange: e => { s.mode = e.target.value; s.sel = s.mode === 'live' ? G.current : 's1'; ctx.rerender(); } },
-          h('option', { value: 'live', selected: live }, '当前游玩 · 雾庄疑云'), h('option', { value: 'preview', selected: !live }, '卡片预览 · 雾庄疑云')) : null,
+        h('select', 'dm-sel dsh-sg-select', { 'aria-label': '选择要查看的剧情图', onchange: e => { s.mode = e.target.value; s.sel = s.mode === 'live' ? G.current : 's1'; ctx.rerender(); } },
+          h('option', { value: 'live', selected: live }, '本局实况：雾庄疑云'), h('option', { value: 'preview', selected: !live }, '预览卡片：雾庄疑云（4 阶段）')),
         h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.openTab('cards', 'c1') }, '打开人物卡 ↗'),
         h('button', { type: 'button', class: 'dsh-tavern-btn', title: '刷新剧情图', onclick: () => { ctx.toast('已刷新'); } }, '刷新')));
     const liveBar = live ? h('section', 'dsh-sg-live-bar', null, h('div', 'dsh-sg-live-row', null, h('span', 'dsh-sg-live-label', null, '当前阶段'),
@@ -392,13 +400,23 @@
   }
 
   // ================= TRANSFER =================
+  const GROUPS = [['story', '故事与记录'], ['lore', '角色与设定'], ['style', '写法与偏好'], ['ext', '扩展与诊断']];
   const PARTS = [
-    { id: 'cards', group: '角色与设定', name: '人物卡', count: 3, size: '2.4 MB', items: ['雾港侦探社', '星舰“白鹭”号', '山茶屋的四季'] },
-    { id: 'worldbooks', group: '角色与设定', name: '世界书', count: 4, size: '310 KB', items: ['雾港地理志', '侦探社规矩', '白鹭号舰载手册', '通用术语表'] },
-    { id: 'presets', group: '写法与偏好', name: '预设', count: 2, size: '48 KB', items: ['默认叙事预设', '短句快节奏'] },
-    { id: 'personas', group: '写法与偏好', name: '人设', count: 2, size: '6 KB', items: ['旅人', '阿澈'] },
-    { id: 'sessions', group: '角色与设定', name: '对话记录', count: 4, size: '5.8 MB', items: ['雨夜委托', '失踪的怀表', '旧港口', '跃迁前夜'] },
-    { id: 'settings', group: '写法与偏好', name: '酒馆设置', count: 1, size: '12 KB', items: ['全局设置'], tag: '下一版' },
+    { id: 'sessions', group: 'story', name: '对话与存档', unit: '局', count: 4, size: '5.8 MB', items: ['雨夜委托', '失踪的怀表', '旧港口', '跃迁前夜'], note: '一局一个 .dshsave（含场景配图与本局插件媒体，可在下方控制「含对话配图」）；导出时才生成，体积看剧情长度', tag: '含剧情' },
+    { id: 'memory', group: 'story', name: '游玩记忆', unit: '局', count: 2, size: '90 KB', items: ['雨夜委托', '旧港口'], note: '每局最近十轮的世界书召回记录；导入随同包的存档并进同一局，操作 id 相同的跳过。卡记忆暂不搬', tag: '含私人剧情' },
+    { id: 'cards', group: 'lore', name: '人物卡', unit: '张', count: 3, size: '2.4 MB', items: ['雾港侦探社', '星舰“白鹭”号', '山茶屋的四季'], note: '按 SillyTavern 人物卡格式带走；立绘与素材包下一版随包' },
+    { id: 'worldbooks', group: 'lore', name: '世界书', unit: '本', count: 4, size: '310 KB', items: ['雾港地理志', '侦探社规矩', '白鹭号舰载手册', '通用术语表'], note: '独立世界书整本导出；人物卡绑定关系下一版随包' },
+    { id: 'presets', group: 'style', name: '预设', unit: '个', count: 2, size: '48 KB', items: ['默认叙事预设', '短句快节奏'], note: '原始预设文本原样带走，不改写、不转换' },
+    { id: 'prompts', group: 'style', name: '系统提示词', unit: '套', count: 1, size: '8 KB', items: ['当前生效的一套'], note: '带上当前生效的一套；导入后新增方案，不切换默认' },
+    { id: 'regex', group: 'style', name: '正则库', unit: '条', count: 5, size: '4 KB', items: ['去除思考标签', '清理多余空行', '统一省略号', '隐藏状态栏标记', '引号规范'], note: '全局正则；导入按规则合并，重复的自动换号' },
+    { id: 'settings', group: 'style', name: '酒馆设置', unit: '份', count: 1, size: '12 KB', items: ['全局设置'], note: '显示偏好、候选策略、舞台开关等白名单字段；不含 API Key 与账号', tag: '不含密钥' },
+    { id: 'plugins', group: 'ext', name: '插件', unit: '个', count: 2, size: '120 KB', items: ['fate-dice', 'plot-compass'], note: '仅包含独立插件（卡内插件随人物卡 .dshcard 一起打包）；导入只复制，不启用、不执行', tag: '可执行代码' },
+    { id: 'plugin-data', group: 'ext', name: '插件数据', unit: '个', count: 2, size: '6 KB', items: ['fate-dice', 'plot-compass'], note: '导出时剥离疑似凭据；导入会覆盖对应插件的数据', tag: '可能含 token' },
+    { id: 'assets', group: 'ext', name: '素材包与皮肤', unit: '包', count: 1, size: '14 MB', items: ['雾港素材包'], note: '整包带走背景、音乐、音效与皮肤；导入会发新包 id，卡上的绑定要在素材页重新指一次' },
+    { id: 'fonts', group: 'ext', name: '字体', unit: '族', count: 1, size: '3.1 MB', items: ['自装字体'], note: '只带走自装字体；插件内置字体不重复打包' },
+    { id: 'scripts', group: 'ext', name: '剧本', unit: '个', count: 1, size: '260 KB', items: ['雾庄疑云.txt'], note: '导入的参考资料原样带走；同名导入会加序号' },
+    { id: 'skills', group: 'ext', name: '写作 Skill', unit: '个', count: 3, size: '30 KB', items: ['环境描写', '对话节奏', '战斗调度'], note: '整目录打包；同名导入会加序号' },
+    { id: 'logs', group: 'ext', name: '诊断日志', unit: '局', count: 4, size: '700 KB', items: ['雨夜委托', '失踪的怀表', '旧港口', '跃迁前夜'], note: '只导出用于排查的 zip，不导入；内容含私人剧情，分享前请检查', tag: '含私人剧情', exportOnly: true },
   ];
   function bundleOf(ctx, s) {
     const D = ctx.data, out = { format: 'dshtransfer', version: 1, parts: {} };
@@ -407,31 +425,31 @@
     if (s.sel.has('worldbooks')) out.parts.worldbooks = D.worldbooks.map((b) => { const f = wb.find((x) => x.id === b.id); return { name: b.name, entries: f ? f.entries.map((e) => ({ comment: e.comment, keys: e.primaryKeys, content: e.content, enabled: e.enabled })) : [] }; });
     if (s.sel.has('sessions')) out.parts.sessions = D.sessions.map((x) => DemoXfer.saveJson(ctx, x));
     if (s.sel.has('presets')) out.parts.presets = D.presets.map((p) => ({ name: p.name }));
-    if (s.sel.has('personas')) out.parts.personas = D.personas.map((p) => ({ name: p.name, description: p.desc }));
+    PARTS.forEach((p) => { if (s.sel.has(p.id) && !out.parts[p.id] && !p.exportOnly) out.parts[p.id] = p.items.map((n) => ({ name: n })); });
     return out;
   }
-  const PN = { cards: '人物卡', worldbooks: '世界书', sessions: '对话记录', presets: '预设', personas: '人设' };
+  const PN = Object.fromEntries(PARTS.filter(p => !p.exportOnly).map(p => [p.id, p.name]));
   function applyBundle(ctx, s) {
-    const b = s.imp.bundle, D = ctx.data, rows = [];
+    const b = s.imp.bundle, D = ctx.data, rows = []; s.undo = null;
     Object.keys(b.parts).forEach((k) => {
-      const i = s.imp.parts.findIndex((p) => p[0] === PN[k]); const mode = i >= 0 ? (s.impMode[i] || s.imp.parts[i][2]) : '不导入'; const list = b.parts[k] || [];
-      if (mode === '不导入') { rows.push([PN[k], '跳过']); return; }
+      const i = s.imp.parts.findIndex((p) => p[0] === PN[k]); const mode = i >= 0 ? (s.impMode[i] || s.imp.parts[i][2]) : '跳过'; const list = b.parts[k] || [];
+      if (mode === '跳过') { rows.push([PN[k], '跳过 ' + list.length + ' 项']); return; }
       list.forEach((o) => {
         const nm = o.name || '导入项', id = k[0] + Date.now() % 100000 + Math.floor(Math.random() * 1000);
-        if (k === 'cards') D.cards.push({ id, name: nm + ' (导入)', tags: o.tags || [], creator: o.creator || '导入', sessions: 0, cover: 'linear-gradient(135deg,#4a6b5d,#b7cdb2)', desc: o.description || '', personality: o.personality || '', scenario: o.scenario || '', greeting: o.first_mes || '', alt: o.alternate_greetings || [], worldbooks: [], hasScript: false });
-        else if (k === 'worldbooks') { D.worldbooks.push({ id, name: nm + ' (导入)', entries: (o.entries || []).length, primary: false, global: false, cards: [] }); const wst = ctx.state.worldbooks; if (wst && wst.books) wst.books.push({ id, name: nm + ' (导入)', importedAt: 400, channel: 'tail', description: '', entries: (o.entries || []).map((e, j) => ({ id: id + '-e' + j, order: 100 + j * 10, comment: e.comment || '条目', primaryKeys: e.keys || [], secondaryKeys: [], content: e.content || '', enabled: e.enabled !== false, constant: false, channel: 'inherit' })) }); }
-        else if (k === 'sessions') { const c = D.cards.find((x) => x.name === o.card) || D.cards[0]; if (c) D.sessions.push({ id, cardId: c.id, name: (o.name || nm) + ' (导入)', turns: o.turns || 0, time: '刚刚', star: false }); }
-        else if (k === 'presets') D.presets.push({ id, name: nm + ' (导入)' });
-        else if (k === 'personas') D.personas.push({ id, name: nm + ' (导入)', desc: o.description || '' });
+        const track = (arr) => { s.undo = s.undo || []; s.undo.push([arr, id]); };
+        if (k === 'cards') { D.cards.push({ id, name: nm + ' (导入)', tags: o.tags || [], creator: o.creator || '导入', sessions: 0, cover: 'linear-gradient(135deg,#4a6b5d,#b7cdb2)', desc: o.description || '', personality: o.personality || '', scenario: o.scenario || '', greeting: o.first_mes || '', alt: o.alternate_greetings || [], worldbooks: [], hasScript: false }); track(D.cards); }
+        else if (k === 'worldbooks') { D.worldbooks.push({ id, name: nm + ' (导入)', entries: (o.entries || []).length, primary: false, global: false, cards: [] }); track(D.worldbooks); const wst = ctx.state.worldbooks; if (wst && wst.books) wst.books.push({ id, name: nm + ' (导入)', importedAt: 400, channel: 'tail', description: '', entries: (o.entries || []).map((e, j) => ({ id: id + '-e' + j, order: 100 + j * 10, comment: e.comment || '条目', primaryKeys: e.keys || [], secondaryKeys: [], content: e.content || '', enabled: e.enabled !== false, constant: false, channel: 'inherit' })) }); }
+        else if (k === 'sessions') { const c = D.cards.find((x) => x.name === o.card) || D.cards[0]; if (c) { D.sessions.push({ id, cardId: c.id, name: (o.name || nm) + ' (导入)', turns: o.turns || 0, time: '刚刚', star: false }); track(D.sessions); } }
+        else if (k === 'presets') { D.presets.push({ id, name: nm + ' (导入)' }); track(D.presets); }
       });
-      rows.push([PN[k], mode + ' ' + list.length + ' 项']);
+      rows.push([PN[k], (mode === '新建副本' ? '新增 ' : mode === '覆盖数据' ? '覆盖 ' : '合并 ') + list.length + ' 项']);
     });
     return rows;
   }
   function loadBundle(ctx, s, o, fileName, size) {
     if (!o || typeof o !== 'object' || !o.parts || typeof o.parts !== 'object') throw new Error('缺少 parts,看起来不是 .dshtransfer 导出包');
     const keys = Object.keys(o.parts).filter((k) => PN[k] && Array.isArray(o.parts[k])); if (!keys.length) throw new Error('导出包里没有可识别的板块');
-    s.imp = { name: fileName, size: size, bundle: o, parts: keys.map((k) => [PN[k], o.parts[k].length, k === 'presets' || k === 'personas' ? '覆盖数据' : '新建副本']) }; s.impMode = {};
+    s.imp = { name: fileName, size: size, bundle: o, parts: keys.map((k) => [PN[k], o.parts[k].length, k === 'plugin-data' ? '覆盖数据' : k === 'settings' ? '合并设置' : '新建副本']) }; s.impMode = {};
     return '已读取「' + fileName + '」,共 ' + keys.length + ' 个板块,请确认导入方式';
   }
   function importPick(ctx, s) {
@@ -444,32 +462,33 @@
     const mark = on === 'mixed' ? h('i', 'ap-check-dash') : on ? h('span', null, '✓') : null;
     return h('button', { type: 'button', role: 'checkbox', class: 'ap-pack-check dsh-tavern-transfer-check', 'aria-checked': String(on), 'aria-label': label, disabled, onclick: onToggle }, h('span', 'ap-check-mark', { 'aria-hidden': 'true' }, mark));
   }
-  const NOTES = { cards: '人物卡本体、头像与卡内脚本', worldbooks: '全局与卡绑定的世界书', sessions: '对话与存档点', presets: '预设与正则', personas: '玩家人设', settings: '酒馆全局设置' };
   function renderTransfer(root, ctx) {
     root.textContent = ''; const s = tr(ctx), A = ctx.isAfter();
     const modeBtn = (id, l) => h('button', { type: 'button', class: 'dsh-tavern-transfer-mode' + (s.mode === id ? ' is-on' : ''), 'aria-pressed': s.mode === id, onclick: () => { s.mode = id; ctx.rerender(); } }, l);
     let barEl = null;
     const exportView = () => {
-      const groups = [...new Set(PARTS.map(p => p.group))];
+      const groups = GROUPS;
       const quick = h('div', 'dsh-tavern-transfer-quick', null, h('span', 'dsh-tavern-transfer-quick-label', null, '快速选择'),
-        [['全部', () => PARTS.map(p => p.id)], ['设定与写法', () => PARTS.filter(p => !p.tag && p.id !== 'sessions').map(p => p.id)], ['清空', () => []]].map(([l, f]) => h('button', { type: 'button', class: 'dsh-tavern-transfer-chip', onclick: () => { s.sel = new Set(f()); ctx.rerender(); } }, l)));
-      const list = groups.map(g => h('div', 'dsh-tavern-transfer-group', null, h('div', 'dsh-tavern-transfer-group-title', null, g), PARTS.filter(p => p.group === g).map(p => {
+        [['全部', () => PARTS.map(p => p.id)], ['设定与写法', () => PARTS.filter(p => p.group === 'lore' || p.group === 'style').map(p => p.id)], ['清空', () => []]].map(([l, f]) => h('button', { type: 'button', class: 'dsh-tavern-transfer-chip', onclick: () => { s.sel = new Set(f()); ctx.rerender(); } }, l)));
+      const list = groups.map(([gid, g]) => h('div', 'dsh-tavern-transfer-group', null, h('div', 'dsh-tavern-transfer-group-title', null, g), PARTS.filter(p => p.group === gid).map(p => {
         const on = s.sel.has(p.id), open = s.open[p.id];
-        const headEl = h('div', 'dsh-tavern-transfer-part-head', A && !p.tag ? { style: { cursor: 'pointer' }, onclick: e => { if (e.target.closest('.dsh-tavern-transfer-expand,.dsh-tavern-transfer-check')) return; on ? s.sel.delete(p.id) : s.sel.add(p.id); ctx.rerender(); } } : null,
-          checkBox(on, '选择' + p.name, !!p.tag, () => { on ? s.sel.delete(p.id) : s.sel.add(p.id); ctx.rerender(); }),
-          h('div', 'dsh-tavern-transfer-part-main', null, h('div', 'dsh-tavern-transfer-part-name', null, h('strong', null, p.name), p.tag ? h('span', 'dsh-tavern-transfer-tag is-muted', null, p.tag) : null), h('p', 'dsh-tavern-transfer-note', null, NOTES[p.id] || '')),
-          h('div', 'dsh-tavern-transfer-part-side', null, h('span', 'dsh-tavern-transfer-count', null, p.count + ' 项'), h('span', 'dsh-tavern-transfer-size', null, p.size), h('button', { type: 'button', class: 'dsh-tavern-transfer-expand', 'aria-label': (open ? '收起' : '展开') + p.name, onclick: () => { s.open[p.id] = !open; ctx.rerender(); } }, open ? '▴' : '▾')));
-        return h('article', 'dsh-tavern-transfer-part' + (p.tag ? ' is-empty' : '') + (A && on ? ' is-on' : ''), null, headEl,
+        const headEl = h('div', 'dsh-tavern-transfer-part-head', A ? { style: { cursor: 'pointer' }, onclick: e => { if (e.target.closest('.dsh-tavern-transfer-expand,.dsh-tavern-transfer-check')) return; on ? s.sel.delete(p.id) : s.sel.add(p.id); ctx.rerender(); } } : null,
+          checkBox(on, '选择' + p.name, false, () => { on ? s.sel.delete(p.id) : s.sel.add(p.id); ctx.rerender(); }),
+          h('div', 'dsh-tavern-transfer-part-main', null, h('div', 'dsh-tavern-transfer-part-name', null, h('strong', null, p.name), p.tag ? h('span', 'dsh-tavern-transfer-tag is-muted', null, p.tag) : null), h('p', 'dsh-tavern-transfer-note', null, p.note || '')),
+          h('div', 'dsh-tavern-transfer-part-side', null, h('span', 'dsh-tavern-transfer-count', null, p.count + ' ' + p.unit), h('span', 'dsh-tavern-transfer-size', null, p.size), h('button', { type: 'button', class: 'dsh-tavern-transfer-expand', 'aria-label': (open ? '收起' : '展开') + p.name, onclick: () => { s.open[p.id] = !open; ctx.rerender(); } }, open ? '▴' : '▾')));
+        return h('article', 'dsh-tavern-transfer-part' + '' + (A && on ? ' is-on' : ''), null, headEl,
           open ? h('div', 'dsh-tavern-transfer-items', null, p.items.map(i => h('div', 'dsh-tavern-transfer-item', null, h('span', 'dsh-tavern-transfer-item-name', null, i), h('span', 'dsh-tavern-transfer-item-size', null, '导出时生成')))) : null);
       })));
-      const out = [quick, ...list];
+      const chats = s.sel.has('sessions');
+      const img = h('label', 'dsh-tavern-transfer-images', { style: { display: 'flex', gap: '8px', alignItems: 'center', padding: '6px 0', opacity: chats ? 1 : .5 } }, h('input', { type: 'checkbox', role: 'switch', disabled: !chats, checked: s.images !== false, onchange: e => { s.images = e.target.checked; } }), '含对话配图');
+      const out = [quick, ...list, img];
       if (s.done) out.push(h('div', 'dsh-tavern-transfer-exported', null, h('div', 'dsh-tavern-transfer-file', null, h('span', 'dsh-tavern-transfer-file-icon', null, '📦'), h('div', null, h('div', 'dsh-tavern-transfer-file-name', null, 'DSH酒馆备份.dshtransfer'), h('div', 'dsh-tavern-transfer-file-sub', null, s.done))),
-        h('button', { type: 'button', class: 'dsh-tavern-btn primary dsh-tavern-transfer-save', onclick: () => DemoXfer.exportDialog(ctx, { title: '导出包 · DSH酒馆备份.dshtransfer', filename: 'DSH酒馆备份.dshtransfer', obj: bundleOf(ctx, s) }) }, '查看并复制导出包'), h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.done = null; ctx.rerender(); } }, '再导出'),
+        h('button', { type: 'button', class: 'dsh-tavern-btn primary dsh-tavern-transfer-save', onclick: () => DemoXfer.exportDialog(ctx, { title: '导出包 · DSH酒馆备份.dshtransfer', filename: 'DSH酒馆备份.dshtransfer', obj: bundleOf(ctx, s) }) }, '保存到手机'), h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.done = null; ctx.rerender(); } }, '再导出'),
         h('p', 'dsh-tavern-transfer-hint', null, '包在服务端保留一小时,期间同一个「保存到手机」可以反复点。')));
       if (s.progress != null) out.push(progressBox(s.progress, '正在打包压缩导出包…'));
       const total = PARTS.filter(p => s.sel.has(p.id)).reduce((a, p) => a + p.count, 0);
       barEl = h('div', 'dsh-tavern-transfer-bar' + (A ? ' dm-sticky' : ''), null, h('div', 'dsh-tavern-transfer-summary', null, s.sel.size ? [h('strong', null, s.sel.size + ' 个板块'), h('span', null, total + ' 项'), h('span', null, '约 ' + PARTS.filter(p => s.sel.has(p.id)).map(p => p.size).join(' + '))] : h('span', null, '先选至少一个板块')),
-        h('button', { type: 'button', class: 'dsh-tavern-btn primary', disabled: !s.sel.size || s.progress != null, onclick: () => { s.progress = 0; s.done = null; ctx.rerender(); const iv = setInterval(() => { s.progress += 20; if (s.progress >= 100) { clearInterval(iv); s.progress = null; s.done = '已选 ' + s.sel.size + ' 个板块 · ' + total + ' 项'; } if (ctx.state.transfer === s && s.mode === 'export') ctx.rerender(); }, 350); } }, '导出'));
+        h('button', { type: 'button', class: 'dsh-tavern-btn primary', disabled: !s.sel.size || s.progress != null, onclick: () => { s.progress = 0; s.done = null; ctx.rerender(); const iv = setInterval(() => { s.progress += 20; if (s.progress >= 100) { clearInterval(iv); s.progress = null; s.done = '已选 ' + s.sel.size + ' 个板块 · ' + total + ' 项'; } if (ctx.state.transfer === s && s.mode === 'export') ctx.rerender(); }, 350); } }, s.progress != null ? '打包中…' : '生成导出包'));
       return out;
     };
     const progressBox = (pct, title) => h('div', 'dsh-tavern-transfer-progress', null, h('div', 'dsh-tavern-transfer-progress-head', null, h('strong', null, title), h('span', 'dsh-tavern-transfer-progress-pct', null, pct + '%')), h('div', 'dsh-tavern-transfer-meter', null, h('div', 'dsh-tavern-transfer-meter-fill', { style: { width: pct + '%' } })));
@@ -477,7 +496,7 @@
       const out = [];
       if (s.impDone) {
         out.push(h('div', 'dsh-tavern-transfer-result', null, h('strong', null, '导入完成'), s.impDone.map(([n, d]) => h('div', 'dsh-tavern-transfer-result-row', null, h('span', 'dsh-tavern-transfer-result-name', null, n), h('span', 'dsh-tavern-transfer-result-detail', null, d))),
-          h('div', null, h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.impDone = null; ctx.toast('演示:已关闭结果(导入内容留在内存中,可在对应列表删除)'); ctx.rerender(); } }, '完成'), ' ', h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.impDone = null; s.imp = null; ctx.rerender(); } }, '再导入一个包'))));
+          h('div', null, s.undo && s.undo.length ? h('button', { type: 'button', class: 'dsh-tavern-btn danger', onclick: () => { const n = s.undo.length; s.undo.forEach(([arr, id]) => { const k = arr.findIndex(x => x.id === id); if (k >= 0) arr.splice(k, 1); }); s.undo = null; s.impDone = null; s.imp = null; ctx.toast('已撤销 ' + n + ' 项'); ctx.rerender(); } }, '撤销本次导入') : null, ' ', h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.impDone = null; s.imp = null; ctx.rerender(); } }, '再导入一个包'))));
         return out;
       }
       if (!s.imp) {
@@ -491,9 +510,9 @@
       const b = s.imp;
       out.push(h('div', 'dsh-tavern-transfer-bundle', null, h('div', 'dsh-tavern-transfer-bundle-name', null, b.name), h('div', 'dsh-tavern-transfer-bundle-meta', null, b.size + ' · ' + b.parts.length + ' 个板块')));
       b.parts.forEach(([n, c, m], i) => { const cur = s.impMode[i] || m; out.push(h('article', 'dsh-tavern-transfer-part is-import', null, h('div', 'dsh-tavern-transfer-part-head', null,
-        checkBox(cur !== '不导入', '选择' + n, false, () => { s.impMode[i] = cur === '不导入' ? m : '不导入'; ctx.rerender(); }),
-        h('div', 'dsh-tavern-transfer-part-main', null, h('div', 'dsh-tavern-transfer-part-name', null, h('strong', null, n), cur === '覆盖数据' ? h('span', 'dsh-tavern-transfer-tag is-warn', null, '覆盖 ' + c) : null), h('p', 'dsh-tavern-transfer-note', null, '已选 ' + (cur === '不导入' ? 0 : c) + ' / ' + c + ' 项')),
-        h('div', 'dsh-tavern-transfer-part-side', null, h('select', 'dm-sel', { 'aria-label': n + ' 的导入方式', onchange: e => { s.impMode[i] = e.target.value; ctx.rerender(); } }, ['新建副本', '覆盖数据', '合并设置', '不导入'].map(o => h('option', { value: o, selected: o === cur }, o))))))); });
+        checkBox(cur !== '跳过', '选择' + n, false, () => { s.impMode[i] = cur === '跳过' ? m : '跳过'; ctx.rerender(); }),
+        h('div', 'dsh-tavern-transfer-part-main', null, h('div', 'dsh-tavern-transfer-part-name', null, h('strong', null, n), cur === '覆盖数据' ? h('span', 'dsh-tavern-transfer-tag is-warn', null, '覆盖 ' + c) : null), h('p', 'dsh-tavern-transfer-note', null, (cur === '跳过' ? 0 : c) + '/' + c + ' 项')),
+        h('div', 'dsh-tavern-transfer-part-side', null, h('select', 'dm-sel', { 'aria-label': n + ' 的导入方式', onchange: e => { s.impMode[i] = e.target.value; ctx.rerender(); } }, (n === '插件数据' ? ['覆盖数据', '跳过'] : n === '酒馆设置' ? ['合并设置', '跳过'] : n === '对话与存档' ? ['新建副本', '只导最新进度（快）', '跳过'] : ['新建副本', '跳过']).map(o => h('option', { value: o, selected: o === cur }, o))))))); });
       barEl = (h('div', 'dsh-tavern-transfer-bar is-inline' + (A ? ' dm-sticky' : ''), null, h('span', 'dsh-tavern-transfer-summary is-warn', null, '酒馆设置将按白名单合并(写入前备份)'),
         h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.imp = null; ctx.rerender(); } }, '取消'),
         h('button', { type: 'button', class: 'dsh-tavern-btn primary', onclick: () => { s.impDone = applyBundle(ctx, s); s.imp = null; s.impMode = {}; ctx.rerender(); } }, '确认导入')));
