@@ -162,6 +162,8 @@ function FloatingPanel(props) {
 // pointer and stays while the pointer crosses to it, Tab from「?」enters it and leaves it again, Esc closes it first.
 // `face` replaces the「?」with a visible label of its own (a badge such as「主书」) whose meaning the text explains;
 // `faceClassName` styles it. `prefer: "up"` opens it above the trigger when it fits (a tip over the last row must not cover the buttons below).
+// `kind="warn"` marks a consequence the user must see before acting (it costs money, changes other chats, cannot be undone):
+// a row (inline-field.js) then writes it under itself in plain sight instead of behind a tap. Anywhere else it behaves as a normal tip.
 function HelpTip(props) {
     const h = React.createElement;
     const id = React.useId();
@@ -202,3 +204,4 @@ function HelpTip(props) {
         open ? h(FloatingPanel, { anchor: button, popRef: pop, className: "fork-help-tip-body" + (interactive ? " is-interactive" : ""), gap: 6, prefer: props.prefer,
             ...(interactive ? { role: "group", "aria-label": props.label || (globalThis.__dshTavernT?.("common.26670dda") ?? "说明") } : { role: "tooltip", "aria-hidden": true }) }, props.children) : null);
 }
+HelpTip.__helpTip = true;
