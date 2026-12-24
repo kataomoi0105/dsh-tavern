@@ -20,6 +20,39 @@ function StatusTabIcon(props) {
             : GaugeIcon ? h(GaugeIcon, { size: props.size, width: props.size, height: props.size }) : null);
 }
 
+// A status section whose title folds it. The choice is remembered per section on this device;
+// a failed read or write (private mode) leaves it open, which is the old behaviour.
+function StatusFold(props) {
+    const h = React.createElement;
+    const storageKey = "dsh-tavern:status-fold:" + props.foldId;
+    const [open, setOpen] = React.useState(function () {
+        try { return globalThis.localStorage.getItem(storageKey) !== "0"; } catch (_) { return true; }
+    });
+    function toggle() {
+        setOpen(function (value) {
+            try { globalThis.localStorage.setItem(storageKey, value ? "0" : "1"); } catch (_) { /* keep in memory only */ }
+            return !value;
+        });
+    }
+    const bodyId = "fork-status-fold-" + props.foldId;
+    return h("section", { className: "fork-status-section", "data-open": open ? "1" : "0" },
+        h("header", null,
+            h("button", { type: "button", className: "fork-status-fold", "aria-expanded": open, "aria-controls": bodyId, onClick: toggle },
+                h("span", { className: "fork-status-fold-chevron", "aria-hidden": true }),
+                h("h3", null, props.title)),
+            props.extra || null),
+        open ? h("div", { id: bodyId, className: "fork-status-fold-body" }, props.children) : null);
+}
+
+// Settlement state in one glance: before this the state only showed up when something failed.
+function StatusSettleBadge(props) {
+    const h = React.createElement;
+    const settle = props.settle || "done";
+    const label = settle === "running" ? (globalThis.__dshTavernT?.("statusPanel.5cbb6857") ?? "正在更新状态") : settle === "error" ? (globalThis.__dshTavernT?.("statusPanel.3627de5f") ?? "状态更新失败") : (globalThis.__dshTavernT?.("statusPanel.97d7e750") ?? "状态已是最新");
+    return h("span", { className: "fork-status-settle", "data-state": settle, role: "status" },
+        h("span", { className: "fork-status-settle-dot", "aria-hidden": true }), label);
+}
+
 function StoryGraphStatusSection(props) {
     const h = React.createElement;
     const [graph, setGraph] = React.useState(null);
@@ -42,11 +75,8 @@ function StoryGraphStatusSection(props) {
     const activeEntries = activeBooks.reduce(function (acc, b) { return acc + (b.enabledCount || 0); }, 0);
     const totalStages = (graph.nodesDetail || graph.allNodes || []).length;
 
-    return h("section", { className: "fork-status-section" },
-        h("header", null,
-            h("h3", null, (globalThis.__dshTavernT?.("common.77141e85") ?? "剧情图")),
-            h("span", { className: "fork-status-count" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("statusPanel.e40fa759", { p0: (graph.visitedNodes || []).length, p1: totalStages }) : ((graph.visitedNodes || []).length + "/" + totalStages + " 阶段")))
-        ),
+    return h(StatusFold, { foldId: "story-graph", title: (globalThis.__dshTavernT?.("common.77141e85") ?? "剧情图"),
+        extra: h("span", { className: "fork-status-count" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("statusPanel.e40fa759", { p0: (graph.visitedNodes || []).length, p1: totalStages }) : ((graph.visitedNodes || []).length + "/" + totalStages + " 阶段"))) },
         h("div", { className: "dsh-sg-summary-card" },
             h("div", { className: "dsh-sg-summary-top" },
                 h("div", null,
@@ -93,8 +123,7 @@ function StatusPanelView(p) {
     const debugButton = h(TavernDebugButton, { sessionId: p.props.sessionId, turn: p.latestDebugTurn, label: (globalThis.__dshTavernT?.("common.b60cdae2") ?? "交给调试 Agent") });
 
     function section(key, title, extra, body) {
-        return h("section", { key, className: "fork-status-section" },
-            h("header", null, h("h3", null, title), extra || null), body);
+        return h(StatusFold, { key, foldId: key, title: title, extra: extra }, body);
     }
     // 手机输入法在按键归属期给 keyCode 229（部分 WebKit 还会先结束 composition），回车因此可能永远对不上：
     // 这里是快捷键，不是唯一入口，输入框旁常驻的「添加」按钮才是手机上的保存路径。
@@ -112,7 +141,8 @@ function StatusPanelView(p) {
             h(TavernSaveUpgrade, { key: p.props.sessionId, sessionId: p.props.sessionId, busy: running || view.activity?.busy || settle === "running" }),
             h("nav", { className: "dsh-tavern-status-resource-links", "aria-label": (globalThis.__dshTavernT?.("statusPanel.90773265") ?? "本局资料") },
                 h("button", { type: "button", disabled: !view.card.path, onClick: () => p.props.openStyleTab("dsh-tavern:cards", { cardPath: view.card.path }) }, (globalThis.__dshTavernT?.("common.38ec06f9") ?? "打开人物卡 ↗")),
-                h("button", { type: "button", disabled: !view.card.path || p.resourceLinkBusy || !p.currentResourceBinding || p.noWorldBook || p.unavailableWorldBook, onClick: p.openWorldBookDetail }, (globalThis.__dshTavernT?.("statusPanel.b75ed1c5") ?? "打开世界书 ↗"))),
+                h("button", { type: "button", disabled: !view.card.path || p.resourceLinkBusy || !p.currentResourceBinding || p.noWorldBook || p.unavailableWorldBook, onClick: p.openWorldBookDetail }, (globalThis.__dshTavernT?.("statusPanel.b75ed1c5") ?? "打开世界书 ↗")),
+                h(StatusSettleBadge, { settle: settle })),
             p.resourceLinkError ? h("p", { role: "status" }, p.resourceLinkError) : null,
             update ? h("div", { className: "fork-status-alert", "data-kind": update.kind },
                 h("span", { title: (globalThis.__dshTavernT?.("statusPanel.cd02ec3f") ?? "保留剧情和数值，替换本局人物卡与世界书") }, update.text),
