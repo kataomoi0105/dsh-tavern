@@ -40,8 +40,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        status bar) the inset is 0 and nothing shifts. */
   html,
   body {
-    touch-action: pan-y pinch-zoom !important;
-    overscroll-behavior-x: none !important;
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior-x: none;
   }
 
   /* AppFrame: the drawer takes the sidebar column out of grid flow, so the
@@ -102,27 +102,27 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      effects/document-scroll-lock.ts. */
   html,
   body {
-    height: 100% !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     /* The shell now ends where the visible band ends, so while the keyboard is
        still animating there is a strip of body below it. Without this the strip
        is the browser's default white — read as "白屏" for the 1-2s the keyboard
        takes to rise. Paint it with the host's own page colour so the strip reads
        as the app, and the keyboard simply slides over it. */
-    background: var(--dsw-alias-bg-base, #fff) !important;
+    background: var(--dsw-alias-bg-base, #fff);
   }
   html [data-mobile-nav="frame"] {
-    box-sizing: border-box !important;
-    position: relative !important;
-    height: var(--dsha-mobile-visible-vh, 100%) !important;
+    box-sizing: border-box;
+    position: relative;
+    height: var(--dsha-mobile-visible-vh, 100%);
     grid-template-columns: minmax(0, 1fr) 0 0 !important;
     /* 优先用 App 自己发布的 --dsha-safe-area-inset-top：它是「这个 WebView 实际被
        状态栏遮住多少」。env() 报的是屏幕刘海/状态栏高度，与 WebView 的摆放位置无关——
        App 内嵌浏览器把 WebView 放在自己的顶栏下面时，env() 仍是 38px，就让一次位、
        页头下面多出一条空白（2026-11-06 真机读数：framePad 38px）。App 没发布该变量时
        仍回退到 env()，行为不变。 */
-    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
+    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px));
     /* Bottom safe area, symmetric with the top inset above. It MUST stay in
        this rule: box-sizing: border-box is the pair that makes the padding eat
        into the one-viewport height instead of adding scrollable overflow
@@ -135,7 +135,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        in the system-bar band (issue #193). In the <=768px band that sheet's
        declaration and this one are the same property with the same value, so
        they do not stack. */
-    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   }
 
   /* @patch
@@ -153,7 +153,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      collapses the whole conversation area to 0px wide (phone blank page).
      Re-seat it explicitly on the 1fr track. */
   [data-mobile-nav="frame"] > [class*="_centerCol"] {
-    grid-area: 1 / 1 / 2 / 2 !important;
+    grid-area: 1 / 1 / 2 / 2;
   }
   /* 0.2.2 also inserts a native drawer mask into the frame, and renders it as
      the FIRST child. We keep our own backdrop (z 1250) and own drawer column,
@@ -161,7 +161,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      anchors on '> :first-child' and would style the mask as the sidebar.
      Hide the host mask and keep the plugin's own. */
   [data-mobile-nav="frame"] > [class*="_drawerMask"] {
-    display: none !important;
+    display: none;
   }
 
   /* The sidebar column (first grid child) becomes a left drawer. The drawer
@@ -185,8 +185,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      while neither painting nor hit-testing, which is the "all black, click
      anywhere closes" root cause. The backdrop we append carries the dimming. */
   [data-mobile-nav="frame"] > [class*="_sidebarCol"] {
-    position: absolute !important;
-    inset: 0 auto 0 0 !important;
+    position: absolute;
+    inset: 0 auto 0 0;
     /* !important is load-bearing: 0.2.2's AppFrame writes the drawer column's
        width as an INLINE style (style={{ width: sidebarWidth }} when drawer),
        which beats any plain declaration here. (The 0.1.x host rule
@@ -200,7 +200,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        intact - only the 12px of its right-hand padding is given up - which is
        what the owner asked for over the previous 304. Going narrower is a
        one-line change, but it starts eating content. */
-    width: min(88vw, 280px) !important;
+    width: min(88vw, 280px);
     /* 1300 is a contract with base.css: the host pins its native sidebarCol at
        z-index:1100 and paints its mid layers up to that band, so the drawer must
        sit above the host stack AND above our own backdrop at 1250 (which dims
@@ -209,7 +209,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        at 390px: backdrop [0,0,390,844] z1250 over column [0,0,320,844] z40, and
        elementFromPoint(40,300) returned the backdrop). Keep in sync with the
        backdrop z in base.css. */
-    z-index: var(--dsh-z-drawer, 1300) !important;
+    z-index: var(--dsh-z-drawer, 1300);
     transform: translateX(-110%);
     transition: transform var(--dsh-ui-motion-dur-slow) var(--dsh-ui-motion-ease-glide);
     /* Keep the drawer's own content below the status bar / notch and above
@@ -218,13 +218,13 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        frame's own safe-area padding does NOT reach it). box-sizing: border-box
        keeps the drawer at exactly one viewport height while its background
        paints seamlessly behind both transparent system bars. */
-    box-sizing: border-box !important;
-    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
-    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box;
+    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px));
+    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
     /* Kill the official sidebarCol right border: with the backdrop the edge
        reads cleanly, and the settings dialog (width:100% of this box) stays
        pixel-flush with the drawer. */
-    border-right: none !important;
+    border-right: none;
 
     /* The drawer's inner surface is 280px wide while the column is 88vw/320px, so
      the remaining 40px showed our own column background as a vertical strip
@@ -270,7 +270,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      root value so a browser-applied zoom stays undoable inside the drawer
      too (#45); touch-action intersects down the ancestor chain, so a bare
      pan-y here would cancel the root's pinch permission. */
-    touch-action: pan-y pinch-zoom !important;
+    touch-action: pan-y pinch-zoom;
   }
 
   /* 壁纸兼容（issue #228）：deepseek-harness-background 0.6.x 在
@@ -323,8 +323,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        only transform animates.
        -110% keeps the bleed margin the 768–1023 tablet branch has no
        visibility:hidden to cover. */
-    width: var(--mobile-drawer-width, min(88vw, 280px)) !important;
-    transform: translateX(-110%) !important;
+    width: var(--mobile-drawer-width, min(88vw, 280px));
+    transform: translateX(-110%);
     will-change: transform;
   }
 
@@ -338,7 +338,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      fixed overlay) shifts 102px off-screen. With transform:none the overlay is
      viewport-anchored: it dims the full screen and the sheet sits at left:8. */
   [data-mobile-nav="frame"]:not([data-sidebar-collapsed]) > [class*="_sidebarCol"] {
-    transform: none !important;
+    transform: none;
   }
 
 
@@ -370,7 +370,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
   html [data-mobile-nav="frame"] [data-conversation-header-leading] button[aria-label*="侧边栏"],
   html [data-mobile-nav="frame"] [data-shell-leading] button[aria-label*="sidebar" i],
   html [data-mobile-nav="frame"] [data-shell-leading] button[aria-label*="侧边栏"] {
-    display: none !important;
+    display: none;
   }
 
   /* The host's own right sidebar IS the Files panel on phones, and the host
@@ -393,9 +393,9 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      instead of silently double-padding. The rule lives in the mobile branch,
      so desktop keeps the host layout. */
   [data-sidebar-right-panel="fullscreen"] {
-    box-sizing: border-box !important;
-    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px)) !important;
-    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) !important;
+    box-sizing: border-box;
+    padding-top: var(--dsha-safe-area-inset-top, env(safe-area-inset-top, 0px));
+    padding-bottom: var(--dsha-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   }
 
   /* 0.2.0 dockkit 重构删掉了面板本体自带的 z-index 与底色（0.1.5 是
@@ -412,7 +412,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
   */
   [data-sidebar-right-open][data-sidebar-right-panel="fullscreen"] {
     /* 40：高过会话顶栏（30）与输入区，与 DSH 0.1.7 dock 层一致，低于抽屉与弹层。 */
-    z-index: 40 !important;
+    z-index: 40;
   }
   /* @patch
      id: wallpaper-panel-fill
@@ -436,7 +436,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     [data-sidebar-right-panel] [data-dockkit-split-button],
     [data-sidebar-right-panel] span:has(> [data-dockkit-split-button]),
     [data-sidebar-right-panel] [data-sidebar-right-mode="push"] {
-      display: none !important;
+      display: none;
     }
   }
 
@@ -511,10 +511,10 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     }
 
     [data-mobile-nav="frame"] > [class*="_sidebarCol"] {
-      width: var(--mobile-drawer-width) !important;
-      inset: 0 auto 0 0 !important;
-      inset-inline: 0 auto !important;
-      border-radius: 0 !important;
+      width: var(--mobile-drawer-width);
+      inset: 0 auto 0 0;
+      inset-inline: 0 auto;
+      border-radius: 0;
       box-shadow: calc(var(--mobile-drawer-side) * 10px) 0 30px var(--mobile-drawer-cast);
       /* Same reason as the centre column above: radius snaps at the state
          change instead of morphing across the slide. */
@@ -533,7 +533,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
       border-radius: inherit;
     }
     [data-mobile-nav="frame"][data-sidebar-collapsed] > [class*="_sidebarCol"] {
-      transform: translateX(calc(-100% * var(--mobile-drawer-side))) !important;
+      transform: translateX(calc(-100% * var(--mobile-drawer-side)));
       /* The closed column pins its right edge to x=0 (translateX(-100%) of its
          own width), so the open-state shadow — 10px offset plus a 30px blur,
          thrown toward the session — spills ~40px of visible smudge onto the
@@ -546,7 +546,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
          closed has no shadow until the column reaches the open slot — which is
          correct: while the finger drags the column in, the shadow would be the
          only thing crossing the screen edge before the column itself does. */
-      box-shadow: none !important;
+      box-shadow: none;
     }
     [data-mobile-nav="frame"][data-mobile-drawer-drag]:not([data-sidebar-collapsed]) > [class*="_sidebarCol"] {
       transform: translateX(0%) !important;
@@ -554,14 +554,14 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
 
     /* DSH Tavern: 右侧全屏面板自带「‹ 回到故事」返回胶囊与右滑退出，保持全宽铺满、不挤压中心列、不挂 hit 遮罩。 */
     [data-mobile-nav="frame"] [data-sidebar-right-panel="fullscreen"] {
-      width: 100% !important;
-      inset-inline: 0 !important;
-      background-color: transparent !important;
+      width: 100%;
+      inset-inline: 0;
+      background-color: transparent;
       --dsh-dockkit-dock-layer: 40;
     }
     [data-mobile-nav="frame"] [data-sidebar-right-panel="fullscreen"] :is([data-dockkit-host="dock"], [data-dockkit-empty], [data-dockkit-divider]) {
-      transform: translateX(calc(100% * var(--mobile-drawer-side))) !important;
-      transition: transform var(--mobile-drawer-motion), visibility 0s linear var(--mobile-drawer-duration) !important;
+      transform: translateX(calc(100% * var(--mobile-drawer-side)));
+      transition: transform var(--mobile-drawer-motion), visibility 0s linear var(--mobile-drawer-duration);
     }
     [data-mobile-nav="frame"]:is([data-sidebar-collapsed], [data-mobile-drawer-drag]) [data-sidebar-right-panel="fullscreen"] :is([data-dockkit-host="dock"], [data-dockkit-empty]) {
       background-color: var(--mobile-drawer-surface, var(--dsw-alias-bg-base, #fff));
@@ -569,11 +569,11 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     body[data-dsh-bg] [data-mobile-nav="frame"] { --mobile-drawer-surface: var(--dsw-static-neutral-bluish-00, #fff); }
     body[data-ds-dark-theme][data-dsh-bg] [data-mobile-nav="frame"] { --mobile-drawer-surface: var(--dsw-static-neutral-bluish-950, #151517); }
     [data-mobile-nav="frame"]:where([data-sidebar-collapsed]:not([data-mobile-drawer-closing])) [data-sidebar-right-panel="fullscreen"]:where([data-sidebar-right-open]:not([hidden], [hidden] *)) :is([data-dockkit-host="dock"], [data-dockkit-empty], [data-dockkit-divider]) {
-      transform: translateX(0px) !important;
+      transform: translateX(0px);
     }
     [data-mobile-nav="frame"][data-mobile-drawer-drag][data-sidebar-collapsed] [data-sidebar-right-panel="fullscreen"] :is([data-dockkit-host="dock"], [data-dockkit-empty], [data-dockkit-divider]),
     [data-mobile-nav="frame"][data-sidebar-collapsed] [data-sidebar-right-panel="fullscreen"][data-sidebar-right-open] :is([data-dockkit-host="dock"], [data-dockkit-empty], [data-dockkit-divider]) {
-      visibility: visible !important;
+      visibility: visible;
       transition: transform var(--mobile-drawer-motion) !important;
     }
     [data-mobile-nav="frame"] [data-sidebar-right-panel="fullscreen"] :is([data-dockkit-host="dock"], [data-dockkit-empty]) {
@@ -592,7 +592,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      sheet and its mask). Same idiom as the animation:none blocks below. */
   @media (prefers-reduced-motion: reduce) {
     [data-mobile-nav="frame"] > [class*="_sidebarCol"] {
-      transition: none !important;
+      transition: none;
     }
   }
   :root[data-dsh-motion="reduced"] [data-mobile-nav="frame"] > [class*="_sidebarCol"] {
@@ -622,7 +622,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      is touch/wheel, so remove the scrollbar entirely on phones: the
      column is then exactly centered in every browser. */
   [data-phase] [class*="_scrollBody"] {
-    scrollbar-gutter: auto !important;
+    scrollbar-gutter: auto;
     scrollbar-width: none;
   }
   [data-phase] [class*="_scrollBody"]::-webkit-scrollbar {
@@ -661,8 +661,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      desktop header is an ordinary in-flow bar and there is no touch selection drag
      to ramp. */
   [data-mobile-nav="frame"] [data-phase] [class*="_scrollBody"] {
-    margin-top: calc(-1 * var(--mobile-nav-header-h, 0px)) !important;
-    padding-top: var(--mobile-nav-header-h, 0px) !important;
+    margin-top: calc(-1 * var(--mobile-nav-header-h, 0px));
+    padding-top: var(--mobile-nav-header-h, 0px);
   }
   /* 壁纸可见时（dsh-dream-skin 挂 body[data-dsh-wallpaper-active]），移动端顶栏透明融入壁纸；
      取消 _scrollBody 的负 margin-top 上钻，使滚动正文在顶栏下沿被自然裁切，避免滚过透明顶栏背后透字。 */
@@ -675,10 +675,10 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      触发时编程式改写 scrollLeft，导致整个顶栏、正文与输入栏向左偏出半屏且无法滚回。
      移动端隐藏桌面拖拽手柄，并把 _root 横向裁切改为 clip，彻底杜绝整屏横向跑偏。 */
   [data-mobile-nav="frame"] [class*="_widthHandle"] {
-    display: none !important;
+    display: none;
   }
   [data-mobile-nav="frame"] [class*="_centerCol"] [class*="_root"]:has([data-conversation-scroll]) {
-    overflow: clip !important;
+    overflow: clip;
   }
   /* ---------- selection handle drag: keep the extent local (2026-10-07) ----------
      The phone selection handle drag is a native (Android WebView
@@ -748,7 +748,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        -base is the font shorthand, an invalid font-size value that the parser
        drops and the cascade silently falls back on. The fallback chain ends at
        the host's own default axis value. */
-    font-size: var(--dsw-font-markdown-base-font-size, var(--dsh-content-font-size, 14px)) !important;
+    font-size: var(--dsw-font-markdown-base-font-size, var(--dsh-content-font-size, 14px));
   }
   /* Descendants only inherit: the host already resolves the same token on its
      own markdown blocks (and its styles pin 16px on paragraphs / list items),
@@ -761,7 +761,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     [class*="_scroll"]:not([class*="_scrollBody"]):not(:has([data-composer-input])):has(p) [
       class*="_text_"
     ] {
-    font-size: inherit !important;
+    font-size: inherit;
   }
 
   /* Markdown tables: the official table uses width:max-content, so on a phone
@@ -983,8 +983,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      所以「_modes > _trigger」这类直接子代锚点命不中（上一版改了没反应），
      必须用哈希后代锚点；哈希变了整条自动失效，不会误伤别家。 */
   [data-mobile-nav="frame"] [data-phase] [class*="iWlSmW_trigger"] {
-    padding: 0 !important;
-    gap: 0 !important;
+    padding: 0;
+    gap: 0;
   }
   /* 2026-09-23 店主："权限的图标有点小，稍微大一点点，不然左边轻右边重"。
      宿主把图标包在 _triggerIcon 里、自己写死 14px（iWlSmW_triggerIcon svg
@@ -992,8 +992,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      svg：⌄ 箭头不在 _triggerIcon 内，不会被一起放大。盒子 28×28 不变（16 仍有余量）。
      注意：本文件是模板字符串，注释里**不能出现反引号**（会劈开 CSS）。 */
   [data-mobile-nav="frame"] [data-phase] [class*="iWlSmW_triggerIcon"] svg {
-    width: 16px !important;
-    height: 16px !important;
+    width: 16px;
+    height: 16px;
   }
 
   /* Model selector: flexible and shrinkable, but never clipped.
@@ -1010,7 +1010,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     }
   }
   [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_root"]:has(> [class*="_trigger"][aria-haspopup="menu"]) > [class*="_trigger"] {
-    display: flex !important;
+    display: flex;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -1021,7 +1021,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap !important;
+    white-space: nowrap;
   }
   [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_root"]:has(> [class*="_trigger"]):not(:has(> [class*="_trigger"][aria-haspopup="menu"])) {
     flex: 0 0 auto;
@@ -1487,19 +1487,19 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      [contenteditable] / textarea 上（16px !important），元素自身声明
      永远压过继承值。 */
   [data-mobile-nav="frame"] [data-phase] [data-composer-card] {
-    font-size: max(14px, var(--dsh-content-font-size, 14px)) !important;
+    font-size: max(14px, var(--dsh-content-font-size, 14px));
   }
   [data-mobile-nav="frame"] [data-phase="active"] [data-composer-card] {
-    padding-top: 2px !important;
-    gap: 4px !important;
+    padding-top: 2px;
+    gap: 4px;
   }
   [data-mobile-nav="frame"] [data-phase="active"] [data-composer-card] [class*="_row"] {
     padding: 0 8px !important;
   }
   [data-mobile-nav="frame"] [data-phase="active"] [data-composer-card] [data-composer-input],
   [data-mobile-nav="frame"] [data-phase="active"] [data-composer-card] [class*="_scroll"] {
-    min-height: 28px !important;
-    padding-top: 2px !important;
+    min-height: 28px;
+    padding-top: 2px;
   }
   /* --- Session header on mobile（宿主 ≥0.2.2-rc.1，单套规则）---
      0.2.2 DOM（dsh-client-ui-conversation 的 ConversationHeader + 会话头槽）：
@@ -1526,12 +1526,12 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     --dsh-frame-leading-clearance: 42px;
     /* 宿主 header 自带 padding: 10px 28px 0 20px 与 min-height:76px（内容只有 ~69px，
        贴底定位的状态 chip 会被底部空白顶下去）。手机上贴住内容高度、两侧 8px。 */
-    padding-top: 0 !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    min-height: 0 !important;
+    padding-top: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+    min-height: 0;
     /* 头部弹层与绝对定位的 chip / 角落按钮都以 header 为包含块。 */
-    position: relative !important;
+    position: relative;
     /* 不透明且压在消息流之上，两者缺一不可：宿主顶栏没有底色，而消息流是后续兄弟，
        会画到顶栏上面（2026-10-07 三张 headless 截图：透明→标题行透出内容；不透明但不抬层
        →与透明逐字节相同；不透明+抬层→与原样逐像素一致）。滚动盒从下面穿过是因为上方
@@ -1542,8 +1542,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        不能高过右侧栏面板——面板是 top:0 的整张 sheet，顶栏一压上去，面板自己的
        标签条（文件 × + 与分屏/退出全屏/面板三个按钮）就被不透明顶栏盖住
        （真机 2026-11-05：打开文件面板后标签条整条不见，退出文件夹才随重排露出）。 */
-    background: var(--dsw-alias-bg-layer-1, #fff) !important;
-    z-index: 10 !important;
+    background: var(--dsw-alias-bg-layer-1, #fff);
+    z-index: 10;
   }
   /* hero 相位的空头部：0.2.2 的 headerBlank 只去边框与最小高、不隐藏，空头部仍占一条；
      手机 hero 的抽屉入口是 FAB，这一条整个藏掉（宿主 display 不带 !important，本表最后加载）。 */
@@ -1555,14 +1555,14 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      座位格本身塌成 0 宽。padding 归零同时压掉第三方兼容层误标进来的预留
      （@linxin666/dsh-web-all 按 0.1.5 结构注入 padding-inline-end:44px）。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) > [data-conversation-header-leading] {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
     box-sizing: border-box;
-    width: auto !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    gap: 0 !important;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    gap: 0;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-slot="conversation.header.leading"] {
     display: none !important;
@@ -1571,8 +1571,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      座位格被谁塌掉都不影响标题落点。值 = 宿主同一公式，变量由上面 header 条给出（42 ⇒ 22px）；
      兜底也写 42px，变量缺席时像素不变。!important 防第三方 padding 简写把它清零。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleRow"] {
-    box-sizing: border-box !important;
-    padding-left: max(0px, calc(var(--dsh-frame-leading-clearance, 42px) - 20px)) !important;
+    box-sizing: border-box;
+    padding-left: max(0px, calc(var(--dsh-frame-leading-clearance, 42px) - 20px));
   }
   /* 右侧两格在手机上都让给插件的 files 按钮：headerCorner 是「右侧栏展开」入口
      （手机上右侧栏就是 Files 面板，与 files 按钮重复，且 margin-right:-16px 会从按钮右侧漏一角），
@@ -1581,7 +1581,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      header-session-panel-seat 那块按「含不含入口」另行放行。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleRow"] > [class*="_headerCorner"],
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerUtilities"] {
-    display: none !important;
+    display: none;
   }
   /* @patch
      id: header-session-panel-seat
@@ -1594,17 +1594,17 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      右侧 46px 就是 files 的座位预留，从标题簇搬过来（下一条把它归零），两处不许叠加；
      手机档同步收到 34px。左侧 8px 是 44px 热区的缝：热区向左扩 8px 正好吃掉它，不压标题簇尾格。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerUtilities"]:has([data-session-panel-toggle], .dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) {
-    display: flex !important;
-    margin-left: 8px !important;
-    margin-right: 46px !important;
+    display: flex;
+    margin-left: 8px;
+    margin-right: 46px;
   }
   /* DSH Tavern 自定义顶栏：手机端由脚本按标题行宽折算槽位，utilities 内都是固定尺寸图标按钮，
      必须保持 flex: 0 0 auto（不得被压窄后借助 justify-content: flex-end 向左溢出与 _headerActions 重叠）；
      当 [data-conversation-header-corner] 按钮在场时，tavern.css 已隐藏浮动的 [data-mobile-nav="files"]
      （角落按钮回到 flex 流，极简游玩态两颗均隐藏），此时 utilities 不再为 files 预留右侧 34/46px 空洞。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerUtilities"]:has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle):has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) {
-    flex: 0 0 auto !important;
-    min-width: 0 !important;
+    flex: 0 0 auto;
+    min-width: 0;
     margin-left: 0 !important;
   }
   body.dsh-tavern-shell-active [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]):has([data-conversation-header-corner] button) [class*="_headerUtilities"]:has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) {
@@ -1615,7 +1615,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      入口内部的小圆点槽一起匹配）。:has 兜住给条目套 [data-slot-item] 的 0.2.3+/0.3.x 宿主。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerUtilities"] > :not([data-slot]):not([data-session-panel-toggle]),
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-slot="conversation.session.header.utilities"] > :not([data-session-panel-toggle], .dsh-tavern-header-items, .dsh-tavern-header-settings, .dsh-tavern-export-menu, .fork-gal-toggle, .dsh-card-stage-toggle, .fork-bgm-chip):not(:has([data-session-panel-toggle], .dsh-tavern-header-items, .dsh-tavern-header-settings, .dsh-tavern-export-menu, .fork-gal-toggle, .dsh-card-stage-toggle, .fork-bgm-chip)) {
-    display: none !important;
+    display: none;
   }
   /* 44px 触控热区（2026-10-25 owner 指定）：宿主的 Session panel 入口只有 28×28，按本插件
      toggle / files 的同口径外扩 8px（base.css 的 ::after 条）。两颗按钮本体相距 8px（390 实测
@@ -1645,22 +1645,22 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      与标题同在 titleCluster 里居中，所以无论字号缩放、WebView textZoom 还是行高怎么变，
      按钮都与标题同心（旧的 top:6 / 2 / 5 是 14px 字号下的魔数，真机放大字体后图标偏上）。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-mobile-nav="toggle"] {
-    position: absolute !important;
-    left: 8px !important;
-    top: auto !important;
-    bottom: auto !important;
-    z-index: 2 !important;
+    position: absolute;
+    left: 8px;
+    top: auto;
+    bottom: auto;
+    z-index: 2;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-mobile-nav="files"] {
-    position: absolute !important;
-    right: 8px !important;
-    left: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    z-index: 2 !important;
-    width: 36px !important;
-    height: 36px !important;
-    flex: 0 0 36px !important;
+    position: absolute;
+    right: 8px;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
   }
   /* 标题簇：标题 + 动作行一条 flex。右侧 46px 预留是承重值（pitfalls「header 拥挤」：files 是
      right:8 的 36px 盒，预留不足时尾部 chip 会被按钮压住、点 chip 尾巴打开文件面板），且记在
@@ -1672,64 +1672,64 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      按钮整个不见、计数 chip 被切。overflow:visible 管不到遮罩，这里直接撤掉；标题截断由
      crumbCurrent 的省略号负责。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] {
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    flex: 1 1 auto !important;
-    width: auto !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    min-height: 40px !important;
-    padding-right: 0 !important;
-    margin-right: 46px !important;
-    gap: 0 4px !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    overflow-x: auto !important;
+    -webkit-mask-image: none;
+    mask-image: none;
+    display: flex;
+    flex-wrap: nowrap;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    min-height: 40px;
+    padding-right: 0;
+    margin-right: 46px;
+    gap: 0 4px;
+    justify-content: flex-start;
+    align-items: center;
+    overflow-x: auto;
   }
   /* 把子代理 chip 与 header 之间的祖先钉成 static：绝对定位的 chip 以最近的已定位祖先为包含块，
      别的插件给 headerActions 加 position:relative 就会挪走它（chip 现走自然流，这条仍防将来
      重新绝对定位时被抢包含块）。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] > [class*="_headerActions"] {
-    position: static !important;
+    position: static;
   }
   /* 第三方兼容层（@linxin666/dsh-web-all）把簇里的按钮注入 min-width/min-height:44px，
      toggle/files/chip 被顶成 44、三心不齐；这里把外来下限归零（子代理 chip 现在走宿主自己的
      自然流盒模型，没有本插件的专条供给，所以不豁免它）。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] :is(button, [role="button"]) {
-    min-width: 0 !important;
-    min-height: 0 !important;
+    min-width: 0;
+    min-height: 0;
   }
   /* 面包屑条吃掉动作行之外的剩余宽度；72px 地板保底约 4 个字，防长预设名把标题挤没。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] > [class*="_crumbs"] {
-    flex: 1 1 auto !important;
-    width: auto !important;
-    min-width: 72px !important;
-    max-width: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    min-height: 0 !important;
-    padding-right: 0 !important;
-    overflow: visible !important;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 72px;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+    min-height: 0;
+    padding-right: 0;
+    overflow: visible;
     text-overflow: ellipsis;
-    white-space: nowrap !important;
+    white-space: nowrap;
   }
   /* 标题本体：共用档（= 平板档）是 100px 横滑窗（pan-x 让浏览器先认领横滑，左缘抽屉手势不抢）；
      手机档改成省略号窗口，见下方手机档作用域。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_crumbs"] [class*="_crumbCurrent"] {
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    text-overflow: clip !important;
-    white-space: nowrap !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    touch-action: pan-x !important;
-    overscroll-behavior-x: contain !important;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+    text-align: left;
+    justify-content: flex-start;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
   }
   /* 子代理会话里父会话那一段同样是 <button>，不设窗口就会顶出去。 */
@@ -1747,29 +1747,29 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     -webkit-overflow-scrolling: touch;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_crumbs"] [class*="_crumbSeg"] {
-    flex: 0 1 auto !important;
-    min-width: 0 !important;
-    justify-content: flex-start !important;
+    flex: 0 1 auto;
+    min-width: 0;
+    justify-content: flex-start;
   }
   /* 动作行（断点 A，2026-09-19 用户拍板，全移动档无条件）：不参与收缩，chips 按自然宽渲染，
      收缩职责全数交给 crumbs 的窗口当避震器——内容是字体相对的、预算是固定像素的，按比例收缩时
      行内唯一无下限的模式 label 会被截成「创造…」（真机 vivo V2425A 360/dpr 3.5 读数证伪了按
      视口分档的首版）。chip 之间 4px（手机档 6px）。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerActions"] {
-    display: flex !important;
+    display: flex;
     align-items: center;
     box-sizing: border-box;
-    flex: 0 0 auto !important;
-    width: auto !important;
+    flex: 0 0 auto;
+    width: auto;
     min-width: 0;
-    max-width: none !important;
-    min-height: 36px !important;
-    margin-left: auto !important;
-    padding: 0 !important;
-    border-top: 0 !important;
-    justify-content: flex-end !important;
-    gap: 4px !important;
-    overflow-x: auto !important;
+    max-width: none;
+    min-height: 36px;
+    margin-left: auto;
+    padding: 0;
+    border-top: 0;
+    justify-content: flex-end;
+    gap: 4px;
+    overflow-x: auto;
   }
   /* 模式 label（智能体预设 SVAs4q_label）：手机上它是唯一的模式切换入口，图标与文字都保住；
      38vw 从 320px 起保住整名，宽屏上仍先于标题省略。 */
@@ -1833,20 +1833,20 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     touch-action: pan-x;
-    box-sizing: border-box !important;
-    width: 100% !important;
-    margin-top: 4px !important;
-    padding-right: 8px !important;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding-right: 8px;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tablist"] > button {
     flex-shrink: 0;
     white-space: nowrap;
     scroll-snap-align: start;
     --dsh-tab-hit-inline: 0px;
-    margin-top: 0 !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding: 6px 0 !important;
+    margin-top: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 6px 0;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tablist"] > button::after,
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tab"]::after {
@@ -1856,11 +1856,11 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      标题行地板 36（文字中心要与 top:6 的圆形按钮对齐），页签行 32（手机档 28、横屏矮带 24）。
      :has(> *) 不带会话顶栏锚：它同时命中提问卡的 header，保持原状。 */
   [data-mobile-nav="frame"] [data-phase] header:has(> *) {
-    min-height: 0 !important;
-    grid-template-rows: minmax(36px, auto) minmax(32px, auto) !important;
+    min-height: 0;
+    grid-template-rows: minmax(36px, auto) minmax(32px, auto);
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tab"] {
-    min-height: 32px !important;
+    min-height: 32px;
   }
   /* 子代理谱系 chip 的几何规则已随 0.2.3 代际收窄整块删除（2026-12-02）。
      它们原本锚宿主哈希类 [class*="ZKlsPq_root"]，而该前缀在 0.2.3 全部宿主包里 0 命中
@@ -1877,8 +1877,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      scrollbar-width，只有 ::-webkit-scrollbar 生效，两条并用。滑动能力保留。 */
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]),
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) * {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"])::-webkit-scrollbar,
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) *::-webkit-scrollbar {
@@ -1904,13 +1904,13 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     /* 「标题↔对话」间距的唯一有效旋钮是 header 的 row-gap：两行网格回到内容高（App 注入表
        原本钉死 40px + 36px），row-gap 3.5px 是店主定稿值（2026-10-20）。 */
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) {
-      grid-template-rows: auto auto !important;
-      row-gap: 3.5px !important;
+      grid-template-rows: auto auto;
+      row-gap: 3.5px;
     }
     /* 标题行回到内容高（auto + min-height:0，不写死 36：将来出现更高的东西也不会被裁）。 */
     html [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleRow"] {
-      height: auto !important;
-      min-height: 0 !important;
+      height: auto;
+      min-height: 0;
     }
     /* 标题簇：右侧预留 46 → 34（2026-10-12/13「46→40→36→32→26→34」串的终值，与 files 座位
        36→30、右移 4px 配对），簇内间隙 4 → 6。 */
@@ -1918,8 +1918,8 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        动作行 min-height:36 两道地板垫出来的）：手机档清零两道地板，行高回到行内最高控件（面包屑 /
        chip 触发器的 28px），标题与页签整体上移。两角按钮随行居中（共用档 top:auto），不用跟着改数。 */
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] {
-      margin-right: 34px !important;
-      gap: 0 6px !important;
+      margin-right: 34px;
+      gap: 0 6px;
       min-height: 0 !important;
     }
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_titleCluster"] > [class*="_headerActions"] {
@@ -1941,13 +1941,13 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     }
     /* 动作行 chip 之间 4 → 6（2026-10-12 用户要求）。 */
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerActions"] {
-      gap: 6px !important;
+      gap: 6px;
     }
     /* DSH Tavern 手机顶栏：开启舞台 / BGM 或存在自定义入口时，收紧行内间隙、允许标题在拥挤时退让至 40px，
        并让 _headerActions 在空间不足时按 safe flex-end 收缩横滑，防止右端按钮（如全屏按钮）从
        overflow:visible 的 _titleCluster 溢出并与 _headerUtilities（⋯ / BGM / 舞台）重叠。 */
     body.dsh-tavern-shell-active [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]):has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) [class*="_titleRow"] {
-      gap: 2px !important;
+      gap: 2px;
     }
     body.dsh-tavern-shell-active [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]):has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) [class*="_titleCluster"] {
       gap: 0 4px !important;
@@ -1958,11 +1958,11 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     }
     body.dsh-tavern-shell-active [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]):has(.dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) [class*="_titleCluster"] > [class*="_headerActions"] {
       flex: 0 1 auto !important;
-      min-width: 0 !important;
+      min-width: 0;
       gap: 2px !important;
       justify-content: safe flex-end !important;
-      overflow-x: auto !important;
-      touch-action: pan-x !important;
+      overflow-x: auto;
+      touch-action: pan-x;
     }
     /* files：座位 36 → 30、右缘 8 → 4（2026-10-12 用户规格）；纵向随动作行居中（见共用档）。 */
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-mobile-nav="files"] {
@@ -1974,7 +1974,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     /* Session panel 托盘的 files 预留跟着座位一起缩：46 → 34（与上面簇的 34/30 配对），
        右缘 8 → 4 的位移由 files 自己的右缘吸收。托盘缺席时本表不生效（见共用档那块）。 */
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_headerUtilities"]:has([data-session-panel-toggle], .dsh-tavern-header-items, .fork-gal-toggle, .fork-bgm-chip, .dsh-card-stage-toggle) {
-      margin-right: 34px !important;
+      margin-right: 34px;
     }
     /* 预设 chip 的不可见胶囊 + 长名字防护（2026-10-12 用户规格）。 */
     /* @patch
@@ -2034,46 +2034,46 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        同时算左右负外边距、内边距与下划线内缩；本档把内边距清成 0 后负外边距还在，两颗页签各
        吃进 20px、16px 间隙被抵成 -4px（真机 2026-11-05「对话轨迹」叠字），所以变量一并归零。 */
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_tabs"] {
-      padding-left: 8px !important;
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
+      padding-left: 8px;
+      margin-top: 0;
+      margin-bottom: 0;
     }
     /* 页签行恒单行：tablist 开启 overflow-x: auto 支持多标签横向滑动（按 CSS 规范会同步把
        overflow-y 推导为 auto）。宿主 .wSkVaW_tab 默认带 margin-top: -10px 且 ::after 为 bottom: -1px，
        在纵向裁剪盒里会把 tablist 压成 16px 并从顶部削掉「对话/轨迹/画廊」字头。此处必须同时清零
        margin-top 并将下划线收进 bottom: 0，让按钮与文字完整落在 tablist 盒内且贴齐底边线。 */
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="_tabs"] {
-      overflow: visible !important;
-      flex-wrap: nowrap !important;
-      align-items: center !important;
+      overflow: visible;
+      flex-wrap: nowrap;
+      align-items: center;
     }
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs][role="tablist"] {
-      height: auto !important;
-      min-height: 0 !important;
-      margin-top: 0 !important;
-      overflow-x: auto !important;
-      align-items: flex-end !important;
-      flex: 0 1 auto !important;
-      min-width: 0 !important;
+      height: auto;
+      min-height: 0;
+      margin-top: 0;
+      overflow-x: auto;
+      align-items: flex-end;
+      flex: 0 1 auto;
+      min-width: 0;
     }
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [class*="viewsMoreAnchor"] {
-      flex: 0 0 auto !important;
+      flex: 0 0 auto;
     }
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs][role="tablist"] > button[role="tab"],
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs] > button[class*="_tab"]:not([class*="_tabs"]) {
       --dsh-tab-hit-inline: 0px;
-      margin-top: 0 !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
+      margin-top: 0;
+      margin-left: 0;
+      margin-right: 0;
       padding: 4px 0 6px !important;
-      align-self: flex-end !important;
+      align-self: flex-end;
     }
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs][role="tablist"] > button[role="tab"]::after,
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs] > button[class*="_tab"]:not([class*="_tabs"])::after {
       bottom: 0 !important;
     }
     [data-mobile-nav="frame"] [data-phase] header:has(> *) {
-      grid-template-rows: minmax(36px, auto) minmax(28px, auto) !important;
+      grid-template-rows: minmax(36px, auto) minmax(28px, auto);
     }
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tab"] {
       min-height: 28px !important;
@@ -2083,14 +2083,14 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      收紧页签行地板 32 → 24，不按宽度分档；须写在手机档之后，740 宽横屏两档同时命中时取 24。 */
   @media (max-height: 480px) and (orientation: landscape) {
     [data-mobile-nav="frame"] [data-phase] header:has(> *) {
-      grid-template-rows: minmax(36px, auto) minmax(24px, auto) !important;
+      grid-template-rows: minmax(36px, auto) minmax(24px, auto);
     }
     [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [role="tab"] {
-      min-height: 24px !important;
+      min-height: 24px;
     }
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs][role="tablist"] > button[role="tab"],
     html body [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) [data-conversation-tabs] > button[class*="_tab"]:not([class*="_tabs"]) {
-      padding: 3px 0 5px !important;
+      padding: 3px 0 5px;
     }
   }
   /* 320px 级屏幕的最后手段：标题与两颗状态 chip 放不下模式文字，模式 chip 整颗让出。 */
@@ -2177,7 +2177,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      朝向组间的那侧内边距与锚 margin 清零，组间只由 stats 的 gap 决定（12px）；环与
      统计之间由 dock gap 决定（8px）。首组左内边距保留，行首对齐不变。 */
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock]:has([data-composer-stat]) {
-    gap: 8px !important;
+    gap: 8px;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] > [data-mobile-nav="stats"] {
     flex: 1 1 auto !important;
@@ -2185,24 +2185,24 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     gap: 12px !important;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] [data-composer-stat] {
-    margin: 0 !important;
+    margin: 0;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] [data-composer-stat] [class*="_pill"] {
-    padding-right: 0 !important;
+    padding-right: 0;
   }
   /* 四轮（店主截图：行首留白 ~11px、行尾环外 ~7px，左宽右窄）：首组药丸左内边距
      6px 也清零，两侧都只剩容器自身的边距。 */
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] [data-composer-stat] [class*="_pill"] {
-    padding-left: 0 !important;
+    padding-left: 0;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] > :not([data-mobile-nav]):not(:has([data-composer-stat])):has(circle[stroke-dasharray]) {
-    flex: 0 0 auto !important;
-    margin-left: auto !important;
+    flex: 0 0 auto;
+    margin-left: auto;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] > :not([data-mobile-nav]):not(:has([data-composer-stat])):has(circle[stroke-dasharray]) button {
-    padding: 0 !important;
-    gap: 0 !important;
-    position: relative !important;
+    padding: 0;
+    gap: 0;
+    position: relative;
   }
   /* 命中区（店主：触控范围大一点点）：画出来的环不变，透明 ::after 外扩成 26×38；
      横向 6px 小于 dock gap 8px，不会盖到「缓存命中」那颗药丸。 */
@@ -2212,7 +2212,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     inset: -8px -6px;
   }
   [data-mobile-nav="frame"] [data-phase] [data-composer-dock] > :not([data-mobile-nav]):not(:has([data-composer-stat])):has(circle[stroke-dasharray]) button > span {
-    display: none !important;
+    display: none;
   }
   /* composer 模型选择 chip（dsh-client-ui-model-selection，样式哈希
      _7KE1Ra_）。2026-09-23 改档：真·手机档一律**只留图标**
@@ -2247,14 +2247,14 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
        max-width 同块、无档位限定，768–1023 平板档文字在场时也被归零，chip
        内部「图标|模型名|effort|⌄」贴死 —— 2026-09-24 挪进本 ≤767 专档。 */
     [data-mobile-nav="frame"] [data-phase] [class*="_7KE1Ra_trigger"] {
-      padding: 0 !important;
-      gap: 0 !important;
+      padding: 0;
+      gap: 0;
     }
     /* ⌄ 的 svg 自身带内边距（墨迹比 viewBox 窄），再拉近 2px。gap 归零后两个
        svg 的内边距会让墨迹直接贴住（实测墨迹连成一段），这里不再加负 margin，
        留 ~2px 呼吸 —— 间距从 10px 收到 2px。 */
     [data-mobile-nav="frame"] [data-phase] [class*="_7KE1Ra_chevron"] {
-      margin-left: 0 !important;
+      margin-left: 0;
     }
   }
   /* 模型 chip 宽度预算（只对仍显示文字的 768–1023 平板档有意义）：宿主
@@ -3299,7 +3299,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
       margin: 3px 0 4px !important;
     }
     [data-mobile-nav="frame"] [data-phase] [class*="_scroll"]:has(> [data-chat-flow]) {
-      padding-bottom: 6px !important;
+      padding-bottom: 6px;
     }
     [data-mobile-nav="frame"] [data-phase] [data-chat-flow-kind="turn-tail"] {
       margin-top: 4px !important;
@@ -3321,21 +3321,21 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
      上一轮为「图标键」加的那两条透明 min-height 已删除（就是它们制造的空白）。 */
   @media (max-width: 767px) and (pointer: coarse) {
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) [class*="_add"] {
-      width: 30px !important;
-      min-width: 30px !important;
-      height: 30px !important;
-      min-height: 30px !important;
+      width: 30px;
+      min-width: 30px;
+      height: 30px;
+      min-height: 30px;
     }
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) > [class*="_trailing"] > [class*="_primary"],
     [class*="_trailing"] > [class*="_primary"] {
       /* 宿主 .uV2eYG_primary 自带 transform: translateY(-2px)（给 34px 主键做光学对齐）。
          这里归零，尺寸与圆角交由酒馆样式与皮肤控制。 */
-      transform: none !important;
+      transform: none;
     }
     /* 图标统一 18px（加号）；发送主键图标保持宿主 16px。 */
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) [class*="_add"] svg {
-      width: 18px !important;
-      height: 18px !important;
+      width: 18px;
+      height: 18px;
     }
     /* 无底图标键：权限 / 模型 chip / 语音，图标一律 18px（宿主：权限 14 / 模型 16 /
        语音本来就是 18）。**两种形状都要写**：权限把图标包在 _triggerIcon 包装里
@@ -3369,7 +3369,7 @@ export const LAYOUT_CSS = `/* ---------- mobile-only layout (narrow viewport AND
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) > [class*="_trailing"] [class*="_triggerAnchor"] > button,
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) > [class*="_tools"] > [class*="_modes"] [class*="_trigger"],
     [data-phase] [class*="_card"]:has(textarea, [data-composer-input]) [class*="_row"]:has([class*="_trailing"]) > [class*="_trailing"] > [class*="_root"] > [class*="_trigger"] {
-      color: var(--dsw-alias-label-secondary) !important;
+      color: var(--dsw-alias-label-secondary);
     }
   }
 }

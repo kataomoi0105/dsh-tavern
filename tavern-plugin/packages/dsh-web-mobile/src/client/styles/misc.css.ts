@@ -129,7 +129,7 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
   html[data-mobile-nav-ios] [data-input-mirror],
   html[data-mobile-nav-ios] [data-input-backdrop],
   html[data-mobile-nav-ios] input:not([type="button"]):not([type="checkbox"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="image"]):not([type="radio"]):not([type="range"]):not([type="reset"]):not([type="submit"]) {
-    font-size: 16px !important;
+    font-size: 16px;
   }
 
   /* ---------- drawer session tree: skip off-screen rendering ----------
@@ -197,8 +197,8 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
   [data-mobile-nav="stats"],
   [data-mobile-nav="fab"],
   [data-mobile-nav="hit"] {
-    -webkit-user-select: none !important;
-    user-select: none !important;
+    -webkit-user-select: none;
+    user-select: none;
   }
   [data-mobile-nav="frame"] [data-composer-input],
   [data-mobile-nav="frame"] [data-composer-card] textarea,
@@ -206,8 +206,8 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
   [data-mobile-nav="frame"] > [class*="_sidebarCol"] input,
   [data-mobile-nav="frame"] > [class*="_sidebarCol"] textarea,
   [data-mobile-nav="frame"] [data-phase] header:has([class*="_headerLeading"]) input {
-    -webkit-user-select: text !important;
-    user-select: text !important;
+    -webkit-user-select: text;
+    user-select: text;
   }
 }
 
@@ -228,12 +228,12 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
      the second selector. */
   [aria-modal="true"]:has(> :first-child > :last-child > button):not(:has([role="navigation"])):not(:has([class*="ZuhsRW"])),
   [aria-modal="true"]:not(:has(> :first-child > :last-child > button)) {
-    left: 0 !important;
-    right: 0 !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    width: min(calc(100vw - 32px), 720px) !important;
-    max-width: min(calc(100vw - 32px), 720px) !important;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    width: min(calc(100vw - 32px), 720px);
+    max-width: min(calc(100vw - 32px), 720px);
   }
 
   /* Settings sections (e.g. Agent presets) often carry a desktop max-width
@@ -268,7 +268,7 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
   [data-mobile-nav="preview-full-toggle"],
   [data-mobile-nav="question-expand"],
   [data-mobile-nav="chat-jump"] {
-    display: none !important;
+    display: none;
   }
 }
 
@@ -326,7 +326,7 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
      见 layout.css 手机档）。 */
   header [class*="viewsMore"],
   header [class*="viewsMoreAnchor"] {
-    display: none !important;
+    display: none;
   }
 
   /* ② 设置弹层改成手机档的「顶边贴齐、整宽、内容高」sheet（owner 2026-10-29：
@@ -392,7 +392,7 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
      整组的**中心点不动**，只有两翼伸缩，不会像左对齐那样把标题区推来推去。
      只作用于 ≥1024 + 粗指针（平板原生布局档），≤1023 的壳与桌面都不命中。 */
   [class*="titleCluster"] [class*="headerActions"] {
-    flex: 1 1 auto !important;
+    flex: 1 1 auto;
   }
   [class*="titleCluster"] [class*="headerActions"] [class*="SVAs4q_label"] {
     order: -1 !important;
@@ -401,7 +401,7 @@ export const MISC_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
     margin-left: auto !important;
   }
   [class*="titleCluster"] [class*="headerActions"] > div > :last-child {
-    margin-right: auto !important;
+    margin-right: auto;
   }
 
   /* （2026-11-06 审计 D4）这里原本是两条 0.1.x 的设置工具栏规则，锚在

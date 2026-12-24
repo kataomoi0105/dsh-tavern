@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH Tavern 组件清单</title>
+<style>
+/* 令牌：与 DESIGN.md 一致。真实应用里这些值来自宿主 --dsw-* 与皮肤 --dsh-tavern-*，这里给出回退值方便单独查看。 */
+:root{
+  color-scheme:light dark;
+  --dsh-tavern-font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --dsh-tavern-font-display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --dsh-tavern-radius-sm:6px;--dsh-tavern-radius-md:8px;--dsh-tavern-radius-lg:12px;
+  --fork-ui-size:13px;
+  --fork-fs-title:calc(var(--fork-ui-size) + 5px);--fork-fs-heading:calc(var(--fork-ui-size) + 2px);
+  --fork-fs-body:var(--fork-ui-size);--fork-fs-meta:calc(var(--fork-ui-size) - 1px);
+  --fork-ink:#0f1115;--fork-ink-2:#61666b;--fork-ink-3:#81858c;
+  --fork-surface:#fff;--fork-surface-2:#f9fafb;
+  --fork-hairline:#0000001a;--ap-border:#0000001a;--ap-border-strong:#0000001f;
+  --fork-hover:#f1f2f4;--fork-accent:#4176e6;--fork-accent-soft:color-mix(in srgb,var(--fork-accent) 12%,transparent);
+  --fork-state-global:#4176e6;--fork-state-card:#2e9d5b;--fork-state-off:var(--fork-ink-3);
+  --ap-error:#d93025;--fork-warn:#b7791f;
+  --primary-fill:#0f1115;--primary-hover:#2a2d33;--primary-ink:#fff;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --fork-ink:#f9fafb;--fork-ink-2:#cfd3d6;--fork-ink-3:#adb2b8;
+  --fork-surface:#151517;--fork-surface-2:#1b1b1c;
+  --fork-hairline:#ffffff1f;--ap-border:#ffffff1f;--ap-border-strong:#ffffff29;
+  --fork-hover:#2a2a2c;--fork-accent:#679efe;--fork-state-global:#679efe;
+  --primary-fill:#f9fafb;--primary-hover:#ebeef2;--primary-ink:#0f1115;--ap-error:#f08379;
+}}
+:root[data-theme=dark]{color-scheme:dark;
+  --fork-ink:#f9fafb;--fork-ink-2:#cfd3d6;--fork-ink-3:#adb2b8;
+  --fork-surface:#151517;--fork-surface-2:#1b1b1c;
+  --fork-hairline:#ffffff1f;--ap-border:#ffffff1f;--ap-border-strong:#ffffff29;
+  --fork-hover:#2a2a2c;--fork-accent:#679efe;--fork-state-global:#679efe;
+  --primary-fill:#f9fafb;--primary-hover:#ebeef2;--primary-ink:#0f1115;--ap-error:#f08379;
+}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;padding:32px 20px 64px;background:var(--fork-surface);color:var(--fork-ink);font:var(--fork-fs-body)/1.6 var(--dsh-tavern-font-sans);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:auto}
+h1{font:400 var(--fork-fs-title)/1.3 var(--dsh-tavern-font-display);letter-spacing:-.2px;margin:0 0 4px}
+h2{font-size:var(--fork-fs-heading);margin:36px 0 4px}
+p.lead,.note{color:var(--fork-ink-2);font-size:var(--fork-fs-meta);margin:0 0 12px}
+code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;border-radius:4px}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px;border:1px solid var(--fork-hairline);border-radius:var(--dsh-tavern-radius-lg);background:var(--fork-surface-2)}
+.demo.col{flex-direction:column;align-items:stretch}
+:focus-visible{outline:2px solid var(--fork-accent);outline-offset:1px}
+
+/* 按钮 */
+.ap-ui button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 14px;border:.5px solid var(--ap-border-strong);border-radius:15px;color:inherit;background:transparent;font:inherit;font-size:var(--fork-fs-body);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,transform 160ms var(--ease)}
+.ap-ui button:hover:not(:disabled){background:var(--fork-hover)}
+.ap-ui button:active:not(:disabled){transform:scale(.97)}
+.ap-ui button:disabled{opacity:.45;pointer-events:none}
+.ap-ui button.ap-primary{padding:0 18px;border-color:transparent;background:var(--primary-fill);color:var(--primary-ink);font-weight:500}
+.ap-ui button.ap-primary:hover:not(:disabled){background:var(--primary-hover)}
+.dsh-tavern-btn{background:var(--fork-accent-soft);color:var(--fork-accent);border:1px solid transparent;border-radius:var(--dsh-tavern-radius-md);padding:6px 12px;cursor:pointer;font:500 13px var(--dsh-tavern-font-sans);transition:transform 160ms var(--ease),background 160ms var(--ease)}
+.dsh-tavern-btn:hover{background:color-mix(in srgb,var(--fork-accent) 24%,transparent)}
+.dsh-tavern-btn:active{transform:scale(.97)}
+.dsh-tavern-btn.danger{color:var(--ap-error);background:color-mix(in srgb,var(--ap-error) 12%,transparent)}
+.dsh-tavern-btn.danger:hover{background:color-mix(in srgb,var(--ap-error) 20%,transparent)}
+.ap-ui button.ap-icon-button{width:32px;min-height:32px;padding:0;border:0;border-radius:var(--dsh-tavern-radius-md);color:var(--fork-ink-2)}
+.ap-ui button.ap-icon-button:hover:not(:disabled){color:var(--fork-ink)}
+.ap-ui button.ap-icon-button.is-danger:hover:not(:disabled){color:var(--ap-error)}
+@media (max-width:720px){.ap-ui button.ap-icon-button{width:36px;min-height:36px}}
+
+/* 状态标签 */
+.ap-state-tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:12px;white-space:nowrap;font-size:var(--fork-fs-meta);font-weight:500;line-height:1}
+.ap-state-tag[data-state=off]{box-shadow:inset 0 0 0 1px var(--fork-state-off);color:color-mix(in srgb,var(--fork-ink) 78%,transparent)}
+.ap-state-tag[data-state=card]{background:color-mix(in srgb,var(--fork-state-card) 16%,transparent);color:color-mix(in srgb,var(--fork-state-card) 80%,var(--fork-ink))}
+.ap-state-tag[data-state=global]{background:color-mix(in srgb,var(--fork-state-global) 16%,transparent);color:color-mix(in srgb,var(--fork-state-global) 80%,var(--fork-ink))}
+
+/* 开关行 */
+.ap-switch-row{padding:8px 0 6px}
+.ap-switch-row+.ap-switch-row{border-top:1px dashed var(--ap-border)}
+.ap-switch-main{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:28px;font-weight:500;cursor:pointer}
+.ap-switch-row small{display:block;color:var(--fork-ink-2);font-size:var(--fork-fs-meta);font-weight:400}
+
+/* 菜单 */
+.ap-popover{min-width:200px;padding:4px;border:.5px solid var(--ap-border-strong);border-radius:10px;background:var(--fork-surface);box-shadow:0 8px 28px #0000002e}
+.ap-popover .ap-menu-item{display:flex;justify-content:flex-start;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:6px;font-size:var(--fork-fs-body)}
+.ap-popover .ap-menu-item.is-danger{color:var(--ap-error)}
+.ap-menu-sep{height:1px;margin:4px 6px;background:var(--ap-border)}
+
+/* 提示、错误、加载、空 */
+.ap-notice{display:flex;align-items:center;gap:10px;margin:0}
+.ap-alert{margin:0;padding:2px 0 2px 10px;border-left:2px solid var(--ap-error);color:var(--fork-ink-2);font-size:var(--fork-fs-meta)}
+.ap-loading{display:flex;align-items:center;gap:8px;color:var(--fork-ink-3)}
+.fork-spinner{width:14px;height:14px;border:2px solid var(--fork-hairline);border-top-color:var(--fork-accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fork-spinner{animation-duration:2.4s}.ap-ui button,.dsh-tavern-btn{transition:none}}
+.ap-empty{margin:8px 0;color:var(--fork-ink-3)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sw{height:56px;border-radius:var(--dsh-tavern-radius-md);border:1px solid var(--fork-hairline);padding:6px 8px;font-size:11px;display:flex;align-items:flex-end}
+
+table.sizes{width:100%;border-collapse:collapse;font-size:var(--fork-fs-body)}
+.sizes th,.sizes td{padding:6px 8px;text-align:left;border-bottom:1px dashed var(--ap-border)}
+.sizes th{color:var(--fork-ink-2);font-weight:500;font-size:var(--fork-fs-meta)}
+.sizes td:first-child{font-weight:600}
+.pair{padding:10px 12px;border-radius:var(--dsh-tavern-radius-md);border:1px solid var(--fork-hairline)}
+.img-text{background:linear-gradient(90deg,#fff,#222);padding:14px}
+.img-text span{display:inline-block;padding:4px 10px;border-radius:6px;background:color-mix(in srgb,var(--fork-surface) 82%,transparent);color:var(--fork-ink)}
+@media (max-width:480px){body{padding:20px 12px 48px}.demo{padding:12px}}
+</style>
+<script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;</script>
+</head>
+<body class="ap-ui">
+<main>
+<h1>DSH Tavern 组件清单</h1>
+<p class="lead">规则见根目录 <code>DESIGN.md</code>（补充篇），视觉语言见 <code>.stitch/DESIGN.md</code>。本页用与应用相同的类名和令牌，跟随系统深浅色（也可加 <code>?theme=dark</code> 或 <code>?theme=light</code> 强制切换），可按 Tab 检查焦点。</p>
+
+<h2>颜色</h2>
+<div class="swatches">
+  <div class="sw" style="background:var(--fork-surface)">surface</div>
+  <div class="sw" style="background:var(--fork-surface-2)">surface-2</div>
+  <div class="sw" style="background:var(--fork-accent-soft)">accent-soft</div>
+  <div class="sw" style="background:var(--fork-accent);color:var(--primary-ink)">accent</div>
+  <div class="sw" style="background:var(--fork-state-card);color:var(--primary-ink)">state-card</div>
+  <div class="sw" style="background:var(--fork-warn);color:var(--primary-ink)">warn</div>
+  <div class="sw" style="background:var(--ap-error);color:var(--primary-ink)">danger</div>
+</div>
+
+<h2>按钮</h2>
+<p class="note">主要按钮一屏一个。禁用统一为 45% 透明度并禁用点击，旁边说明原因。</p>
+<div class="demo">
+  <button class="ap-primary">开始游玩</button>
+  <button>导入内容</button>
+  <button disabled>不可用</button>
+  <button class="dsh-tavern-btn">软按钮</button>
+  <button class="dsh-tavern-btn danger">删除</button>
+</div>
+
+<h2>图标按钮</h2>
+<p class="note">必须有 <code>aria-label</code> 与 <code>title</code>。</p>
+<div class="demo">
+  <button class="ap-icon-button" aria-label="编辑" title="编辑">✎</button>
+  <button class="ap-icon-button is-danger" aria-label="删除" title="删除">✕</button>
+</div>
+
+<h2>状态标签</h2>
+<p class="note">表示作用范围，颜色加文字。</p>
+<div class="demo">
+  <span class="ap-state-tag" data-state="off">关</span>
+  <span class="ap-state-tag" data-state="card">仅本卡</span>
+  <span class="ap-state-tag" data-state="global">全局</span>
+</div>
+
+<h2>开关行</h2>
+<div class="demo col">
+  <div class="ap-switch-row"><label class="ap-switch-main"><span>自动配乐</span><input type="checkbox" checked></label><small>根据场景自动切换背景音乐。</small></div>
+  <div class="ap-switch-row"><label class="ap-switch-main"><span>显示思考过程</span><input type="checkbox"></label><small>默认隐藏，排查问题时再打开。</small></div>
+</div>
+
+<h2>菜单</h2>
+<div class="demo">
+  <div class="ap-popover" role="menu">
+    <button class="ap-menu-item" role="menuitem">重命名</button>
+    <button class="ap-menu-item" role="menuitem">导出</button>
+    <div class="ap-menu-sep"></div>
+    <button class="ap-menu-item is-danger" role="menuitem">删除</button>
+  </div>
+</div>
+
+<h2>提示、错误、加载、空状态</h2>
+<div class="demo col">
+  <p class="ap-notice">已为这张卡自动配置好默认设置。<span class="ap-state-tag" data-state="card" style="margin-left:auto">仅本卡</span></p>
+  <p class="ap-alert">导入失败：文件不是有效的人物卡。请换一个文件，或在资源库里重新下载。</p>
+  <div class="ap-loading" role="status"><span class="fork-spinner"></span>正在导入…</div>
+  <p class="ap-empty">还没有人物卡。导入一张开始游玩。</p>
+</div>
+
+<h2>检查尺寸</h2>
+<p class="note">8 个检查尺寸（CSS 像素，竖屏）。另需检查手机横屏（844×390）与软键盘弹起。</p>
+<div class="demo col" style="gap:0">
+  <table class="sizes">
+    <thead><tr><th>编号</th><th>宽×高</th><th>代表</th><th>档位</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>320×568</td><td>小屏手机，最窄底线</td><td>紧凑手机</td></tr>
+      <tr><td>S2</td><td>360×800</td><td>主流安卓</td><td>紧凑手机</td></tr>
+      <tr><td>S3</td><td>375×667</td><td>iPhone SE</td><td>紧凑手机</td></tr>
+      <tr><td>S4</td><td>390×844</td><td>主流 iPhone</td><td>手机</td></tr>
+      <tr><td>S5</td><td>430×932</td><td>大屏手机</td><td>手机</td></tr>
+      <tr><td>S6</td><td>768×1024</td><td>平板竖屏</td><td>平板</td></tr>
+      <tr><td>S7</td><td>1024×768</td><td>平板横屏、小笔记本</td><td>桌面</td></tr>
+      <tr><td>S8</td><td>1440×900</td><td>桌面</td><td>桌面</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>文字与背景配对</h2>
+<p class="note">文字色与底色成对取自同一套令牌，换主题一起变。下面每格的字都来自令牌，不写死。</p>
+<div class="demo col">
+  <div class="pair" style="background:var(--fork-surface);color:var(--fork-ink)">主文字 on surface</div>
+  <div class="pair" style="background:var(--fork-surface-2);color:var(--fork-ink-2)">次要文字 on surface-2</div>
+  <div class="pair" style="background:var(--fork-accent-soft);color:var(--fork-accent)">强调文字 on accent-soft</div>
+  <div class="pair" style="background:var(--fork-accent);color:var(--primary-ink)">强调底上的文字</div>
+  <div class="pair" style="background:color-mix(in srgb,var(--ap-error) 12%,transparent);color:var(--ap-error)">错误文字 on 错误软底</div>
+  <div class="pair img-text"><span>叠在图片上的文字：加底板兜底</span></div>
+</div>
+</main>
+</body>
+</html>

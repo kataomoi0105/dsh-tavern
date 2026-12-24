@@ -106,6 +106,7 @@ function createStoryFloorRail(root, options) {
 	const compactAttribute = "data-compact";
 	const label = (options && options.label) || (globalThis.__dshTavernT?.("turnRail.b16e688a") ?? "楼层跳转");
 	const jumpLabel = (options && options.jumpLabel) || (globalThis.__dshTavernT?.("turnRail.3590664d") ?? "跳到第 {floor} 楼");
+	const finderLabel = (options && options.finderLabel) || (globalThis.__dshTavernT?.("common.2096e45f") ?? "查找楼层");
 	const undoLabel = (options && options.undoLabel) || (globalThis.__dshTavernT?.("turnRail.95147e6f") ?? "回到刚才");
 	const narrow = (options && options.narrow) || 900;
 	// 手指移动超过这个距离就是「滑」不是「点」（触屏常见 8–10px）。
@@ -117,6 +118,7 @@ function createStoryFloorRail(root, options) {
 	// 1500ms 留够阅读「再点一下 · 第 N 楼」并落第二指的时间，不再因 350ms 过短导致反复只闪不跳。
 	const armMs = (options && options.armMs) || 1500;
 	const hintLabel = (options && options.hintLabel) || (globalThis.__dshTavernT?.("turnRail.74287abc") ?? "再点一下 · 第 {floor} 楼");
+	let lastSyncCost = 0;
 	let rail = null, frame = 0, scrollSync = false, floorsKey = null, compact = false;
 	let undoBox = null, undoTimer = 0, flashTimer = 0, undoFrom = 0, undoRow = null;
 	let hintBox = null, armTimer = 0, armedFloor = null, armedScrollTop = 0;
@@ -328,11 +330,63 @@ function createStoryFloorRail(root, options) {
 		const stride = Math.ceil(list.length / compactTicks);
 		return list.filter((row, index) => index % stride === 0 || index === list.length - 1);
 	}
+	// 刻度列最上面一个放大镜：打开「查找楼层」面板（按楼号、按记得的字找，不必一屏屏往上翻）。
+	// 面板在 features/story-transcript-list.js；这里只发事件，并带上当前楼层让面板从这里起步。
+	function buildFinderButton() {
+		const button = doc.createElement("button");
+		button.type = "button";
+		button.className = "dsh-tavern-turn-rail-finder";
+		button.setAttribute("aria-label", finderLabel);
+		button.setAttribute("title", finderLabel);
+		const ns = "http://www.w3.org/2000/svg";
+		const svg = doc.createElementNS(ns, "svg");
+		svg.setAttribute("viewBox", "0 0 16 16");
+		svg.setAttribute("width", "14");
+		svg.setAttribute("height", "14");
+		svg.setAttribute("aria-hidden", "true");
+		const ring = doc.createElementNS(ns, "circle");
+		ring.setAttribute("cx", "7"); ring.setAttribute("cy", "7"); ring.setAttribute("r", "4.5");
+		const handle = doc.createElementNS(ns, "path");
+		handle.setAttribute("d", "M10.5 10.5 14 14");
+		for (const node of [ring, handle]) {
+			node.setAttribute("fill", "none"); node.setAttribute("stroke", "currentColor");
+			node.setAttribute("stroke-width", "1.6"); node.setAttribute("stroke-linecap", "round");
+		}
+		svg.appendChild(ring); svg.appendChild(handle);
+		button.appendChild(svg);
+		// 热区比图标大（见 tavern.css），但它在固定层里收不到正文的滑动：手指从这里起手上下滑时
+		// 和刻度一样替正文滚，抬手不算点。
+		let startY = null, lastY = 0, dragged = false;
+		button.addEventListener("touchstart", function (event) {
+			const touch = event.touches && event.touches[0];
+			startY = touch ? touch.clientY : null; lastY = startY || 0; dragged = false;
+		}, { passive: true });
+		button.addEventListener("touchmove", function (event) {
+			const touch = event.touches && event.touches[0];
+			if (!touch || startY === null) return;
+			if (!dragged && Math.abs(touch.clientY - startY) <= tapSlop) return;
+			dragged = true;
+			event.preventDefault();
+			if (scope) scope.scrollTop = (scope.scrollTop || 0) - (touch.clientY - lastY);
+			lastY = touch.clientY;
+		}, { passive: false });
+		button.addEventListener("click", function (event) {
+			event.stopPropagation();
+			if (dragged) { dragged = false; return; }
+			if (!host || typeof host.CustomEvent !== "function") return;
+			const list = rows();
+			host.dispatchEvent(new host.CustomEvent("dsh-tavern-floor-panel", {
+				detail: { sessionId: targetSessionId, current: scope && list.length ? current(list) : null, anchor: rail ? (function () { const r = rail.getBoundingClientRect(); return { left: r.left, top: r.top, bottom: r.bottom }; })() : null }
+			}));
+		});
+		return button;
+	}
 	function build(list) {
 		const box = doc.createElement("nav");
 		box.className = "dsh-tavern-turn-rail";
 		box.setAttribute("aria-label", label);
 		ticks.clear();
+		box.appendChild(buildFinderButton());
 		for (const row of sample(list)) {
 			const floor = floorOf(row);
 			if (ticks.has(floor)) continue;
@@ -486,12 +540,16 @@ function createStoryFloorRail(root, options) {
 		if (!host) return;
 		if (frame) { if (scrollOnly !== true) scrollSync = false; return; }
 		scrollSync = scrollOnly === true;
+		// 同步一次要读几何、强制排版；流式输出时每 120ms 一次会占住主线程。按上次实际耗时放宽间隔（最多 1 秒），
+		// 平时耗时小就仍是 120ms。
 		frame = host.setTimeout(function () {
 			frame = 0;
 			const fromScroll = scrollSync;
 			scrollSync = false;
+			const began = host.performance ? host.performance.now() : Date.now();
 			sync(fromScroll);
-		}, 120);
+			lastSyncCost = (host.performance ? host.performance.now() : Date.now()) - began;
+		}, Math.min(1000, Math.max(120, Math.round(lastSyncCost * 8))));
 	}
 	function sync(scrollOnly) {
 		if (frame && host) { host.clearTimeout(frame); frame = 0; }
@@ -661,12 +719,47 @@ function createStoryFloorRail(root, options) {
 		const id = event && event.detail && event.detail.sessionId ? String(event.detail.sessionId) : "";
 		if (!targetSessionId || !id || id === targetSessionId) schedule();
 	};
+	// 「查找楼层」面板发来的跳转：目标楼层可能刚被读进来、还没画出行，所以隔一会儿重试几次。
+	let floorJumpTimer = 0;
+	function toLatest() {
+		const live = findScope() || scope;
+		if (!live) return;
+		scope = live;
+		const from = live.scrollTop || 0;
+		if (typeof live.setAttribute === "function") live.setAttribute("data-story-jump-token", String(++jumpSeq));
+		notifyHostScrollIntent(live);
+		live.scrollTop = Math.max(0, (Number(live.scrollHeight) || 0) - (Number(live.clientHeight) || 0));
+		flushHostScrollEnd(live);
+		// 刚读进来的楼层高度还在落定，晚一点再贴一次底。
+		host.setTimeout(function () {
+			if (live.getAttribute && live.getAttribute("data-story-jump-token") !== String(jumpSeq)) return;
+			live.scrollTop = Math.max(0, (Number(live.scrollHeight) || 0) - (Number(live.clientHeight) || 0));
+			flushHostScrollEnd(live);
+		}, 250);
+		offerUndo(from);
+	}
+	function tryFloorJump(floor, attempt) {
+		floorJumpTimer = 0;
+		sync();
+		if (rowOf(floor)) { jump(floor); return; }
+		if (attempt < 30) floorJumpTimer = host.setTimeout(function () { tryFloorJump(floor, attempt + 1); }, 100);
+	}
+	const onFloorJump = function (event) {
+		const detail = event && event.detail ? event.detail : {};
+		const id = detail.sessionId ? String(detail.sessionId) : "";
+		if (targetSessionId && id && id !== targetSessionId) return;
+		if (floorJumpTimer) { host.clearTimeout(floorJumpTimer); floorJumpTimer = 0; }
+		if (detail.floor === "latest") { toLatest(); return; }
+		const floor = Number(detail.floor);
+		if (Number.isInteger(floor) && floor > 0) tryFloorJump(floor, 0);
+	};
 	const onWake = function () { if (!doc || !doc.hidden) schedule(); };
 	const viewport = host && host.visualViewport ? host.visualViewport : null;
 	if (host) {
 		host.addEventListener("scroll", onScroll, { capture: true, passive: true });
 		host.addEventListener("resize", onScroll);
 		host.addEventListener("dsh-tavern-story-floors-rendered", onStoryRendered);
+		host.addEventListener("dsh-tavern-story-floor-jump", onFloorJump);
 	}
 	if (viewport && typeof viewport.addEventListener === "function") {
 		viewport.addEventListener("resize", onScroll);
@@ -689,6 +782,8 @@ function createStoryFloorRail(root, options) {
 				host.removeEventListener("scroll", onScroll, true);
 				host.removeEventListener("resize", onScroll);
 				host.removeEventListener("dsh-tavern-story-floors-rendered", onStoryRendered);
+				host.removeEventListener("dsh-tavern-story-floor-jump", onFloorJump);
+				if (floorJumpTimer) { host.clearTimeout(floorJumpTimer); floorJumpTimer = 0; }
 			}
 			if (viewport && typeof viewport.removeEventListener === "function") {
 				viewport.removeEventListener("resize", onScroll);

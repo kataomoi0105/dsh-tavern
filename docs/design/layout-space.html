@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自由分配界面空间 · 原型</title>
+<meta name="claude:search" content="可点击试玩的 DSH Tavern 界面布局原型，按真实应用重建：左侧栏、对话区、右侧面板标签（酒馆状态、人物卡库、世界书库、舞台设置、舞台引擎等）。演示预设布局、拖分隔线、分栏与拖标签停靠，含平板抽屉和手机底部抽屉，支持深浅色。">
+<style>
+/* 色值取自 tavern-plugin/lib/client-assets/theme.css 与 README 截图；品牌色为宿主提供，这里取截图里的暖橙 */
+:root{--bg:#faf9f5;--side:#faf9f5;--raised:#fff;--panel:#f4f8f7;--ink:#0f1115;--ink2:#61666b;--ink3:#81858c;--line:#e6e3dc;--hover:#f1f2f4;--acc:#c4623f;--accs:rgba(196,98,63,.12);--ok:#2e9d5b;--bub:#edf3fe;--ui:13px;--rs:6px;--rm:8px;--rl:12px}
+:root[data-t=dark]{--bg:#151517;--side:#1b1b1c;--raised:#2c2c2e;--panel:#1b1b1c;--ink:#f9fafb;--ink2:#cfd3d6;--ink3:#adb2b8;--line:#35363a;--hover:#2a2a2c;--acc:#e08a67;--accs:rgba(224,138,103,.16);--ok:#5fcf8c;--bub:#2c2c2e}
+@media(prefers-color-scheme:dark){:root:not([data-t=light]){--bg:#151517;--side:#1b1b1c;--raised:#2c2c2e;--panel:#1b1b1c;--ink:#f9fafb;--ink2:#cfd3d6;--ink3:#adb2b8;--line:#35363a;--hover:#2a2a2c;--acc:#e08a67;--accs:rgba(224,138,103,.16);--ok:#5fcf8c;--bub:#2c2c2e}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:var(--ui)/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:transparent;border:0;border-radius:var(--rm);padding:0 10px;min-height:30px;cursor:pointer}
+button:hover{background:var(--hover)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{border:1px solid var(--line);background:var(--raised)}
+.btn.on,.seg .on{background:var(--accs);border-color:var(--acc);color:var(--acc);font-weight:600}
+#themeBtn{position:fixed;right:6px;bottom:6px;z-index:200;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;opacity:.45;background:var(--raised);border:1px solid var(--line)}
+#themeBtn:hover{opacity:1}
+/* 应用壳 */
+#app{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+#side{position:relative;width:272px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 12px 8px;min-width:0;overflow:hidden;transition:width .2s}
+#side.mini{width:56px;padding:12px 6px}
+#side.mini .full{display:none}
+#side .rail{display:none}#side.mini .rail{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:10px;flex:1}
+.rail button{width:40px;height:40px;padding:0;font-size:16px}.rail .on{background:var(--accs)}
+#side.gone{width:0;padding:0;border:0}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.brand .logo{font-weight:800;font-size:19px;letter-spacing:-.3px;line-height:1}
+.brand small{display:block;color:var(--acc);font-size:12px;font-weight:700;letter-spacing:1px}
+.brand .sp{flex:1}
+.seg{display:flex;background:var(--accs);border-radius:var(--rm);padding:3px;margin-bottom:8px}
+.seg button{flex:1;min-height:26px;font-size:12px}
+.seg .on{background:var(--raised);border:0;color:var(--ink);font-weight:600}
+.newbtn{width:100%;border:1px solid var(--line);background:var(--raised);min-height:36px;margin-bottom:12px}
+.hist{flex:1;overflow:auto}
+.hist h5{display:flex;justify-content:space-between;margin:0 4px 6px;color:var(--ink3);font-weight:400;font-size:12px}
+.grp{padding:6px 8px;display:flex;font-weight:600;gap:6px}.grp span{flex:1}.grp i{color:var(--ink3);font-style:normal;font-weight:400}
+.row2{padding:6px 10px;border-radius:var(--rm);margin-left:10px;cursor:pointer}
+.row2 small{display:block;color:var(--ink3);font-size:12px}
+.row2.sel{background:var(--accs)}
+.sfoot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink3);padding:8px 4px;border-top:1px solid var(--line)}
+.ico{min-width:30px;padding:0}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+.mrow{display:flex;flex:1;min-height:0}
+#chatcol{flex:1;min-width:0;display:flex;flex-direction:column}
+#chat{flex:1;min-height:0;display:flex;flex-direction:column}
+.chd{display:flex;align-items:center;gap:6px;padding:10px 14px 0}
+.chd .t{font-size:14px}.chd .t small{color:var(--ink3)}
+.chd .sp{flex:1}
+.stbtn{background:var(--accs);color:var(--acc);border:0;min-height:34px;font-weight:500}
+.vt{display:flex;gap:18px;padding:8px 14px 0;border-bottom:1px solid var(--line)}
+.vt span{padding-bottom:7px;color:var(--ink2);cursor:default}
+.vt .on{color:var(--acc);border-bottom:2px solid var(--acc)}
+.story{flex:1;overflow:auto;padding:16px 20px}
+.story .in{max-width:720px;margin:0 auto;font-size:17px;line-height:1.9}
+.story p{margin:0 0 14px}.story q{color:var(--acc);quotes:"“" "”"}
+.rcpt{border:1px solid var(--line);border-radius:var(--rl);padding:10px 12px;font-size:12px;color:var(--ink2);max-width:420px;margin-bottom:12px;line-height:1.5}
+.acts{text-align:center;margin:6px 0}
+.acts button{border:1px solid var(--line);background:var(--raised);min-height:26px;font-size:12px;margin:0 3px}
+.comp{margin:4px auto 0;width:calc(100% - 28px);max-width:720px;border:1px solid var(--line);border-radius:var(--rl);background:var(--raised);padding:10px 12px}
+.comp p{margin:0 0 14px;color:var(--ink3)}
+.comp .cr{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}.comp .cr .sp{flex:1}
+.send{width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;padding:0}
+.turn{text-align:center;color:var(--ink3);font-size:12px;padding:6px 0 8px}
+/* 面板 */
+.zone{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;flex:none}
+.zone.empty{display:none}
+#zR2{border-left:1px solid var(--line)}
+#zB{border-left:0;border-top:1px solid var(--line)}
+.tabs{display:flex;align-items:center;gap:2px;padding:8px 8px 0;flex:none;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab.dragging{opacity:.4}
+.tab{touch-action:none;display:flex;align-items:center;gap:3px;border-radius:var(--rm) var(--rm) 0 0;padding:0 8px;min-height:32px;white-space:nowrap;color:var(--ink2);cursor:pointer;user-select:none}
+.tab.act{background:var(--raised);color:var(--ink);font-weight:600}
+.tab .x{padding:0 3px;color:var(--ink3);font-size:12px}
+.grip{display:none;cursor:grab;touch-action:none;color:var(--ink3);padding:0 2px;user-select:none}
+
+.mv{display:none;min-height:24px;padding:0 3px;font-size:11px;color:var(--ink3)}
+
+.tabs .sp{flex:1}
+.tabs .wb2{display:flex;flex:none;padding-bottom:2px}.tabs .wb2 button{min-width:30px;padding:0;color:var(--ink2);font-size:20px;line-height:1;min-width:36px;min-height:34px}
+.plus{position:relative}
+.menu{position:absolute;right:8px;top:44px;z-index:50;background:var(--raised);border:1px solid var(--line);border-radius:var(--rl);box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;min-width:150px}
+.menu button{display:block;width:100%;text-align:left}
+.pb{flex:1;overflow:auto;padding:12px 14px}
+.pb h3{margin:0 0 4px;font-size:18px}
+.pb .lk{color:var(--acc);font-size:12px;margin-right:10px}
+.chip{display:inline-block;background:var(--hover);color:var(--ink2);border-radius:99px;padding:0 8px;font-size:11px;margin-right:4px}
+.mvu{background:var(--panel);border-radius:var(--rl);padding:14px;margin:12px 0}
+.mvu small{display:block;color:var(--ink3);margin-top:8px}.mvu b{font-size:14px}
+.mvu .q{border-left:3px solid var(--ok);background:var(--accs);padding:8px 10px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:var(--rl);padding:12px;margin:10px 0;background:var(--raised)}
+.card h4{margin:0 0 4px;font-size:15px}.card p{margin:0;color:var(--ink2)}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cv{aspect-ratio:3/4;border-radius:var(--rm);background:linear-gradient(160deg,var(--accs),var(--hover));display:flex;align-items:flex-end;padding:6px;font-size:12px;font-weight:600}
+.fld{margin:8px 0}.fld label{display:block;color:var(--ink2);font-size:12px;margin-bottom:3px}
+.fld div{border:1px solid var(--line);background:var(--raised);border-radius:var(--rm);padding:7px 10px;min-height:34px}
+.sw{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}.sw span{flex:1}
+.sw i{font-style:normal;font-size:11px;border-radius:99px;padding:0 8px;background:var(--accs);color:var(--acc)}
+.wb li{list-style:none;padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}.wb ul{margin:0;padding:0}.wb li span{flex:1}
+/* 分隔线：始终可见的小把手 */
+.dv{flex:none;position:relative;touch-action:none;z-index:2}
+.dv.v{width:0;cursor:col-resize}.dv.h{height:0;cursor:row-resize}
+.dv::before{content:"";position:absolute}
+.dv.v::before{left:-10px;width:20px;top:0;bottom:0}.dv.h::before{top:-10px;height:20px;left:0;right:0}
+.dv::after{content:"";position:absolute;background:var(--ink3);opacity:.7;border-radius:4px;transition:background .15s,opacity .15s}
+.dv.v::after{left:-3px;width:6px;top:calc(50% - 28px);height:56px}.dv.h::after{top:-3px;height:6px;left:calc(50% - 28px);width:56px}
+.dv:hover::after,.dv.drag::after{background:var(--acc);opacity:1}
+.dv.hide{display:none}
+.dv.drag{}
+#ov{position:absolute;inset:0;pointer-events:none;display:none;z-index:20}
+#ov.show{display:block}
+#drop{position:absolute;border:2px solid var(--acc);border-radius:var(--rl);background:var(--accs);transition:all .12s;display:none}
+#ghost{position:fixed;z-index:60;pointer-events:none;background:var(--raised);border:1px solid var(--acc);border-radius:8px;padding:4px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+/* 手机/平板：侧栏抽屉 + 底部面板抽屉 */
+#scrim,#sheet,#menuBtn{display:none}
+#sheet{position:absolute;left:0;right:0;bottom:0;height:0;z-index:45;background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.2);flex-direction:column;overflow:hidden}
+#sheet.snap{transition:height .22s}
+#shd{flex:none;touch-action:none;cursor:grab;padding:10px 0 6px}
+#shd i{display:block;width:48px;height:6px;border-radius:3px;background:var(--ink3);opacity:.6;margin:0 auto}
+@media(max-width:1023px){
+ #menuBtn{display:inline-block}
+ #side,#side.mini,#side.gone{position:absolute;left:0;top:0;bottom:0;z-index:40;width:280px;padding:12px;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .22s;box-shadow:6px 0 24px rgba(0,0,0,.2)}
+ #side.mini .full{display:revert}#side.mini .rail{display:none}
+ body.sideopen #side{transform:none}
+ body.sideopen #scrim{display:block;position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:35}
+ #zR,#zR2,#zB,.dv,#ov,#sideDv{display:none!important}
+ #sheet{display:flex}
+ .chd{padding-left:50px}
+ #exBtn{display:none}
+ .vt{overflow-x:auto;gap:14px}
+ #sideTog{display:none}
+}
+@media(max-width:767px){.chd .t small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<button id="themeBtn" aria-label="深浅色">◐</button>
+<div id="app">
+ <aside id="side">
+  <div class="brand"><div class="full"><span class="logo">DSH Tavern</span><small>酒馆</small></div><span class="sp full"></span><button class="ico" id="sideTog" aria-label="折叠侧栏">◧</button></div>
+  <div class="rail"><button class="on">▶</button><button>＋</button><button>🕘</button><button style="margin-top:auto">⚙</button></div>
+  <div class="seg full"><button class="on">游玩</button><button>卡片</button></div>
+  <button class="newbtn full">＋ 选择人物卡 · 新开游玩</button>
+  <div class="hist full"><h5><span>游玩历史</span><span>管理</span></h5>
+   <div class="grp"><span>▾ 灯塔小镇 · 雨夜来信</span><i>2</i></div>
+   <div class="row2">花店留下的地址<small>剧本 10/10 20:04</small></div>
+   <div class="row2 sel">雨夜来信<small>故事 10/10 19:55</small></div>
+   <div class="grp"><span>▸ 北境旅店</span><i>3</i></div></div>
+  <div class="sfoot full"><span>DSH Tavern v2.5.0</span><button class="btn" style="min-height:26px">检查更新</button></div>
+  <div class="full" style="padding:4px 4px 0">⚙ 设置</div>
+  <div class="dv v" id="sideDv" aria-label="拖动调整侧栏宽度" style="position:absolute;right:0;top:0;bottom:0"></div>
+ </aside>
+ <section id="main">
+  <div class="mrow">
+   <div id="chatcol">
+    <div id="chat">
+     <div class="chd"><button class="ico" id="menuBtn" aria-label="打开侧栏" style="position:absolute;left:8px;top:8px">☰</button><span class="t">雨夜来信 <small>/ 1 个子代理 ⌄</small></span><span class="sp"></span><button class="stbtn" id="stBtn">酒馆状态</button><button class="btn" id="exBtn">导出</button></div>
+     <div class="vt"><span class="on">对话</span><span>轨迹</span><span>完整上下文</span><span>画廊</span></div>
+     <div class="story"><div class="in">
+      <p><q>是周姨。</q>林澄俯身看了一眼，声音轻了下来，<q>她以前在石板路尽头开花店。每年开放日，灯塔门口的花都是她送的。</q></p>
+      <p>她把照片翻过来。背面用铅笔写着一行字，字迹已经有些淡了：<q>等灯亮起来，一起回家。</q></p>
+      <p>你和林澄对视了一眼。信封上的那句话，和照片背面的字，几乎一模一样。</p>
+      <p>窗外的雨渐渐停了，屋檐滴水的声音变得稀疏。你们沿着屋檐走到石板路尽头，码头的灯一盏接一盏亮起来，把湿漉漉的石板照成一条淡金色的线。</p>
+      <div class="rcpt">● 变量已更新 · 4 项<br>设置 /stat_data/当前位置：灯塔邮局 → 旧花店门口</div>
+     </div></div>
+     <div class="acts"><button>生成候选项</button><button>重新生成正文</button><button>更多 ▾</button></div>
+     <div class="comp"><p>发消息或创建任务，/ 调用指令，@ 文件或对话</p><div class="cr"><span>＋</span><span>📎</span><span>完全权限 ⌄</span><span class="sp"></span><span>灯塔样例 ⌄</span><span class="send">↑</span></div></div>
+     <div class="turn">2 轮 2 步 · 0 tok/s</div>
+    </div>
+    <div class="dv h" id="dB" aria-label="拖动调整底部面板高度"></div>
+    <aside class="zone" id="zB"></aside>
+   </div>
+   <div class="dv v" id="dR2" aria-label="拖动调整分栏宽度"></div>
+   <aside class="zone" id="zR2"></aside>
+   <div class="dv v" id="dR" aria-label="拖动调整右侧面板宽度"></div>
+   <aside class="zone" id="zR"></aside>
+  </div>
+  <div id="ov"><div id="drop"></div></div>
+  <div id="sheet"><div id="shd"><i></i></div><div id="sz" class="zone" style="border:0;flex:1;display:flex"></div></div>
+ </section>
+ <div id="scrim"></div>
+</div>
+<div id="ghost"></div>
+<script>
+/* 标签名取自 tavern-plugin/src/client 里的注册标题 */
+const T={
+ conv:{n:'本局设置',body:()=>`<h3 style="font-size:15px">本局设置</h3><div class="fld"><label>玩家称呼</label><div>旅人</div></div><div class="fld"><label>本局预设</label><div>不使用酒馆预设 ⌄</div></div><div class="sw"><span>舞台设置</span><i>已开启</i> ›</div><div class="sw"><span>联网搜索</span><i>关闭</i></div><div class="fld"><label>候选项数量</label><div>少量候选 ⌄</div></div>`},
+ status:{n:'酒馆状态',body:()=>`<h3>灯塔小镇 · 雨夜来信</h3><div><a class="lk">打开人物卡 ↗</a><a class="lk">打开世界书 ↗</a></div><p><span class="chip">公开样例</span><span class="chip">日常</span><span class="chip">轻悬疑</span><span class="chip">MVU</span></p><div style="color:var(--ok);font-size:12px">● 后台结算已完成</div><div class="mvu"><small style="margin:0 0 6px">LIGHTHOUSE TOWN · DEMO</small><b style="color:var(--acc);font-size:17px">灯塔镇值班簿</b><small>时间与天气</small><b>初秋 · 傍晚 · 雨停</b><small>当前位置</small><b>旧花店门口</b><small>同行人物</small><b>林澄 · 灯塔管理员</b><div class="q">开放日照片里的周姨可能认识收件人。</div></div><div class="card"><h4>Guide <small style="float:right;color:var(--ink3);font-weight:400">1 条</small></h4><p>本局持续生效的要求，可用来引导剧情走向、文风和数值尺度。</p></div>`},
+ cards:{n:'人物卡库',body:()=>`<h3 style="font-size:15px">人物卡库</h3><div class="lib">${['灯塔小镇 · 雨夜来信','北境旅店','星港信使','雾城侦探','山海客栈','夜航列车'].map(x=>`<div class="cv">${x}</div>`).join('')}</div>`},
+ worlds:{n:'世界书库',body:()=>`<h3 style="font-size:15px">世界书库</h3><div class="wb"><ul>${['灯塔小镇设定 · 24 条','灯塔居民 · 12 条','北境风物 · 40 条'].map(x=>`<li><span>${x}</span><span class="chip" style="flex:none">主书</span></li>`).join('')}</ul></div>`},
+ detail:{n:'人物卡详情',body:()=>`<h3 style="font-size:15px">基本信息</h3><div class="fld"><label>角色名称</label><div>灯塔小镇 · 雨夜来信</div></div><div class="fld"><label>标签</label><div>公开样例, 日常, 轻悬疑, MVU</div></div><div class="fld"><label>角色描述</label><div style="min-height:120px">一段温暖、轻悬疑的海边小镇故事……</div></div>`},
+ bubbles:{n:'舞台设置',body:()=>`<h3 style="font-size:15px">舞台设置</h3><div class="sw"><span>对话气泡</span><i>开</i></div><div class="sw"><span>立绘</span><i>开</i></div><div class="sw"><span>背景音乐</span><i>关</i></div>`},
+ stage:{n:'舞台引擎',body:()=>`<h3 style="font-size:15px">舞台引擎</h3><div class="sw"><span>演出效果</span><i>全局</i></div><div class="sw"><span>入场动画</span><i>全局</i></div>`},
+ presets:{n:'预设库',body:()=>`<h3 style="font-size:15px">预设库</h3><div class="card"><h4>默认预设</h4><p>3 个提示词模块</p></div>`}
+};
+const $=s=>document.querySelector(s),Z=['R2','R','B'];
+const wide=()=>innerWidth>=1024;
+let S={side:272,R:['conv','status'],R2:[],B:[],wr:340,wr2:300,hb:180,act:{R:'status'},hidden:false,full:false,sheetOpen:false,sheetH:.55,sheetTab:'status'};
+const openIds=()=>[...S.R2,...S.R,...S.B];
+function moveTo(id,z){Z.forEach(k=>S[k]=S[k].filter(x=>x!==id));if(z){S[z].push(id);S.act[z]=id}S.hidden=false;render()}
+function openTab(id){if(openIds().includes(id)){const z=Z.find(k=>S[k].includes(id));S.act[z]=id}else{S.R.push(id);S.act.R=id}S.hidden=false;S.sheetTab=id;render()}
+function zoneHTML(z,el){
+ const ids=S[z];el.innerHTML='';if(!ids.length||S.hidden)return false;
+ if(!ids.includes(S.act[z]))S.act[z]=ids[0];
+ const tb=document.createElement('div');tb.className='tabs';
+ ids.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.act[z]?' act':'');t.dataset.id=id;
+  t.innerHTML=`<span>${T[id].n}</span><span class="x" data-x="${id}" aria-label="关闭">×</span>`;tb.append(t)});
+ tb.insertAdjacentHTML('beforeend',`<button class="plus-b" data-plus aria-label="打开更多面板" style="min-width:30px;padding:0">＋</button><span class="sp"></span>`);
+ const w=document.createElement('div');w.className='wb2';
+ w.innerHTML=(z!=='B'?`<button data-w="split" aria-label="分栏">◫</button>`:'')+`<button data-w="full" aria-label="${S.full?'还原':'全屏'}">${S.full?'⤡':'⤢'}</button><button data-w="hide" aria-label="收起">▯</button>`;tb.append(w);
+ const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.act[z]].body();el.append(tb,b);return true}
+function render(){
+ const sd=$('#side');sd.className=S.side<150?'mini':S.side<=0?'gone':'';sd.style.width=wide()?S.side+'px':'';
+ sd.querySelectorAll('.full').forEach(()=>{});
+ const has={};
+ if(wide()){for(const z of Z){const el=$('#z'+z);has[z]=zoneHTML(z,el);el.className='zone'+(has[z]?'':' empty')}
+  $('#zR').style.width=Math.min(S.wr,innerWidth*.45)+'px';$('#zR2').style.width=Math.min(S.wr2,innerWidth*.35)+'px';$('#zB').style.height=S.hb+'px';
+  $('#chatcol').style.display=S.full?'none':'';
+  if(S.full){const z=['R2','R'].find(k=>has[k]);if(z)$('#z'+z).style.width='auto',$('#z'+z).style.flex='1'}
+  else{$('#zR').style.flex='none';$('#zR2').style.flex='none'}
+  $('#dR').classList.toggle('hide',!has.R||S.full);$('#dR2').classList.toggle('hide',!has.R2||S.full);$('#dB').classList.toggle('hide',!has.B||S.full);}
+ else renderSheet();
+}
+function renderSheet(){
+ const el=$('#sz'),all=openIds();el.innerHTML='';el.style.flexDirection='column';
+ if(!all.includes(S.sheetTab))S.sheetTab=all[0]||'status';
+ const tb=document.createElement('div');tb.className='tabs';
+ all.forEach(id=>{const t=document.createElement('div');t.className='tab'+(id===S.sheetTab?' act':'');t.dataset.id=id;t.innerHTML=`<span>${T[id].n}</span><span class="x" data-x="${id}">×</span>`;tb.append(t)});
+ tb.insertAdjacentHTML('beforeend','<button data-plus style="min-width:34px;padding:0" aria-label="打开更多面板">＋</button>');
+ const b=document.createElement('div');b.className='pb';b.innerHTML=T[S.sheetTab].body();el.append(tb,b);
+ const sh=$('#sheet');sh.classList.add('snap');sh.style.height=S.sheetOpen?(S.sheetH*100)+'%':'0';
+}
+/* ---- 事件：点标签、关闭、＋、窗口按钮 ---- */
+let menuEl=null;const closeMenu=()=>{menuEl&&menuEl.remove();menuEl=null};
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-x]');if(x){const id=x.dataset.x;Z.forEach(k=>S[k]=S[k].filter(v=>v!==id));if(!wide()&&!openIds().length)S.sheetOpen=false;render();return}
+ const t=e.target.closest('.tab');if(t&&!t.classList.contains('dragging')&&!drag){const id=t.dataset.id;const z=Z.find(k=>S[k].includes(id));if(z&&wide())S.act[z]=id;S.sheetTab=id;render();return}
+ const p=e.target.closest('[data-plus]');if(p){closeMenu();const rest=Object.keys(T).filter(id=>!openIds().includes(id));const r=p.getBoundingClientRect();menuEl=document.createElement('div');menuEl.className='menu';menuEl.style.cssText=`position:fixed;left:${Math.min(r.left,innerWidth-170)}px;top:${r.bottom+4}px;z-index:100`;rest.forEach(id=>{const b=document.createElement('button');b.textContent=T[id].n;b.onclick=()=>{closeMenu();openTab(id)};menuEl.append(b)});if(!rest.length)menuEl.innerHTML='<button disabled>已全部打开</button>';document.body.append(menuEl);e.stopPropagation();return}
+ closeMenu();
+ const w=e.target.closest('[data-w]');if(w){const k=w.dataset.w;
+  if(k==='hide'){S.hidden=true;S.full=false}
+  if(k==='full')S.full=!S.full;
+  if(k==='split'){const act=S.act.R;if(S.R.length>1&&S.R2.length===0){const id=act||S.R[0];moveTo(id,'R2');return}else if(S.R2.length){[...S.R2].forEach(id=>{S.R2=S.R2.filter(v=>v!==id);S.R.push(id)})}}
+  render();return}
+ if(e.target.closest('#stBtn')){if(wide()){if(S.hidden)S.hidden=false;else openTab('status');render()}else{S.sheetTab='status';if(!openIds().includes('status'))S.R.push('status');S.sheetOpen=true;render()}}
+});
+$('#themeBtn').onclick=()=>{const r=document.documentElement,dk=getComputedStyle(r).getPropertyValue('--bg').trim()==='#151517';r.dataset.t=dk?'light':'dark'};
+$('#sideTog').onclick=()=>{S.side=S.side<150?272:56;render()};
+$('#menuBtn').onclick=()=>document.body.classList.add('sideopen');
+$('#scrim').onclick=()=>document.body.classList.remove('sideopen');
+/* ---- 拖分隔线：实时 ---- */
+function divider(id,get,set,axis,sign,min,max,after){
+ const d=$(id);d.addEventListener('pointerdown',e=>{d.setPointerCapture(e.pointerId);d.classList.add('drag');const s=e[axis],v=get();
+  const mv=ev=>{const lim=(axis==='clientX'?innerWidth:innerHeight)*max;set(Math.max(min,Math.min(lim,v+sign*(ev[axis]-s))),false)};
+  const up=()=>{d.classList.remove('drag');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);set(get(),true)};
+  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)});
+ d.addEventListener('dblclick',()=>{});}
+divider('#dR',()=>S.wr,(v)=>{S.wr=v;$('#zR').style.width=v+'px'},'clientX',-1,220,.45);
+divider('#dR2',()=>S.wr2,(v)=>{S.wr2=v;$('#zR2').style.width=v+'px'},'clientX',-1,220,.35);
+divider('#dB',()=>S.hb,(v)=>{S.hb=v;$('#zB').style.height=v+'px'},'clientY',-1,90,.5);
+divider('#sideDv',()=>S.side,(v,end)=>{if(end){S.side=v<150?56:Math.max(220,v);render()}else{S.side=v;$('#side').style.width=v+'px';$('#side').classList.toggle('mini',v<150)}},'clientX',1,56,.4);
+/* ---- 拖标签：松手前就显示落点 ---- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.tab');if(!t||e.target.closest('[data-x]')||!wide())return;drag={id:t.dataset.id,el:t,x:e.clientX,y:e.clientY,on:false}});
+function zoneAt(e){const r=$('#main').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ if(x>.7)return'R';if(x>.42&&y<.7)return'R2';if(y>.72)return'B';return null}
+const RECT={R:{left:'70%',right:'0',top:'0',bottom:'0'},R2:{left:'42%',right:'30%',top:'0',bottom:'30%'},B:{left:'0',right:'30%',top:'72%',bottom:'0'}};
+document.addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;drag.on=true;drag.el.classList.add('dragging');const g=$('#ghost');g.textContent=T[drag.id].n;g.style.display='block';$('#ov').classList.add('show')}
+ const g=$('#ghost');g.style.left=e.clientX+8+'px';g.style.top=e.clientY+8+'px';
+ const z=zoneAt(e),d=$('#drop');if(z){Object.assign(d.style,{display:'block',left:'auto',right:'auto',top:'auto',bottom:'auto'},RECT[z])}else d.style.display='none';drag.z=z});
+document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;$('#ghost').style.display='none';$('#ov').classList.remove('show');$('#drop').style.display='none';d.el.classList.remove('dragging');if(d.on&&d.z)moveTo(d.id,d.z)});
+/* ---- 底部抽屉：手指跟随，松手吸附 ---- */
+(()=>{const h=$('#shd'),sh=$('#sheet');let y0,hh,sp=[.3,.55,.92];
+ h.addEventListener('pointerdown',e=>{h.setPointerCapture(e.pointerId);sh.classList.remove('snap');y0=e.clientY;hh=sh.offsetHeight});
+ h.addEventListener('pointermove',e=>{if(y0==null)return;const H=$('#main').offsetHeight;sh.style.height=Math.max(0,Math.min(H*.95,hh+(y0-e.clientY)))+'px'});
+ h.addEventListener('pointerup',()=>{if(y0==null)return;y0=null;const H=$('#main').offsetHeight,f=sh.offsetHeight/H;sh.classList.add('snap');
+  if(f<.18){S.sheetOpen=false}else{S.sheetOpen=true;S.sheetH=sp.reduce((a,b)=>Math.abs(b-f)<Math.abs(a-f)?b:a)}sh.style.height=S.sheetOpen?S.sheetH*100+'%':'0'});
+})();
+const q=new URLSearchParams(location.search);if(q.get('theme'))document.documentElement.dataset.t=q.get('theme');
+addEventListener('resize',render);render();
+</script>
+</body>
+</html>

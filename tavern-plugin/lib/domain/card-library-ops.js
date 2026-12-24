@@ -88,6 +88,7 @@ export function createCardLibraryOps({
     // One listing per cover directory for the whole library; asking per card made
     // this N listings of N entries.
     const covers = await fileResources.cardCoverNames(cardPaths).catch(() => null)
+    const coverAspects = await fileResources.cardCoverAspects(cardPaths).catch(() => new Map())
     const cards = await Promise.all(cardPaths.map(async function (cardPath) {
       try {
         const [card, hasImage] = await Promise.all([cardSummaries.read(cardPath), fileResources.hasCardImage(cardPath, covers)])
@@ -101,6 +102,7 @@ export function createCardLibraryOps({
           ...(card.entryStart ? { entryStart: true } : {}),
           ...(card.gameMode ? { gameMode: card.gameMode } : {}),
           hasImage,
+          ...(coverAspects.has(cardPath) ? { coverAspect: coverAspects.get(cardPath) } : {}),
           script: scriptPath === undefined ? null : { path: scriptPath, title: scriptPath.split('/').pop() },
         }
       } catch {

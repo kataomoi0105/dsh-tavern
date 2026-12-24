@@ -1,5 +1,5 @@
 import { createResourceBindings } from './resource-bindings.js'
-import { access, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { access, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createDurableFilePromotion } from '../durable-file-promotion.js'
@@ -253,6 +253,37 @@ export function createFileResourceStore(options = {}) {
       const hasLegacy = !hasCover && Boolean(legacyByDir.get(path.dirname(absolute(normalized, true)))?.has(stem))
       result.set(relative, hasCover || hasLegacy)
     }
+    return result
+  }
+
+  // Width / height of each card's cover, read from the PNG header (first 24 bytes) so the gallery can
+  // reserve every tile's real height before any image loads. Map<relativePath, number>; covers that
+  // cannot be read are left out.
+  const coverAspectCache = new Map()
+  async function cardCoverAspects(relatives) {
+    const result = new Map()
+    await Promise.all((relatives || []).map(async relative => {
+      try {
+        const resolved = await resolveCardCoverFile(normalizeResourcePath(relative, 'card'))
+        if (!resolved) return
+        const info = await stat(resolved.file, { bigint: true })
+        const key = resolved.file, stamp = info.mtimeNs + ':' + info.size
+        const known = coverAspectCache.get(key)
+        if (known && known.stamp === stamp) { if (known.aspect) result.set(relative, known.aspect); return }
+        const handle = await open(resolved.file, 'r')
+        try {
+          const head = Buffer.alloc(24)
+          const { bytesRead } = await handle.read(head, 0, 24, 0)
+          let aspect = 0
+          if (bytesRead === 24 && head.readUInt32BE(0) === 0x89504e47 && head.toString('latin1', 12, 16) === 'IHDR') {
+            const width = head.readUInt32BE(16), height = head.readUInt32BE(20)
+            if (width > 0 && height > 0) aspect = Math.round(width / height * 1000) / 1000
+          }
+          coverAspectCache.set(key, { stamp, aspect })
+          if (aspect) result.set(relative, aspect)
+        } finally { await handle.close() }
+      } catch {}
+    }))
     return result
   }
 
@@ -945,7 +976,7 @@ export function createFileResourceStore(options = {}) {
 
   return Object.freeze({
     globalWorldBookSources, setGlobalWorldBook, absolute, copyCard, bindMaterial, bindWorldBook, bindWorldBooks,
-    cardsForMaterial, cardCoverNames, cardImagePreview, ensure, ensureCardWorkspace,
+    cardsForMaterial, cardCoverNames, cardCoverAspects, cardImagePreview, ensure, ensureCardWorkspace,
     hasCardImage, writeCardImage, importCard,
     importText: (...args) => bindings.mutate(() => importText(...args)),
     importBoundScript: (...args) => bindings.mutate(edit => importBoundScript(edit, ...args)),

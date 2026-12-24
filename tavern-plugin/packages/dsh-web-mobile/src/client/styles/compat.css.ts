@@ -9,7 +9,7 @@ export const COMPAT_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
     display: none !important;
   }
   [role="dialog"][aria-modal="true"] [class*="_footer"] {
-    flex-wrap: wrap !important;
+    flex-wrap: wrap;
   }
   [role="dialog"][aria-modal="true"] [class*="_footer"] button[class*="_button"] {
     white-space: nowrap !important;
@@ -20,8 +20,8 @@ export const COMPAT_CSS = `@media (max-width: 1023px) and (pointer: coarse) {
 
   /* ---------- drawer footer ---------- */
   [data-mobile-nav="frame"] [class*="_footerActions"] {
-    flex-wrap: wrap !important;
-    gap: 6px !important;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   /* ---------- agent preset 模式选择菜单：手机端紧凑底部弹层 ---------- */

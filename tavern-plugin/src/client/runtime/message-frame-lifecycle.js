@@ -1001,6 +1001,8 @@ async function cardFrameAssetBlob(sessionId, args) {
 		// @include modules/frame-activation.js
 		const enqueueTavernFrameActivation = createTavernFrameActivationQueue(window);
 
+		// @include modules/card-overlay-guard.js
 		// @include modules/retained-message-frames.js
         const tavernRetainedFrames = createRetainedTavernFrames({ window: window, retention: tavernSessionRetention,
             panels: tavernPanelRegistry, createLifecycle: function (props) { return createTavernMessageFrameLifecycle(props); } });
+        createCardOverlayGuard({ window: window, retention: tavernSessionRetention });

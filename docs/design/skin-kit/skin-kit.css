@@ -1,0 +1,30 @@
+/* DSH Tavern skin-kit · 「after」基底。只读 skin-kit.js 写出的变量,不写任何色值。
+ * 在 demo 的根节点加 data-dsk="after" 才生效;before(原版)不加,保持原样。 */
+[data-dsk="after"]{
+  /* 形状:三档圆角,按用途而不是按组件 */
+  --dsk-r-control:12px;   /* 按钮、输入框、标签页、列表行 */
+  --dsk-r-card:14px;      /* 卡片、输入区、弹出层 */
+  --dsk-r-sheet:18px;     /* 底部抽屉顶部圆角 */
+  --dsk-r-pill:999px;     /* 状态标签、芯片 */
+  /* 节奏:8px 网格 */
+  --dsk-s1:4px;--dsk-s2:8px;--dsk-s3:12px;--dsk-s4:16px;--dsk-s5:24px;
+  /* 触控:手机 44,桌面 36 */
+  --dsk-touch:36px;
+  /* 阅读 */
+  --dsk-read-size:17px;--dsk-read-lh:1.9;--dsk-read-w:680px;
+  /* 动效 */
+  --dsk-press:scale(.97);--dsk-dur:.12s;
+}
+@media (pointer:coarse),(max-width:1023px){[data-dsk="after"]{--dsk-touch:44px}}
+[data-dsk="after"] button,[data-dsk="after"] [role=button]{min-height:var(--dsk-touch);border-radius:var(--dsk-r-control)}
+[data-dsk="after"] button:active,[data-dsk="after"] [role=button]:active{transform:var(--dsk-press);transition:transform var(--dsk-dur)}
+[data-dsk="after"] :focus-visible{outline:2px solid var(--accT);outline-offset:2px}
+/* 正文:读书的字号、行距与宽度 */
+[data-dsk="after"] .dsk-prose{font-size:var(--dsk-read-size);line-height:var(--dsk-read-lh);max-width:var(--dsk-read-w);margin-inline:auto}
+/* 阅读底板:有壁纸时只托住正文列,透明度由 skin-kit.js 按最坏壁纸算出(--plA),壁纸在两侧仍然可见 */
+[data-dsk="after"] .dsk-plate{background:color-mix(in srgb,var(--bg) var(--plA),transparent);border-radius:var(--dsk-r-card);padding:var(--dsk-s4) 18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* 颜色:强调色当文字用 --accT(已校正),当填充用 --accF + 文字 --onF;次要/三级文字用 --ink2 / --ink3(已校正) */
+[data-dsk="after"] .dsk-link,[data-dsk="after"] .dsk-quote{color:var(--accT)}
+[data-dsk="after"] .dsk-primary{background:var(--accF);color:var(--onF)}
+[data-dsk="after"] .dsk-muted{color:var(--ink2)}
+@media (prefers-reduced-motion:reduce),:root[data-dsh-motion=reduced] [data-dsk="after"]{[data-dsk="after"] button:active{transform:none}}

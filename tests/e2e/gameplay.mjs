@@ -33,6 +33,7 @@ import { cardVariableUpdateChecks } from './card-variable-update.mjs'
 import { cardUpdateChecks } from './card-update.mjs'
 import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
+import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
 import { compactedEditedLegacySession } from '../fixtures/compacted-legacy-session.mjs'
@@ -54,7 +55,8 @@ import { memoryBookLifecycle } from './memory-book-lifecycle.mjs'
 
 const memoryBookScenario = process.argv.includes('--memory-book-lifecycle')
 const pinScenario = process.argv.includes('--pin-panel')
-const displayScenario = pinScenario || process.argv.includes('--display-regression')
+const popupScenario = process.argv.includes('--popup-switch')
+const displayScenario = pinScenario || popupScenario || process.argv.includes('--display-regression')
 const recoveryScenario = process.argv.includes('--surface-recovery')
 const helperApiScenario = process.argv.includes('--helper-api')
 const startupSmokeScenario = process.argv.includes('--startup-smoke')
@@ -258,6 +260,14 @@ try {
       name: ${JSON.stringify(join(source,'tests/e2e/stage-lifecycle-host.mjs'))}
 `)
     }
+    if (process.env.UI_TOUR_PLUGINS) {
+      const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
+      await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
+      await mkdir(data, { recursive: true })
+      const fixed = { provider: 'tavern-e2e', model: 'fixed' }
+      await writeFile(join(data, 'tavern-settings.json'), JSON.stringify({ defaultForegroundModel: fixed, defaultBackgroundModel: fixed }))
+      console.log('bundled plugins', JSON.stringify(installBundledTavernPlugins({ sourceRoot: source, dataRoot: data, profileDir: profile }).map(r => [r.packageName, r.action, r.reason])))
+    }
     if (memoryBookScenario) {
       const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
       await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
@@ -275,6 +285,7 @@ try {
     await mkdir(join(data, 'resources/cards'), { recursive: true })
     // Deliberate continuous DOM updates: a real status card must receive new
     // variables even when it never reaches the frame's DOM-idle threshold.
+    const heavyStatus = '<div id="e2e-gold">金币：加载中</div><div id="heavy"></div><div id="extra" style="display:none;height:120px;background:#eee">extra</div><script>var h=document.getElementById("heavy"),html="";for(var i=0;i<240;i++)html+="<div class=\\"r\\" style=\\"padding:2px;margin:1px\\"><span>名</span><b>"+i+"</b><i>状态</i><u>x</u></div>";h.innerHTML=html;function refresh(){var v=getAllVariables();document.getElementById("e2e-gold").textContent="金币："+(v.stat_data?.gold??"未初始化");var rows=h.children;for(var k=0;k<30;k++){rows[(Math.random()*rows.length)|0].children[1].textContent=(Math.random()*1000)|0}}refresh();setInterval(refresh,200);setInterval(function(){var e=document.getElementById("extra");e.style.display=e.style.display==="none"?"block":"none"},3000)</script>'
     const status = '<div id="e2e-gold">金币：加载中</div><script>function refresh(){const v=getAllVariables();document.getElementById("e2e-gold").textContent="金币："+(v.stat_data?.gold??"未初始化")}refresh();setInterval(refresh,200)</script>'
     // Storage audit: borrow a real large card's worldbook (its [initvar] entries give realistic MVU state).
     const auditBook = process.env.TAVERN_E2E_AUDIT_CARD ? (raw => (raw.data || raw).character_book)(JSON.parse(await readFile(process.env.TAVERN_E2E_AUDIT_CARD, 'utf8')).raw || JSON.parse(await readFile(process.env.TAVERN_E2E_AUDIT_CARD, 'utf8'))) : null
@@ -285,7 +296,8 @@ try {
       character_book: { name: '验收初始变量', entries: [{ id: 1, keys: [], comment: '[initvar]初始值', content: process.argv.includes('--settlement-performance') || process.argv.includes('--storage-audit') ? JSON.stringify(settlementPerformanceInitialVariables()) : 'gold: 0', enabled: true, constant: true, insertion_order: 1 }, ...(auditBook ? auditBook.entries.filter(entry => !/initvar/i.test(String(entry.comment || '') + String(entry.content || '').slice(0, 200))).map((entry, index) => ({ ...entry, id: 1000 + index })) : []), ...(helperApiScenario ? [{ id: 2, keys: ['金币规则'], comment: '金币规则', content: '每次领取十枚金币。', enabled: true, insertion_order: 2 }] : [])] },
       extensions: { mvu: {}, ...(stageUserSwitch ? { dsh_tavern: { schemaVersion: 1, assetBindings: { boundPackIds: [] }, stage: { enabled: true } } } : {}),
         ...(helperApiScenario ? { TavernHelper_scripts: [{ type: 'script', value: { id: 'e2e-helper-api', name: 'E2E 助手接口', enabled: true, content: helperApiScript } }] } : {}), regex_scripts: [{ id: 'e2e-status', scriptName: '金币状态', findRegex: '<StatusPlaceHolderImpl/>',
-        replaceString: '```html\n' + status + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules() : []),
+        replaceString: '```html\n' + (process.env.PERF_HEAVY_CARD ? heavyStatus : status) + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules({lateRaiser:popupScenario}) : []),
+        ...(process.env.PERF_CARD_EVERY_FLOOR ? [{ id: 'e2e-perf-floor', scriptName: '每层卡片', findRegex: '/你获得了十枚金币。/g', replaceString: '你获得了十枚金币。\n```html\n' + (process.env.PERF_WIZARD ? '<div id="step">step1</div><input id="name"><button id="next" onclick="document.getElementById(\'step\').textContent=\'step2\'">next</button>' : heavyStatus).replace('i<240','i<' + (process.env.PERF_ROWS || 100)).replace('<div id="e2e-gold">','<div id="e2e-gold-f">').replace('getElementById("e2e-gold")','getElementById("e2e-gold-f")') + '\n```', placement: [2], markdownOnly: true, disabled: false }] : []),
         // A permanent player-input rule: the saved input differs from what was typed.
         ...(process.argv.includes('--regen-template') ? [{ id: 'e2e-input-rule', scriptName: '整理输入', findRegex: '/ZZ(\\d)/g', replaceString: '〔$1〕', placement: [1], disabled: false }] : [])] }
     } }))
@@ -309,9 +321,9 @@ try {
     async function launchServer() {
       const logOffset = log.length
       // Do not inherit provider credentials or a production profile configuration.
-      const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
+      const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT', 'TERMUX_VERSION'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
       child = spawn(process.execPath, [...(process.argv.includes('--settlement-performance') ? ['--import', join(source, 'tests/e2e/settlement-perf-register.mjs')] : []), cli, '--profile', 'tavern', '--host', '127.0.0.1', '--port', '0', '--no-open'], {
-        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root,
+        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root, ...(process.env.DSH_TAVERN_STORY_GRAPH ? { DSH_TAVERN_STORY_GRAPH: process.env.DSH_TAVERN_STORY_GRAPH } : {}),
           TAVERN_E2E_DIRECTOR_DIR:stageDirectorFault?output:'',
           TAVERN_E2E_STAGE_CONTROL: stageServerLifecycle ? output : '',
           TAVERN_E2E_COMPACTION_DIR: compactionScenario ? output : '',
@@ -378,6 +390,7 @@ try {
         if (button.getAttribute('aria-expanded') === 'false') button.click()
       })
       const openSessionStarted=Date.now()
+      { const rows=page.locator('.dsh-tavern-side-row-name'); if(!await rows.first().isVisible({timeout:20000}).catch(()=>false)) await page.locator('.dsh-tavern-history-group-toggle').filter({hasText:report.card||'E2E 奖励验收'}).first().click() }
       await page.locator('.dsh-tavern-side-row-name').first().click()
       await openStatus()
       return {bootMs,openStarted,openSessionStarted}
@@ -387,6 +400,7 @@ try {
     context.setDefaultTimeout(timeout)
     if (!process.argv.includes('--settlement-performance')) await context.tracing.start({ screenshots: true, snapshots: true, sources: true })
     if(stageAudioLifecycle)await context.addInitScript(installStageAudioProbe)
+    if (process.env.PERF_MAXPARKED) await context.addInitScript(v => { window.__dshTavernMaxParkedFrames = Number(v) }, process.env.PERF_MAXPARKED)
     page = await context.newPage()
     // The core client is a plugin combo row; the stage client is the stage's own asset, imported on demand.
     if(stageRenderFault || stageLifecycle || stageIsolation === 'activation') await page.route(url=>/\/plugins\/.*client\.js|\/client-assets\/stage-client\.mjs$/.test(url.pathname),async route=>{
@@ -426,7 +440,9 @@ try {
       page.on('dialog', dialog => { errors.push(dialog.message()); void dialog.dismiss() })
     }
     await page.goto(url, { waitUntil: 'domcontentloaded' })
-    await page.getByRole('button', { name: /^(Continue|继续)$/ }).click()
+    // A restored save may already be past the welcome screen.
+    if (restoredSave) await page.getByRole('button', { name: /^(Continue|继续)$/ }).click({ timeout: 8000 }).catch(() => {})
+    else await page.getByRole('button', { name: /^(Continue|继续)$/ }).click()
     if (checkPagePlugin) await checkPagePlugin(page)
   })
   if (process.argv.includes('--page-plugin-update')) {
@@ -589,18 +605,31 @@ try {
     if (!await page.locator('.dsh-tavern-side-row-name').first().isVisible().catch(() => false)) await history.first().click()
     await page.locator('.dsh-tavern-side-row-name').first().click()
     await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).waitFor()
+    // 找回旧楼层探针直接在存档（没有新玩的一轮）上量，不走后面的断言。
+    if (process.argv.includes('--floor-probe')) {
+      const { floorProbe } = await import('./floor-probe.mjs')
+      await floorProbe({ page, output, turns: 0 })
+      report.status = 'passed'; await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2)); await browser.close(); process.exit(0)
+    }
   })
   else await step('通过界面选择角色卡并新开一局', async () => {
     await page.getByRole('button', { name: /选择人物卡.*新开游玩/ }).click()
     await page.getByText(report.card || 'E2E 奖励验收', { exact: true }).first().click()
     await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).waitFor()
     await page.getByRole('dialog', { name: '选择人物卡开始游玩' }).waitFor({ state: 'hidden' })
-    if (inlineOpeningScenario || memoryBookScenario) return
+    if (inlineOpeningScenario || memoryBookScenario || process.argv.includes('--ui-tour')) return
     if (process.argv.includes('--real-gameplay')) return
     await openStatus()
     await page.frameLocator('.dsh-tavern-status-runtime iframe.dsh-tavern-message-frame:not([aria-hidden="true"])')
       .locator('#e2e-gold').filter({ hasText: /^金币：0$/ }).waitFor()
   })
+  if (process.argv.includes('--ui-tour')) {
+    const { uiTour } = await import('./ui-tour.mjs')
+    await uiTour({ page, output, step })
+    report.status = 'passed'
+    delete report.currentStep
+    break scenario
+  }
   if (memoryBookScenario) {
     await memoryBookLifecycle({ page, output, step, savedChat })
     assert.deepEqual(errors, [])
@@ -1200,6 +1229,8 @@ try {
     assert.deepEqual(errors, [], '浏览器不得出现未捕获异常')
     await page.screenshot({ path: join(output, 'after-reload.png'), fullPage: true })
   })
+  if(process.argv.includes('--perf-probe')){ const {perfProbe}=await import('./perf-probe.mjs'); await step('屏幕性能探针',async()=>{await perfProbe({page,context,output})}); report.status='passed'; await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)); await browser.close(); process.exit(0) }
+  if(process.argv.includes('--floor-probe')){ const {floorProbe}=await import('./floor-probe.mjs'); await step('找回旧楼层探针',async()=>{await floorProbe({page,output})}); report.status='passed'; await writeFile(join(output,'report.json'),JSON.stringify(report,null,2)); await browser.close(); process.exit(0) }
   if(process.argv.includes('--export-readiness'))await step('完整视图未返回时导出按钮仍可立即显示',async()=>{
     let release
     const ready=new Promise(resolve=>{release=resolve})
@@ -1278,6 +1309,9 @@ try {
     await mobileSidebarChecks({page,step,output,report})
   } else if (process.argv.includes('--preset-hub')) {
     await presetHubChecks({page,step,output,report})
+  } else if (popupScenario) {
+    await popupSwitchChecks({page,step,output,report})
+    await popupReturnChecks({page,step,output})
   } else if (pinScenario) {
     await pinPanelChecks({page,step,output,report})
   } else if (displayScenario) {
