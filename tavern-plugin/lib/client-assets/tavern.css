@@ -923,10 +923,10 @@ body.dsh-tavern-shell-active span:has(.dsh-tavern-hero-lockup) + span { display:
 .dsh-tavern-card-grid.dense .dsh-tavern-card-placeholder-glyph { font-size: 28px; }
 
 /* Full-bleed image overlay: smooth bottom gradient scrim with crisp title & frosted tags */
-.dsh-tavern-card-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 36px 11px 10px; min-width: 0; background: linear-gradient(to top, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .44) 55%, transparent 100%); color: #fff; pointer-events: none; }
+.dsh-tavern-card-overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 5px; padding: 36px 11px 10px; min-width: 0; background: linear-gradient(to top, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .64) 60%, transparent 100%); color: #fff; pointer-events: none; }
 .dsh-tavern-card-grid.dense .dsh-tavern-card-overlay { gap: 4px; padding: 26px 9px 8px; }
 .dsh-tavern-card-grid-open.is-placeholder .dsh-tavern-card-overlay { background: linear-gradient(to top, color-mix(in srgb, var(--dsh-ui-surface-lowest) 92%, transparent) 0%, transparent 100%); color: var(--dsh-ui-text); }
-.dsh-tavern-card-grid-name { min-width: 0; font-size: var(--dsh-ui-fs-sm); font-weight: 600; line-height: 1.35; color: inherit; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.dsh-tavern-card-grid-name { min-width: 0; font-size: var(--dsh-ui-fs-sm); font-weight: 600; line-height: 1.35; color: inherit; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .dsh-tavern-card-grid-open.is-placeholder .dsh-tavern-card-grid-name { text-shadow: none; }
 .dsh-tavern-card-grid.dense .dsh-tavern-card-grid-name { font-size: var(--dsh-ui-fs-xs); }
 .dsh-tavern-card-script-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; align-self: flex-start; height: 19px; padding: 0 7px; border-radius: var(--dsh-ui-radius-sm); background: rgba(255, 255, 255, .22); color: rgba(255, 255, 255, .94); font-size: 11px; font-weight: 500; line-height: 19px; }
@@ -2130,6 +2130,7 @@ button.dsh-tavern-worldbook-add-row:disabled { cursor: default; }
 }
 /* 主书 sits level with its row, not stretched to its height. */
 .dsh-card-fold-row > .fork-help-tip, .dsh-card-fold-row > button.fork-help-tip-face { align-self: center; }
+.ap-ui .dsh-card-fold-row button.fork-help-tip-face.dsh-tavern-worldbook-primary { min-height: 0; min-width: 0; height: 22px; }
 /* The search box's hint was the host's near-invisible default grey (about 1.5:1 on a light sidebar). */
 .dsh-tavern-card-search input::placeholder, .dsh-tavern-card-search .dsh-card-ui-input::placeholder { color: var(--dsw-alias-label-secondary); opacity: 1; }
 /* Narrow panel (a phone, a thin sidebar): the search takes its own full row, so the controls and the labelled 导入 sit
