@@ -1,10 +1,11 @@
-// 手机右侧面板：由「整屏盖住对话」改成可拖高度的底部抽屉。
+// 手机（以及竖着拿的平板）右侧面板：由「整屏盖住对话」改成可拖高度的底部抽屉。
 // - 宿主在窄于 768px 时把右栏自动铺满全屏（data-sidebar-right-panel="fullscreen"），打开后看不到对话。
 //   窄屏下由 tavern.css 把它改成靠底的抽屉，这里给它补一条顶部把手：手指拖到哪里就跟到哪里，
 //   松手吸附到三档高度之一；拖到最低会收起；双击把手回到默认高度。
 // - 高度按屏幕比例记在本设备 localStorage，下次打开沿用。
 // - 把手是面板自己的 ::before，不往宿主的界面树里插节点；键盘用 Alt+↑/↓ 换档（焦点在抽屉里时）。
 // - 桌面宽度不受影响（宿主自己的拖宽、分栏、全屏照旧）。
+const TAVERN_SHEET_QUERY = "(max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (orientation: portrait)";
 const TAVERN_SHEET_STORAGE_KEY = "dsh-tavern:sheet-height";
 const TAVERN_SHEET_SNAPS = Object.freeze([0.34, 0.6, 0.92]);
 const TAVERN_SHEET_DEFAULT = 0.6;
@@ -56,7 +57,7 @@ function installTavernSheet(ctx) {
 	function handleTarget(event) {
 		const target = event.target;
 		if (!target || target.nodeType !== 1 || typeof target.matches !== "function") return null;
-		return target.matches('[data-sidebar-right-panel="fullscreen"]') && window.matchMedia("(max-width: 767px)").matches ? target : null;
+		return target.matches('[data-sidebar-right-panel="fullscreen"]') && window.matchMedia(TAVERN_SHEET_QUERY).matches ? target : null;
 	}
 	let drag = null;
 	function onPointerDown(event) {
@@ -93,7 +94,7 @@ function installTavernSheet(ctx) {
 		if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
 		const target = event.target;
 		if (!target || target.nodeType !== 1 || typeof target.closest !== "function" || !target.closest('[data-sidebar-right-panel="fullscreen"]')) return;
-		if (!window.matchMedia("(max-width: 767px)").matches) return;
+		if (!window.matchMedia(TAVERN_SHEET_QUERY).matches) return;
 		event.preventDefault();
 		const index = TAVERN_SHEET_SNAPS.indexOf(ratio);
 		if (event.key === "ArrowUp") settle(TAVERN_SHEET_SNAPS[Math.min(TAVERN_SHEET_SNAPS.length - 1, index + 1)]);

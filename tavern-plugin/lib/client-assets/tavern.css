@@ -8624,7 +8624,8 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
    viewport-pinned 的规则（上文）用 --dsh-ui-sheet-top / --dsh-ui-sheet-height 取位置和高度；这里只在面板上定义它们：
    顶边 = 可视视口底边 - 抽屉高度，键盘弹出时抽屉跟着可视视口走。没有 pinned 时用普通 top/height。
    顶部把手是面板自己的 ::before（只有它接收指针事件），高度由 features/layout-space.js 控制。 */
-@media (max-width: 767px) {
+/* 手机，以及竖着拿的平板（768–1023）：右面板选「全屏」时都做成底部抽屉 */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
   body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"] {
     --dsh-tavern-sheet-px: min(var(--dsh-tavern-sheet-h, 60dvh), calc(var(--dsh-shell-height, 100dvh) - 12px));
     --dsh-ui-sheet-top: calc(var(--dsh-vv-top, 0px) + var(--dsh-shell-height, 100dvh) - var(--dsh-tavern-sheet-px));
@@ -8729,3 +8730,11 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
   color: var(--dsw-alias-label-secondary, inherit);
 }
 .dsh-tavern-story-row-action:hover, .fork-receipt-icon:hover, .fork-turn-more:hover { color: var(--dsw-alias-label-primary, inherit); background: var(--dsw-alias-interactive-bg-hover); border-radius: 8px; }
+
+/* 竖屏平板：右面板以抽屉呈现时，宿主仍给它留着一整列（内联 grid-template-columns），聊天被挤在左边。
+   抽屉是悬浮的，不需要这一列，所以把它收成 0；左栏那一列沿用它自己的宽度。内联样式只能用 !important 盖过。 */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  [data-rightbar-fullscreen] {
+    grid-template-columns: auto minmax(0, 1fr) 0px !important;
+  }
+}
