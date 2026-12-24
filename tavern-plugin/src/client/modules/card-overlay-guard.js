@@ -6,6 +6,28 @@
 // leaves it, shown again on return, and removed when its resources are released.
 // The conversation is guessed from the open one, so a popup that a background frame
 // raises later is filed under whichever conversation is open then.
+// Each card frame's inline scripts get their own `//# sourceURL=dsh-card-frame-N.js`, so a
+// call stack (also in timers and after await) names the frame that made the call. The
+// number maps to the conversation the frame belongs to. Scripts with a src, a non-classic
+// type, or a sourceURL of their own are left as they are.
+function tavernMarkCardFrameScripts(host, html, sessionId) {
+    const frames = host.__dshTavernCardFrames || (host.__dshTavernCardFrames = { next: 0, sessions: new Map() });
+    const id = ++frames.next;
+    frames.sessions.set(id, sessionId);
+    const marked = String(html).replace(/(<script\b([^>]*)>)([\s\S]*?)(<\/script\s*>)/gi, function (all, open, attributes, code, close) {
+        if (/\bsrc\s*=/i.test(attributes) || /sourceURL=/.test(code)) return all;
+        const type = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attributes);
+        const kind = type ? String(type[1] ?? type[2] ?? type[3]).trim().toLowerCase() : "";
+        if (kind && !/^(?:text|application)\/(?:javascript|ecmascript)$/.test(kind)) return all;
+        if (!code.trim()) return all;
+        return open + code + "\n//# sourceURL=dsh-card-frame-" + id + ".js\n" + close;
+    });
+    return { id: id, html: marked };
+}
+function tavernForgetCardFrame(host, id) {
+    if (id && host.__dshTavernCardFrames) host.__dshTavernCardFrames.sessions.delete(id);
+}
+
 function createCardOverlayGuard(options) {
     const host = options.window, document = host.document, retention = options.retention;
     const body = document && document.body;
@@ -13,10 +35,18 @@ function createCardOverlayGuard(options) {
     if (!body) return { dispose: function () {} };
     const methods = ["appendChild", "append", "prepend", "insertBefore"];
     const natives = new Map();
-    function fromCardFrame() {
+    // Returns null (not from a card frame), "" (a card frame, owner unknown) or the
+    // conversation of the frame named in the stack.
+    function cardFrameSession() {
         const ErrorType = host.Error, limit = ErrorType.stackTraceLimit;
-        try { ErrorType.stackTraceLimit = 60; return /about:srcdoc/.test(String(new ErrorType().stack)); }
-        catch (_) { return false; }
+        try {
+            ErrorType.stackTraceLimit = 60;
+            const stack = String(new ErrorType().stack);
+            const named = /dsh-card-frame-(\d+)\.js/.exec(stack);
+            if (named) return host.__dshTavernCardFrames?.sessions.get(Number(named[1])) || "";
+            return /about:srcdoc/.test(stack) ? "" : null;
+        }
+        catch (_) { return null; }
         finally { ErrorType.stackTraceLimit = limit; }
     }
     function selectedSession() { return String(host.__dshTavernSelectedSessionId || ""); }
@@ -25,8 +55,13 @@ function createCardOverlayGuard(options) {
         for (let current = node; current; current = current.parentNode) if (owners && owners.has(current)) return true;
         return false;
     }
+    // Nodes the app itself marks (virtual ST DOM, parking, text colors...) are never a card's popup.
+    function appMarked(node) {
+        for (const name of node.getAttributeNames()) if (name.startsWith("data-dsh") || name.startsWith("data-tavern")) return true;
+        return false;
+    }
     function claim(sessionId, node) {
-        if (!sessionId || !node || node.nodeType !== 1 || owned(node)) return;
+        if (!sessionId || !node || node.nodeType !== 1 || owned(node) || appMarked(node)) return;
         let nodes = claimed.get(sessionId);
         if (!nodes) {
             nodes = new Map(); claimed.set(sessionId, nodes);
@@ -67,9 +102,12 @@ function createCardOverlayGuard(options) {
         Object.defineProperty(body, name, { configurable: true, writable: true, value: function () {
             const before = new Set(this.childNodes);
             const result = native.apply(this, arguments);
-            if (fromCardFrame()) {
-                const sessionId = selectedSession();
+            const owner = cardFrameSession();
+            if (owner !== null) {
+                const sessionId = owner || selectedSession();
                 for (const node of Array.from(this.childNodes)) if (!before.has(node)) claim(sessionId, node);
+                // A background conversation's frame raised it: keep it off the open one.
+                if (sessionId !== selectedSession() && claimed.has(sessionId)) hide(claimed.get(sessionId));
             }
             return result;
         } });

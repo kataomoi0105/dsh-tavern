@@ -61,6 +61,7 @@ function createRetainedTavernFrames(options) {
         Object.defineProperty(frame, "remove", { configurable: true, value: function () {} });
     }
     function removeFrameElement(frame) {
+        tavernForgetCardFrame(host, frame.__dshCardFrameId);
         host.Element.prototype.remove.call(frame);
     }
     // A reloaded status panel keeps its old document alive, hidden and earlier in
@@ -117,8 +118,9 @@ function createRetainedTavernFrames(options) {
         if (record.unpin) record.unpin();
         if (record.unzoom) record.unzoom();
         for (const item of record.frames.values()) item.descriptor.ref(null);
+        const frames = Array.from(record.frames.values());
         record.frames.clear();
-        if (!(replaced && retire(record))) record.node.remove();
+        if (!(replaced && retire(record))) { record.node.remove(); for (const item of frames) tavernForgetCardFrame(host, item.node.__dshCardFrameId); }
         if (!records.size && parking) { parking.remove(); parking = null; }
     }
     function paint(record, state) {
@@ -138,7 +140,9 @@ function createRetainedTavernFrames(options) {
                 const trusted = descriptor.trustedCardMode !== false;
                 frame.referrerPolicy = trusted ? "strict-origin-when-cross-origin" : "no-referrer";
                 if (!trusted) frame.setAttribute("sandbox", "allow-scripts");
-                frame.srcdoc = descriptor.html;
+                const marked = trusted ? tavernMarkCardFrameScripts(host, descriptor.html, record.sessionId) : null;
+                frame.__dshCardFrameId = marked ? marked.id : 0;
+                frame.srcdoc = marked ? marked.html : descriptor.html;
                 if (retirements.has(record.key)) frame.addEventListener("load", function () { successorLoaded(record); }, { once: true });
                 if (!hidden) frame.addEventListener("load", function () {
                     if (record.ready || record.loadReadyTimer !== null) return;

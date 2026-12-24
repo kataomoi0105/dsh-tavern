@@ -53,7 +53,7 @@ export async function popupSwitchChecks({ page, step, output, report }) {
     await page.getByRole('dialog', { name: '选择人物卡开始游玩' }).waitFor({ state: 'hidden' })
     await page.waitForTimeout(1500)
     await page.screenshot({ path: join(output, 'popup-2-after-switch.png') })
-    const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-dsh-card-popup-hidden]')].map(node => node.id || node.className || node.localName))
+    const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-dsh-card-popup-hidden]')].map(node => node.id || node.outerHTML.slice(0, 300)))
     assert.deepEqual(hidden, ['e2e-card-popup'], '只有卡片弹窗可以被隐藏：' + JSON.stringify(hidden))
     report.popupVisibleAfterSwitch = await visible()
     assert.equal(report.popupVisibleAfterSwitch, false, '切换后 A 的弹窗仍然留在屏幕上')
@@ -62,6 +62,18 @@ export async function popupSwitchChecks({ page, step, output, report }) {
 
 export async function popupReturnChecks({ page, step, output }) {
   const popup = page.locator('#e2e-card-popup')
+  const late = page.locator('#e2e-late-popup')
+  await step('后台的 A 稍后才弹窗，不会盖在当前这局上', async () => {
+    // Card A's frame is parked while B is open; its script raises a popup now.
+    let raised = false
+    for (const frame of page.frames()) {
+      if (frame === page.mainFrame() || frame.isDetached()) continue
+      if (await frame.evaluate(() => typeof window.__lateRaise === 'function').catch(() => false)) { await frame.evaluate(() => window.__lateRaise()); raised = true; break }
+    }
+    assert.equal(raised, true, '没有找到 A 的卡片 iframe')
+    await page.waitForTimeout(500)
+    assert.equal(await late.count() > 0 && await late.first().isVisible(), false, 'A 的迟到弹窗盖在了当前这局上')
+  })
   await step('回到 A 后弹窗恢复', async () => {
     const rows = page.locator('.dsh-tavern-side-row-name')
     if (process.env.TAVERN_E2E_PHONE === '1' && !await rows.last().isVisible()) { await page.mouse.click(24, 22); await page.waitForTimeout(600) }
@@ -69,5 +81,6 @@ export async function popupReturnChecks({ page, step, output }) {
     await page.waitForTimeout(1500)
     await page.screenshot({ path: join(output, 'popup-3-back-to-a.png') })
     assert.equal(await popup.count() > 0 && await popup.first().isVisible(), true, '回到 A 后弹窗没有恢复')
+    assert.equal(await late.count() > 0 && await late.first().isVisible(), true, '回到 A 后迟到的弹窗没有恢复')
   })
 }
