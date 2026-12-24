@@ -35,6 +35,54 @@ export async function uiTour({ page, output, step }) {
     await page.locator('.dsh-tavern-start .dsh-tavern-start-card').filter({ hasText: new RegExp('^\\s*' + title + '\\s*$') }).filter({ visible: true }).first().click({ force: true })
   }
 
+  if (process.env.UI_TOUR_PART === '3') {
+    await step('界面巡览：设置弹窗、舞台运行、素材包', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('settings-dialog', async () => {
+        await page.getByRole('button', { name: /^…?\s*设置$/ }).filter({ visible: true }).last().click({ force: true })
+        await page.getByText('意见反馈').first().waitFor({ timeout: 3000 })
+        await page.getByRole('menuitem', { name: '设置' }).first().click({ force: true }).catch(() => page.getByText('设置', { exact: true }).first().click({ force: true }))
+        await shoot('settings-open', '全局设置弹窗', { wait: 1500 })
+        const nav = await page.evaluate(() => { const d = document.querySelector('[role=dialog]'); return d ? [...d.querySelectorAll('button,[role=tab]')].map(b => b.textContent.trim()).filter(Boolean).slice(0, 60) : [] })
+        index.push({ name: 'settings-nav', labels: nav })
+        for (const [i, label] of nav.slice(0, 14).entries()) await attempt('settings-' + label, async () => {
+          await page.locator('[role=dialog]').getByText(label, { exact: true }).first().click({ force: true, timeout: 2000 }); await shoot('settings-' + String(i + 1).padStart(2, '0') + '-' + slug(label), '设置 › ' + label)
+        })
+        await page.keyboard.press('Escape')
+      })
+      await attempt('stage-play', async () => {
+        await openTab('舞台设置')
+        const enable = page.getByRole('button', { name: '启用舞台（对话气泡）' })
+        if (await enable.isVisible().catch(() => false)) { await enable.click({ force: true }); await page.waitForTimeout(1500); await page.keyboard.press('Escape') }
+        await page.getByRole('button', { name: '舞台', exact: true }).filter({ visible: true }).first().click({ force: true })
+        await shoot('stage-play', '点聊天区顶部「舞台」后的游玩舞台', { wait: 2500 })
+        index.push({ name: 'buttons-stage-play', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim().slice(0, 30)).filter(Boolean)) })
+        for (const label of ['菜单', '设置', '回想']) await attempt('stage-play-' + label, async () => {
+          await page.getByRole('button', { name: new RegExp(label) }).filter({ visible: true }).first().click({ force: true }); await shoot('stage-play-' + label, '舞台 › ' + label)
+        })
+        await page.keyboard.press('Escape')
+      })
+      await attempt('pack-modal', async () => {
+        await page.setViewportSize({ width: 1600, height: 1000 })
+        await openTab('舞台设置')
+        await page.locator('section, div').filter({ hasText: /^素材包/ }).getByRole('button', { name: '管理' }).first().click({ force: true })
+        await shoot('pack-manage-modal', '素材包 › 管理', { wait: 1500 })
+        const kinds = await page.evaluate(() => [...document.querySelectorAll('[role=dialog] [role=tab], [role=dialog] button')].map(b => b.textContent.trim()).filter(Boolean).slice(0, 60))
+        index.push({ name: 'pack-modal-buttons', labels: kinds })
+      })
+      await attempt('card-detail-ext', async () => {
+        await openTab('人物卡库')
+        await page.locator('.dsh-tavern-card-grid-open').first().click({ force: true })
+        await page.getByText('扩展内容', { exact: false }).first().click({ force: true }); await page.waitForTimeout(500)
+        await page.locator('.fork-tab-scroll, [class*=scroll]').first().evaluate(el => el.scrollTo(0, 99999)).catch(() => {})
+        await shoot('card-detail-ext', '人物卡详情 › 扩展内容（展开）')
+        index.push({ name: 'buttons-card-detail', labels: await page.locator('button:visible').evaluateAll(list => list.map(b => (b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent || '').trim().slice(0, 30)).filter(Boolean)) })
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
   if (process.env.UI_TOUR_PART === '2') {
     await step('界面巡览：详情页与手机抽屉', async () => {
       await page.setViewportSize({ width: 1600, height: 1000 })
