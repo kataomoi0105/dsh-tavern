@@ -295,6 +295,7 @@ try {
       extensions: { mvu: {}, ...(stageUserSwitch ? { dsh_tavern: { schemaVersion: 1, assetBindings: { boundPackIds: [] }, stage: { enabled: true } } } : {}),
         ...(helperApiScenario ? { TavernHelper_scripts: [{ type: 'script', value: { id: 'e2e-helper-api', name: 'E2E 助手接口', enabled: true, content: helperApiScript } }] } : {}), regex_scripts: [{ id: 'e2e-status', scriptName: '金币状态', findRegex: '<StatusPlaceHolderImpl/>',
         replaceString: '```html\n' + (process.env.PERF_HEAVY_CARD ? heavyStatus : status) + '\n```', placement: [2], markdownOnly: true, disabled: false }, ...(displayScenario ? displayRegressionRules() : []),
+        ...(process.env.PERF_CARD_EVERY_FLOOR ? [{ id: 'e2e-perf-floor', scriptName: '每层卡片', findRegex: '/你获得了十枚金币。/g', replaceString: '你获得了十枚金币。\n```html\n' + heavyStatus.replace('i<240','i<' + (process.env.PERF_ROWS || 100)).replace('<div id="e2e-gold">','<div id="e2e-gold-f">').replace('getElementById("e2e-gold")','getElementById("e2e-gold-f")') + '\n```', placement: [2], markdownOnly: true, disabled: false }] : []),
         // A permanent player-input rule: the saved input differs from what was typed.
         ...(process.argv.includes('--regen-template') ? [{ id: 'e2e-input-rule', scriptName: '整理输入', findRegex: '/ZZ(\\d)/g', replaceString: '〔$1〕', placement: [1], disabled: false }] : [])] }
     } }))
