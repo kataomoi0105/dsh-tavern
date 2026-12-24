@@ -324,7 +324,7 @@
             };
             const headerSummary = (config.display === "icon" ? (globalThis.__dshTavernT?.("settings.947da5df") ?? "只显示图标") : (globalThis.__dshTavernT?.("settings.ec59a07e") ?? "图标 + 文字")) + " · " + items.length + (globalThis.__dshTavernT?.("settings.266ea303") ?? " 个按钮 · ") + tavernViewTabItems(preferences && preferences.viewTabs).length + (globalThis.__dshTavernT?.("settings.679e76ba") ?? " 个标签");
             const heading = h("strong", { className: "dsh-tavern-settings-title", key: "title" }, (globalThis.__dshTavernT?.("settings.580feb37") ?? "自定义顶栏"));
-            return h(collapsible ? "details" : "section", { className: "dsh-tavern-settings-group dsh-tavern-header-settings-group" + (collapsible ? "" : " is-expanded") },
+            const group = h(collapsible ? "details" : "section", { className: "dsh-tavern-settings-group dsh-tavern-header-settings-group" + (collapsible ? "" : " is-expanded") },
                 collapsible ? h("summary", { className: "dsh-tavern-header-summary" },
                     heading,
                     h("span", { className: "dsh-tavern-header-summary-meta" }, headerSummary),
@@ -368,8 +368,8 @@
                     h("p", { className: "dsh-tavern-settings-desc" }, (globalThis.__dshTavernT?.("settings.eed5ac2b") ?? "手机和窄窗口上统一只显示图标；放不下的页面会收进顶栏末尾的「⋯」菜单。酒馆状态和导出不会收起。")),
                     h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: function () { void save({ display: TAVERN_HEADER_DEFAULT.display, items: [...TAVERN_HEADER_DEFAULT.items] }); } }, (globalThis.__dshTavernT?.("common.a191935b") ?? "恢复默认"))),
                 notice ? h("p", { className: "dsh-tavern-settings-desc", role: "status" }, notice) : null,
-                h(TavernViewTabsSettings),
-                h(TavernLayoutSettings));
+                h(TavernViewTabsSettings));
+            return h(React.Fragment, null, group, h(TavernLayoutSettings));
         }
 
         function useCandidatePreferences() {
