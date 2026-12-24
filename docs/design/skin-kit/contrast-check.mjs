@@ -1,7 +1,7 @@
 // 用法: node contrast-check.mjs <demo 地址或 file://路径> [--min 4.5]
 // 对每个皮肤(明/暗)切换后,检查页面上所有可见文字的对比度;壁纸示意层按最坏处(最亮/最暗)再算一次。
 // demo 需暴露 window.__dskSet({fam,mode,wp,protect}) 用来切换(见 README)。没有就只检查当前状态。
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
 const url = process.argv[2], min = Number(process.argv[process.argv.indexOf('--min') + 1]) || 4.5;
 if (!url) { console.error('缺少地址'); process.exit(2); }
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } });
