@@ -144,3 +144,8 @@ body:not(.demo-after) .demo-tabroot{padding:6px 16px}
 .demo-tile i{width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc,var(--demo-acc)) 14%,transparent);color:var(--tc,var(--demo-acc))}
 @media(max-width:1023px){.demo-bar-sp{flex:1}}
 body.demo-after .dsh-tavern-settings-copy{min-width:6em;flex:0 0 auto}
+/* cards tab (after) phone overflow */
+body.demo-after .dc-bar-row{flex-wrap:wrap;max-width:100%;min-width:0;box-sizing:border-box}
+body.demo-after .dc-bar-row .dc-search{flex:1 1 180px}
+body.demo-after .dc-search input.dsh-tavern-card-search-input{border:0!important;box-shadow:none!important;background:transparent!important;width:auto;flex:1;min-width:0;padding:0}
+body.demo-after .dc-chips{max-width:100%;min-width:0}
