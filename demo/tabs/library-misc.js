@@ -26,8 +26,10 @@
 .lm-mi{min-height:36px}
 button.dsh-tavern-rx-switch{min-height:0}
 body:not(.demo-after) .demo-tabroot .dsh-tavern-status-head{flex-wrap:wrap;gap:6px 8px}
+body:not(.demo-after) .demo-tabroot[data-demo-tab=regex-library] .dsh-tavern-status-head,body:not(.demo-after) .demo-tabroot[data-demo-tab=guide-library] .dsh-tavern-status-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
 body:not(.demo-after) .demo-tabroot .dsh-tavern-status-title{white-space:nowrap}
-body:not(.demo-after) .dsh-tavern-guide-actions,body:not(.demo-after) .dsh-tavern-guide-heading{flex-wrap:wrap;gap:6px}
+body:not(.demo-after) .dsh-tavern-guide-actions,body:not(.demo-after) .dsh-tavern-guide-heading{flex-wrap:wrap;gap:8px 6px}
+body:not(.demo-after) .dsh-tavern-guide-actions button{height:auto!important;min-height:30px!important;padding:5px 12px!important;line-height:1.3;white-space:nowrap;margin:0!important}
 body:not(.demo-after) .dsh-tavern-guide-actions .dsh-tavern-btn{white-space:nowrap}
 `);
 
@@ -347,6 +349,9 @@ body.demo-after .lmx .ap-popover .ap-menu-item.is-danger{color:var(--fork-danger
         h('p', 'dsh-tavern-rx-footer', null, '预设/人物卡的正则来自本局快照；开关只影响本局，要修改来源文件请到预设编辑器或人物卡工作台。'))));
   }
   DemoTabs.css(`
+.dsh-tavern-rx-editor,.dsh-tavern-rx-field{min-width:0;max-width:100%;box-sizing:border-box}
+.dsh-tavern-rx-editor input,.dsh-tavern-rx-editor textarea,.dsh-tavern-rx-editor select{max-width:100%;min-width:0;box-sizing:border-box}
+.dsh-tavern-rx-code{white-space:pre-wrap;word-break:break-all;max-width:100%;box-sizing:border-box}
 .demo-sw-rx{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--fork-ink-3);background:transparent;padding:0;min-height:0!important;cursor:pointer}
 .demo-sw-rx[aria-checked=true]{background:var(--fork-accent);border-color:var(--fork-accent)}
 button.dsh-tavern-rx-switch{position:relative;width:36px;height:22px;border-radius:11px;border:0;background:var(--fork-hover);padding:0;flex:none;cursor:pointer}

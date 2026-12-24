@@ -277,14 +277,24 @@
 
   window.DemoTabs.css(`
 .dm-select { min-height: 32px; max-width: 100%; border: 1px solid var(--dsw-alias-border-l2, var(--dsh-ui-border)); border-radius: 6px; background: var(--dsw-specific-input-major, var(--dsh-ui-surface-lowest)); color: var(--dsw-alias-label-primary, var(--dsh-ui-text)); font: inherit; padding: 4px 8px; }
+.demo-tabroot .dsh-tavern-prompt-head .dm-chip { display: inline-flex; align-items: center; height: auto; min-height: 0; line-height: 1.5; padding: 2px 10px; flex: none; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-system-prompt-row > summary.dsh-tavern-prompt-head { display: flex; align-items: center; gap: 10px; }
+.dm-default-row .dm-select { flex: 1 1 120px; min-width: 100px; }
 .dm-chip { align-self: center; justify-self: end; white-space: nowrap; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--dsh-ui-accent-soft); color: var(--dsh-ui-accent); }
 .dsh-tavern-preset-hub-body .dm-select { width: 100%; }
 .dsh-tavern-preset-selector-controls .dm-select { flex: 1 1 120px; min-width: 0; }
 body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar, body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar .dsh-tavern-btn { flex-wrap: wrap; white-space: nowrap; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-system-prompt-row .dsh-tavern-prompt-head { flex-wrap: wrap; row-gap: 6px; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-system-prompt-row .dsh-tavern-prompt-title { flex: 1 1 140px; min-width: 120px; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-row > * { position: static; min-width: 0; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-row-actions { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; max-width: 100%; position: static; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-selector, body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-selector-controls { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+body:not(.demo-after) .demo-tabroot .dsh-tavern-preset-selector-controls { flex: 1 1 100%; }
 body:not(.demo-after) .demo-tabroot .dsh-tavern-prompt-set-bar .dm-select { flex: 1 1 100%; min-width: 0; }
 `);
   window.DemoTabs.afterCss(`
-body.demo-after .dm-hubcards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+body.demo-after .dm-hubcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; margin: 12px 0; }
 body.demo-after .dm-hubcard { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--dsh-ui-border); border-radius: 10px; background: var(--dsh-ui-surface-lowest); color: var(--dsh-ui-text); font: inherit; text-align: left; cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
 body.demo-after .dm-hubcard small { color: var(--dsh-ui-text-secondary); font-size: 11px; }
 body.demo-after .dm-hubcard b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -300,12 +310,15 @@ body.demo-after .dsh-tavern-preset-row { display: flex; flex-direction: column; 
 body.demo-after .dsh-tavern-preset-row-head, body.demo-after .dsh-tavern-preset-row-main { position: static; width: 100%; text-align: left; }
 body.demo-after .dsh-tavern-preset-row-main { display: flex; flex-direction: column; gap: 2px; min-height: 44px; background: none; border: 0; color: var(--dsh-ui-text); font: inherit; padding: 0; }
 body.demo-after .dsh-tavern-preset-row-main span { color: var(--dsh-ui-text-secondary); font-size: 12px; }
+body.demo-after .demo-tabroot .dsh-tavern-prompt-head .dm-chip { display: inline-flex; align-items: center; align-self: center; height: auto; min-height: 0; line-height: 1.5; padding: 2px 10px; border-radius: 999px; }
 body.demo-after .dm-chip, body.demo-after .dm-seg-n, body.demo-after .dm-kind { color: var(--dsh-ui-text); }
 body.demo-after .dsh-tavern-preset-row-actions { flex-wrap: wrap; gap: 8px; }
 body.demo-after .dsh-tavern-prompt-editor textarea, body.demo-after .dsh-tavern-prompt-editor input, body.demo-after .dsh-tavern-prompt-editor select { font-size: 16px; }
 body.demo-after .dsh-tavern-prompt-state.is-toggle { min-height: 44px; min-width: 44px; }
 @media (pointer:coarse) { body.demo-after .demo-tabroot button.dsh-tavern-prompt-state.is-toggle::after { top: 50%; left: 7px; width: 16px; height: 16px; transform: translateY(-50%); } body.demo-after .demo-tabroot button.dsh-tavern-prompt-state.is-toggle.on::after { transform: translate(16px, -50%); } }
 body.demo-after .dm-default-row, body.demo-after .dsh-tavern-preset-selector-controls { flex-wrap: wrap; gap: 8px; }
+body.demo-after .dsh-tavern-preset-selector { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+body.demo-after .dsh-tavern-preset-selector-controls { flex: 1 1 100%; min-width: 0; }
 body.demo-after .dsh-tavern-preset-phase { border-radius: 14px; }
 body.demo-after .dsh-tavern-prompt-set-bar { flex-wrap: wrap; gap: 8px; }
 body.demo-after .dsh-tavern-prompt-set-bar .dm-select { flex: 1 1 100%; }

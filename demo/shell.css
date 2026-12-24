@@ -176,3 +176,4 @@ html[data-dsh-color-scheme=dark] .demo-seg button.on,html[data-dsh-color-scheme=
 .demo-tabs.of-r{-webkit-mask-image:linear-gradient(to left,transparent,#000 28px);mask-image:linear-gradient(to left,transparent,#000 28px)}
 .demo-tabs.of-l.of-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
 @media (pointer:coarse){body.demo-after .demo-left button.demo-drawer-close{position:absolute}body.demo-after .demo-left button.demo-drawer-close::after{display:none}}
+.demo-ovf[hidden]{display:none}

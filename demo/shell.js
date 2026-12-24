@@ -113,7 +113,7 @@
     const tabs = h('div', 'demo-tabs', { role: 'tablist' }), panel = h('div', 'demo-panel');
     const bar = h('div', 'demo-tabbar');
     right.append(handle, bar, panel);
-    function fade() { const e = 2; tabs.classList.toggle('of-l', tabs.scrollLeft > e); tabs.classList.toggle('of-r', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - e); }
+    function fade() { const e = 2; tabs.classList.toggle('of-l', tabs.scrollLeft > e); tabs.classList.toggle('of-r', tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - e); const ov = bar.querySelector('.demo-ovf'); if (ov) ov.hidden = tabs.scrollWidth <= tabs.clientWidth + e; }
     tabs.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade);
     tabs.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tabs.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
     function renderBar() {
@@ -127,8 +127,9 @@
       const full = h('button', 'demo-ib demo-btn-full', { title: '全屏', 'aria-label': '全屏', onclick: () => { shell.classList.toggle('r-full'); } }, sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'));
       const col = h('button', 'demo-ib', { title: '收起', 'aria-label': '收起', onclick: () => collapse() }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>'));
       const plus = h('button', 'demo-ib', { title: '打开标签', 'aria-label': '添加标签', onclick: (e) => after ? menu(e.currentTarget, TABS.filter(([id]) => !S.tabs.includes(id)).map(([id, t]) => ({ icon: icon(id, 15), label: t, na: !D.reg.tabs[id], run: () => openTab(id) }))) : openTab('start') }, sv('<path d="M12 5v14M5 12h14"/>', 16));
-      if (after) bar.append(tabs, plus, full, col);
-      else bar.append(tabs, plus, h('span', 'demo-bar-sp'),
+      const ovf = h('button', 'demo-ib demo-ovf', { hidden: true, title: '全部标签', 'aria-label': '全部标签', onclick: (e) => menu(e.currentTarget, S.tabs.map((id) => ({ icon: icon(id, 15), label: (id === S.active ? '✓ ' : '') + (TITLE[id] || id), run: () => { activate(id); const b = tabs.querySelector('[data-tab="' + id + '"]'); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' }); } }))) }, sv('<path d="M6 9l6 6 6-6"/>'));
+      if (after) bar.append(tabs, ovf, plus, full, col);
+      else bar.append(tabs, ovf, plus, h('span', 'demo-bar-sp'),
         h('button', 'demo-ib demo-btn-split', { title: '分屏', 'aria-label': '分屏', 'aria-pressed': String(!!S.split), onclick: () => { S.split = !S.split; if (S.split && S.tabs.length < 2) { S.split = false; ctx.toast('先再打开一个标签,才能分屏'); } show(); renderBar(); } }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/>')), full, col);
     }
     D.register({ id: 'start', title: '开始', render(root, c) {

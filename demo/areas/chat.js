@@ -168,6 +168,7 @@
 .dcs .dsh-script-reader-heading{display:block;font-weight:600;font-size:1.15em;margin:.6em 0}
 @media(max-width:767px){.dcb-head{padding:10px 12px 0}.dcb-tabs{padding:6px 12px 0}.dcb-floor,.dcb-msg{padding-left:0}.dcb-msg{padding-left:0}.dcb-comp textarea{font-size:16px}.dcb-usr{max-width:90%}}
 @media(max-width:767px){.dc-head{padding:10px 12px 0;gap:6px}.dc-title{max-width:none;flex:1 1 auto;min-width:3.5em}.dc-sp{display:none}.dcc-btn{padding:7px 10px}.dc-sub>button{padding:6px 2px}.dc-hide-m{display:none}.dc-col{padding:16px 12px 8px}.dc-tabs{padding:4px 12px 0;gap:16px;overflow-x:auto}.dc-comp textarea{font-size:16px}}
+@media(max-width:600px){.dcb-pw>.dcb-pop{left:auto;right:0;max-width:calc(100vw - 24px)}}
 .dcb-pw{position:relative;display:inline-flex}.dcb-pw>.dcb-pop{white-space:nowrap}.dcb-pw>button{display:inline-flex;align-items:center;gap:6px;background:${V('bg-base','#fff')};border:1px solid ${V('border-l2','#ddd')};border-radius:6px;padding:5px 10px;font-size:12px}
 .dcb-tools>button,.dcb-pills button{white-space:nowrap;flex:none}.dcb-tools{min-width:0}.dcb-tools>.dc-sp{min-width:0}
 @media(max-width:420px){.dcb-tools>button{padding:4px 6px;font-size:12px}.dcb-tools{gap:4px}}

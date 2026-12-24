@@ -270,10 +270,13 @@
           h('button', 'dsh-wbb-nudge', { type: 'button', title: '去原书编辑', 'aria-label': '去原书编辑', onclick: () => openBook(ctx, st, x.b.id, x.e.id) }, ico('edit'))))) : h('li', 'dsh-wbb-empty', null, key === 'prefix' ? '将非动态条目拖到这里，放入注入头部缓存' : '将条目拖到这里，改为每轮贴近最新消息注入')));
     };
     const bar = h('div', 'dsh-wbb-summary', { role: 'img', 'aria-label': '常驻条目占比总览' }, h('div', 'wbx-bar', null, items.map((x, i) => h('i', 'wbx-seg c' + (i % 6), { title: x.e.comment + ' · ' + tokens(x.e), style: { flexGrow: tokens(x.e) } }))));
-    root.append(h('div', 'fork-tab-scroll dsh-wbb-modal' + (after ? ' wbx-layout' : ''), null, h('div', 'ap-ui', null,
+    const lay = h('div', 'fork-tab-scroll dsh-wbb-modal' + (after ? ' wbx-layout' : ''), null, h('div', 'ap-ui', null,
       h('header', 'dsh-wbd-head', null, h('div', 'dsh-card-title-row', null, iconBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'dsh-card-back'), h('h2', 'dsh-card-name', null, h('span', 'dsh-card-name-text', null, after ? '常驻排布' : '常驻排布 · 全局世界书')),
         popover(iconBtn('more', '更多操作', () => {}), (close) => [menuItem('刷新排布', () => { ctx.toast('已刷新排布'); ctx.rerender(); }, false, close)]))),
-      items.length ? [bar, h('div', 'dsh-wbb-board', null, col('prefix', cols.prefix), col('tail', cols.tail)), h('p', 'dsh-wbb-foot-note', null, after ? '' : '按住 ⠿ 拖动换位 · 点 👁 速览全文')] : h('p', 'dsh-wbb-zero', null, '当前生效的世界书里没有常驻条目。'))));
+      items.length ? [bar, h('div', 'dsh-wbb-board', null, col('prefix', cols.prefix), col('tail', cols.tail)), h('p', 'dsh-wbb-foot-note', null, after ? '' : '按住 ⠿ 拖动换位 · 点 👁 速览全文')] : h('p', 'dsh-wbb-zero', null, '当前生效的世界书里没有常驻条目。')));
+    root.append(lay);
+    const fitNarrow = () => lay.classList.toggle('is-narrow', lay.clientWidth > 0 && lay.clientWidth < 600);
+    fitNarrow(); if (window.ResizeObserver) new ResizeObserver(fitNarrow).observe(lay);
   }
 
   // ---------- batch modal ----------
@@ -472,6 +475,9 @@ body.demo-after .wbx-sub{font-size:13px;color:var(--fork-ink-2);margin-top:2px}
 body.demo-after .wbx-badge{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:12px;background:var(--fork-accent-soft);color:var(--fork-ink);font-weight:500}
 body.demo-after .wbx-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:12px;background:var(--fork-hover);border:1px solid var(--fork-hairline)}
 body.demo-after .wbx-seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--fork-ink-2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;transition:transform .12s var(--fork-ease)}
+body.demo-after .wbx-row{flex-wrap:wrap}
+body.demo-after .wbx-row>.wbx-seg{flex:1 1 150px;min-width:0}
+body.demo-after .wbx-seg button{white-space:nowrap}
 body.demo-after .wbx-seg button:active{transform:scale(.97)}
 body.demo-after .wbx-seg button[aria-pressed=true]{background:var(--fork-surface);color:var(--fork-ink);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
 body.demo-after .wbx-seg button .ap-glyph{width:16px;height:16px}
@@ -520,7 +526,7 @@ body.demo-after .wbx-bar .c5{background:color-mix(in srgb,var(--fork-ink-3) 60%,
 body.demo-after .wbx-lcols{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 
 body.demo-after .wbx-lrow{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;border-radius:10px;background:var(--fork-surface);border:1px solid var(--fork-hairline);color:var(--fork-ink);min-height:56px}
-body.demo-after .wbx-lrow .wbx-en{flex:1 1 100%}body.demo-after .wbx-lrow{flex-wrap:wrap}@media(min-width:900px){body.demo-after .wbx-lrow .wbx-en{flex:1 1 0}}body.demo-after .wbx-lrow .wbx-ibtn:nth-of-type(1){margin-left:auto}
+body.demo-after .wbx-lrow .wbx-en{flex:1 1 0;min-width:0}body.demo-after .wbx.is-narrow .wbx-lrow .wbx-en{flex:1 1 100%}body.demo-after .wbx-lrow{flex-wrap:wrap}body.demo-after .wbx-lrow .wbx-ibtn:nth-of-type(1){margin-left:auto}
 body.demo-after .wbx-ibtn{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:transparent;color:var(--fork-ink-2);display:grid;place-items:center;cursor:pointer}
 body.demo-after .wbx-ibtn:disabled{opacity:.3}
 body.demo-after .wbx-ibtn:active{transform:scale(.95)}
@@ -631,12 +637,27 @@ body.demo-after .wbx .ap-popover .ap-menu-item.is-danger{color:var(--fork-danger
           h('button', 'wbx-ibtn', { type: 'button', 'aria-label': key === 'prefix' ? '移至尾部' : '移入头部', disabled: (x.e.dynamic && key === 'tail') || null, onclick: () => move(x, key === 'prefix' ? 'tail' : 'prefix') }, ico('swap')),
           h('button', 'wbx-ibtn', { type: 'button', 'aria-label': '去原书编辑', onclick: () => openBook(ctx, st, x.b.id, x.e.id) }, ico('edit')))) : h('div', 'wbx-empty', null, '空')));
     };
-    root.append(h('div', 'wbx', null, h('div', 'wbx-sticky', null, wbxBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'ghost'), h('h2', null, null, '常驻排布')),
-      items.length ? [h('div', 'wbx-bar', { role: 'img', 'aria-label': '常驻条目占比' }, items.map((x, i) => h('i', 'wbx-seg c' + (i % 6), { title: x.e.comment, style: { flexGrow: tokens(x.e), background: '' } }))), h('div', 'wbx-lcols', null, col('prefix', cols.prefix), col('tail', cols.tail))] : h('div', 'wbx-empty', null, '当前生效的世界书里没有常驻条目。')));
+    const wbxEl = h('div', 'wbx', null, h('div', 'wbx-sticky', null, wbxBtn('back', '返回世界书库', () => { st.view = 'list'; ctx.rerender(); }, 'ghost'), h('h2', null, null, '常驻排布')),
+      items.length ? [h('div', 'wbx-bar', { role: 'img', 'aria-label': '常驻条目占比' }, items.map((x, i) => h('i', 'wbx-seg c' + (i % 6), { title: x.e.comment, style: { flexGrow: tokens(x.e), background: '' } }))), h('div', 'wbx-lcols', null, col('prefix', cols.prefix), col('tail', cols.tail))] : h('div', 'wbx-empty', null, '当前生效的世界书里没有常驻条目。'));
+    root.append(wbxEl);
+    const fitN = () => wbxEl.classList.toggle('is-narrow', wbxEl.clientWidth > 0 && wbxEl.clientWidth < 600);
+    fitN(); if (window.ResizeObserver) new ResizeObserver(fitN).observe(wbxEl);
   }
 
   DemoTabs.css(`
 .dsh-wbb-board{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.dsh-wbb-modal.is-narrow .dsh-wbb-board{grid-template-columns:1fr}
+.dsh-wbb-modal.is-narrow .dsh-wbb-row{flex-wrap:wrap;row-gap:4px}
+.dsh-wbb-modal.is-narrow .dsh-wbb-main{flex:1 1 140px}
+.dsh-wbb-modal.is-narrow .dsh-wbb-nudges{margin-left:24px;flex-wrap:wrap}
+.dsh-wbb-shuttle-btn{white-space:nowrap}
+.dsh-wbb-nudges{gap:6px!important}
+.dsh-wbb-modal .dsh-wbb-nudges .dsh-wbb-shuttle-btn{width:auto;min-height:26px;padding:2px 8px;gap:4px;display:inline-flex;align-items:center;flex:none}
+.dsh-wbb-modal .dsh-wbb-nudges .dsh-wbb-nudge{flex:none}
+body.demo-after .dsh-wbb-modal.is-narrow .dsh-wbb-row{flex-wrap:wrap!important;row-gap:2px;padding-bottom:6px}
+body.demo-after .dsh-wbb-modal.is-narrow .dsh-wbb-main{flex:1 1 100%!important}
+body.demo-after .dsh-wbb-modal.is-narrow .dsh-wbb-grip{display:none}
+body.demo-after .dsh-wbb-modal.is-narrow .dsh-wbb-nudges{margin-left:0;width:100%;justify-content:space-between}
 @media(max-width:700px){.dsh-wbb-board{grid-template-columns:1fr}}
 .dsh-wbb-col{min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px 0}
 .dsh-wbb-col-title-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
