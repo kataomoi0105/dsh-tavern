@@ -8597,3 +8597,10 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 4%, var(--dsw-alias-bg-base, transparent));
 }
 .dsh-tavern-question.dsh-tavern-candidate-question .dsh-tavern-question-option:not(.selected):hover { background: var(--dsw-alias-interactive-bg-hover); }
+
+/* 回复下方的操作图标：对比度更高、间距均匀，手机上不依赖 hover。 */
+.dsh-tavern-story-row-actions { display: flex; align-items: center; gap: 6px; }
+.dsh-tavern-story-row-action, .fork-receipt-icon, .fork-turn-more, .dsh-tavern-choice-trigger.fork-turn-more {
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+.dsh-tavern-story-row-action:hover, .fork-receipt-icon:hover, .fork-turn-more:hover { color: var(--dsw-alias-label-primary, inherit); background: var(--dsw-alias-interactive-bg-hover); border-radius: 8px; }
