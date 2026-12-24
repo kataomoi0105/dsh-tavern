@@ -601,6 +601,15 @@ function Segmented(props) {
         options.map(([v, text, off, title, extra]) => h("button", { key: String(v), type: "button", role: "radio", "aria-checked": value === v, "aria-pressed": value === v,
             tabIndex: v === stop ? 0 : -1, disabled: p.disabled || off || undefined, title, ...extra, onClick: () => { if (value !== v) p.onChange(v); } }, text)));
 }
+// the one filter chip row with counts: `items` = [{key,label,count}], `value` the pressed key, `onChange(key)`, `label` the group's
+// aria-label. A group is dimmed (not hidden) when it is empty, so the counts always add up where the user looks.
+function FilterChips(props) {
+    const h = React.createElement, p = props || {};
+    return h("div", { className: "ap-chips" + (p.className ? " " + p.className : ""), role: "group", "aria-label": p.label },
+        (p.items || []).map(item => h("button", { key: item.key, type: "button", "aria-pressed": p.value === item.key,
+            className: "ap-chip" + (p.value === item.key ? " is-on" : "") + (item.count === 0 && p.value !== item.key ? " is-empty" : ""),
+            onClick: () => p.onChange(item.key) }, h("span", null, item.label), item.count === undefined ? null : h("b", { className: "ap-chip-count" }, item.count))));
+}
 // the one slider — a track (role=slider) with a fill and a thumb, the
 // reading beside it. <Slider value min max step label valueText output onChange onCommit reset skin className disabled>
 //   onChange(v) follows the drag and every key step (live preview / live setting); onCommit(v) once on release or per key

@@ -163,6 +163,7 @@
 
         // Runs the open 试运行 panel again a moment after its input, position, layer or regex changes, so the result is always the
         // current one without pressing 运行 (which stays). Nothing runs while the panel is folded; opening it runs it once.
+        const REGEX_LIVE_MAX_CHARS = 20000, REGEX_LIVE_SLOW_MS = 500;
         function RegexLiveRun(props) {
             const mark = React.useRef(null), run = React.useRef(props.run);
             run.current = props.run;
@@ -176,7 +177,7 @@
             React.useEffect(function () {
                 const details = mark.current && mark.current.closest("details");
                 if (!details || !details.open) return undefined;
-                const timer = setTimeout(function () { run.current(); }, 450);
+                const timer = setTimeout(function () { run.current(); }, 700);
                 return function () { clearTimeout(timer); };
             }, [props.signature]);
             return React.createElement("span", { ref: mark, hidden: true });
@@ -489,14 +490,24 @@
             }
 
             // `quiet` (the live re-run): the page is not locked, so typing in the sample is never interrupted.
+            // The live re-run never overlaps itself, skips a long sample, and stops for good (until 运行 is pressed) once a
+            // run was slow: the server applies a pattern in one go and cannot be interrupted, so a slow pattern must not be repeated while typing.
+            const liveGuard = React.useRef({ flying: false, paused: false });
             async function runPreview(scripts, state, options, done, quiet) {
+                const guard = liveGuard.current, text = state.input ?? REGEX_SAMPLE;
+                if (quiet && (guard.flying || guard.paused || String(text).length > REGEX_LIVE_MAX_CHARS)) return;
                 if (!quiet) setBusy(true);
                 setError("");
+                guard.flying = true;
+                const started = Date.now();
                 try {
-                    const result = await rpc("previewRegexScripts", { text: state.input ?? REGEX_SAMPLE, scripts, ...options }, sessionId);
+                    const result = await rpc("previewRegexScripts", { text, scripts, ...options }, sessionId);
+                    const slow = Date.now() - started > REGEX_LIVE_SLOW_MS;
+                    if (quiet && slow && !guard.paused) { guard.paused = true; setNotice((globalThis.__dshTavernT?.("regexLibrary.liveSlow") ?? "这次试运行较慢，已暂停自动重跑。改完后请按「运行」。")); }
+                    else if (!quiet) guard.paused = slow ? guard.paused : false;
                     done(result);
                 } catch (err) { setError(String(err && err.message || err)); }
-                finally { if (!quiet) setBusy(false); }
+                finally { guard.flying = false; if (!quiet) setBusy(false); }
             }
 
             function enabledScripts() {

@@ -8585,3 +8585,4 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 /* 正则库: the 试运行 headings wrap their hint instead of being cut off on a phone; 作用层 is one segmented choice. */
 .dsh-tavern-rx-chain > summary, .dsh-tavern-rx-test > summary, .dsh-tavern-rx-advanced > summary { flex-wrap: wrap; row-gap: 2px; }
 .dsh-tavern-rx-chain > summary .dsh-tavern-rx-hint, .dsh-tavern-rx-test > summary .dsh-tavern-rx-hint, .dsh-tavern-rx-advanced > summary .dsh-tavern-rx-hint { min-width: 0; white-space: normal; }
+@media (pointer: coarse) { .ap-ui .ap-segmented button { height: 44px; } }

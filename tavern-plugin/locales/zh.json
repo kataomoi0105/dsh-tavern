@@ -7133,6 +7133,7 @@
   "regexLibrary.fb0bf51c": "地点：灯塔二层",
   "regexLibrary.fc4d086a": "本局覆盖已生效",
   "regexLibrary.ff3759b2": "人物卡文件",
+  "regexLibrary.liveSlow": "这次试运行较慢，已暂停自动重跑。改完后请按「运行」。",
   "regexLibrary.previewChar": "角色名",
   "regexLibrary.previewDepth": "试运行深度",
   "regexLibrary.previewHint": "名字留空时使用本局设定。临时输入仅用于试运行，不会保存。",

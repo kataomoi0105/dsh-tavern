@@ -819,12 +819,6 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
         h('span',null,stateLabel(scope,s)))),
       busy&&h(Spinner,{key:'busy'}));
   }
-  // Filter chips that carry their count: `items` = [{key,label,count}]; the chosen one is pressed; empty groups stay but are dimmed.
-  function FilterChips({items,value,onChange,label}) {
-    return h('div',{className:'ap-chips',role:'group','aria-label':label},
-      items.map(item=>h('button',{key:item.key,type:'button',className:'ap-chip'+(value===item.key?' is-on':'')+(item.count===0&&value!==item.key?' is-empty':''),'aria-pressed':value===item.key,
-          onClick:()=>onChange(item.key)},h('span',null,item.label),h('b',{className:'ap-chip-count'},item.count))));
-  }
   // One row everywhere. the title flexes and is followed directly by the
   // faces of the card's characters from this pack (1 whole, 2 with a hair gap, 3+ overlapping tighter the more there are,
   // at most PACK_FACES_MAX; only real pictures — a figure without one is named in the tooltip). 舞台设置's read-only rows
@@ -1758,7 +1752,7 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
     const take=next=>{({CandidateArt, CandidateImageView, FigureGenTab, GEN_ART_ROLE, GEN_CELL_WORDS, GEN_PROBLEMS, GEN_REASONS, GEN_REF_LIMIT, GenCellStatus, GenDialog, GenFaceCandidate, GenFaceMarks, GenGateNote, GenOutfitTool, GenRefChip, GenSheet, GenStageCandidate, GenStageWait, GenTileDecide, ManagedModSection, PackPreviews, StageAvatar, StageKindJump, genBasis, genCell, genFailText, genKey, genMenuKeys, genOutfitPlan, genOwnSprite, genPromptFor, genReadUpload, stageBytesText, stageFigure, stageFigureRows, stageKindPacks, stagePackBytes, stageSwitchTag, unbindPatch, useAssetGen, useElapsed, useGenNote, useManagedModControls, useStageWriter}=next);};
     // The exact names the stage pages reference from this factory (its declarations and parameters) and from the core client.
     const names={useFigureLook, GenLookFields, CastVoiceList, useReadingPointers, useSystemVoicePacks, VoicePicker, VoiceRowPlay, VoiceAddDialog, VoiceLangChip, VoiceOptionPick, VoiceLoading, VoiceLoadError, defaultCastVoices, voiceErrorText, CommitInput, useVoicePreview, useVoiceReadiness, useVoiceWriter, figureVoiceSpec, voiceSourceId, figureVoiceLanguage, sampleText, voiceServiceName, voiceLanguageName, primaryLanguage, openVoiceSettings, voiceSourceUnset, React, Actions, BustArt, Button, CAST_FACE, CardCover, CardImportSheet, CatAddTile, CatBand, CatSheet, CatSub, ConfirmDialog, askDelete, hiddenConfirms, ErrorBox, FigureCastFace, Glyph, Help, HintLine, IconButton, ImageFramer, KIND_ORDER, KindSortTools, LampMenu, Loading, MOD_GLYPHS, MenuItem, ModEntries, Modal, NewFigurePage, PackImageView, PackList, PackModal, PackRow, PackSearchBox, Popover, RevealImg, STAGE_NAMES, Silhouette, StageModPage, StageModSection, StageOpenings, StageSection, StageSetupWizard, SubpageHead, SwitchRow, Thumb, UploadButton, VOICE_PROVIDERS, catBusyLabel, cellMenuTrigger, clone, downloadPackMedia, emotionMapped, emotionState, errorText, figureAvatar, figureEditorEmotions, figureOutfitView, globalFirst, glyphs, h, holdMedia, keywordProblem, kindGlyphs, kinds, loadPackDetail, loadPackRows, newResourceKey, openingMenuFocus, openingMenuKeys, orderPacks, outfitEmotionRows, outfitHead, outfitImageId, packCount, packFilter, packRowClick, splitKeywords, spriteSlotTakesStill, stageMissing, stageSetupCardPack, stageSetupReady, standInValue, stateBust, subpageKeys, switchRowClick, useLoad, usePackScope, usePackSort, useStageFold, useStageSetupAutoOpen, useVoiceLoad, useVoiceRefresh, validDraft, voiceIssueText, voiceNeedle, voiceMatches,
-      EmptyState, DecisionModelField, InlineAdd, InlineField, InlineGrid, InlineRow, OverrideDot, ResetButton, ScopeSwitch, Segmented, Slider, Spinner, Switch, TextArea, browserSpeechVoiceList, directorCommands, playerErrorText, selectFigureAvatar, selectPackAvatar, GenStyleLine, genStyleFromText, CardGenStyleSection};
+      EmptyState, DecisionModelField, InlineAdd, InlineField, InlineGrid, InlineRow, OverrideDot, ResetButton, ScopeSwitch, Segmented, FilterChips, Slider, Spinner, Switch, TextArea, browserSpeechVoiceList, directorCommands, playerErrorText, selectFigureAvatar, selectPackAvatar, GenStyleLine, genStyleFromText, CardGenStyleSection};
     return {names, get views(){return views;}, bound:()=>views!==null,
       request(){if(views===null)demand?.();},
       onDemand(fn){demand=fn;if(views===null&&listeners.size)fn?.();return()=>{if(demand===fn)demand=null;};},
@@ -1786,7 +1780,7 @@ function createAssetPackUI(React, {DecisionModelField, VoicePicker, AvatarImage,
   // SwitchRow, Popover, MenuItem, HintLine, Glyph: the panel rows and menus 本局设置 shares (conversation-settings.js).
   // LampMenu, WindowedItems: the 世界书 page's entry lamps and its long entry lists.
   // ImageFramer: 人物卡库's 调整封面 (useTavernCardCover, card-library.js).
-  const api=stageExposed({App,Home,StageSection,SubpageHead,CardGenStyleSection,Modal,Button,IconButton,ImageFramer,SwitchRow,Popover,MenuItem,useContextMenu,HintLine,Glyph,LampMenu,WindowedItems,PackPreviewList,KIND_ORDER,kinds,ModDetail,StageModSection,StageModPage,PackModal,PackRow,PackStateTag,StateSegments,FilterChips,SortMenu,PackSearchBox,EntryDetail,FigureDetail,applyEntryFields,splitKeywords,ConflictDialog,CardImportSheet,CardUrlSheet,
+  const api=stageExposed({App,Home,StageSection,SubpageHead,CardGenStyleSection,Modal,Button,IconButton,ImageFramer,SwitchRow,Popover,MenuItem,useContextMenu,HintLine,Glyph,LampMenu,WindowedItems,PackPreviewList,KIND_ORDER,kinds,ModDetail,StageModSection,StageModPage,PackModal,PackRow,PackStateTag,StateSegments,SortMenu,PackSearchBox,EntryDetail,FigureDetail,applyEntryFields,splitKeywords,ConflictDialog,CardImportSheet,CardUrlSheet,
     // the stage pages' seam: names in (stageScope.names), bind / use (gal-stage.js, asset-launcher.js, settings.js).
     stageScope,
     // the manager and the card's mod section, for tests and the offline screenshot harness.

@@ -7133,6 +7133,7 @@
   "regexLibrary.fb0bf51c": "Location: Lighthouse Second Floor",
   "regexLibrary.fc4d086a": "Session override active",
   "regexLibrary.ff3759b2": "Character Card File",
+  "regexLibrary.liveSlow": "That test run was slow, so it will not re-run by itself. Press Run when you are done editing.",
   "regexLibrary.previewChar": "Character name",
   "regexLibrary.previewDepth": "Test depth",
   "regexLibrary.previewHint": "Leave names blank to use the current chat. Temporary names are only used for this test and are not saved.",

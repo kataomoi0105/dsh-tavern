@@ -7,12 +7,12 @@
 		function worldBookLampPatch(mode) { return mode === "off" ? { enabled: false } : mode === "on" ? { enabled: true } : { enabled: true, constant: mode === "constant" }; }
 		const WORLD_BOOK_LAMP_WORDS = { constant: (globalThis.__dshTavernT?.("common.08a4dc38") ?? "常驻"), keyword: (globalThis.__dshTavernT?.("worldbookLibrary.6d17ba0f") ?? "非常驻"), on: (globalThis.__dshTavernT?.("common.d4e9ca3d") ?? "启用"), off: (globalThis.__dshTavernT?.("worldbookLibrary.be70be5a") ?? "禁用") };
 		// The entry list in groups — 常驻 · 非常驻 · 禁用 · 仅后台变量更新 · 程序管理 — each in the book's order; `filter` keeps one lamp.
-		function groupWorldBookEditorEntries(entries, query, filter) {
+		function groupWorldBookEditorEntries(entries, query, filter, keep) {
 			const groups = { constant: [], keyword: [], off: [], background: [], code: [] };
 			const needle = String(query || "").trim().toLocaleLowerCase();
 			for (const [index, entry] of (entries || []).entries()) {
 				const background = isMvuUpdateEntry(entry), code = isMvuCodeEntry(entry), lamp = worldBookEntryLamp(entry);
-				if (filter && filter !== "all" && (background || code || lamp !== filter)) continue;
+				if (filter && filter !== "all" && (background || code || lamp !== filter) && !(keep && keep.has(entry.id) && !background && !code)) continue;
 				if (needle && ![entry.comment, entry.title, entry.content, ...(entry.primaryKeys || []), ...(entry.secondaryKeys || [])].join("\n").toLocaleLowerCase().includes(needle)) continue;
 				groups[code ? "code" : background ? "background" : lamp].push({ entry: entry, index: index });
 			}
@@ -256,6 +256,7 @@
 			const [sortMode, setSortMode] = React.useState(savedSort.sort);
 			const [sortReversed, setSortReversedState] = React.useState(savedSort.reversed);
 			const [stateFilter, setStateFilter] = React.useState("all");
+			const pinnedByFilter = React.useRef({ key: "", ids: new Set() });
 			const [error, setError] = usePersistentError((globalThis.__dshTavernT?.("worldbookLibrary.4fc71981") ?? "世界书库"));
 			const [bookPending, setBookPending] = React.useState({});
 			const frozenBands = React.useRef({ key: null, rank: null });
@@ -531,7 +532,12 @@
 			searched.forEach(function (row) { stateCounts[row.state] += 1; });
 			// A filter whose state no row has any more (after a switch) falls back to 全部 instead of an empty list.
 			const activeFilter = stateFilter === "card" && !(catalog && catalog.sessionCardPath) ? "all" : stateFilter;
-			const shown = orderWorldBookLibraryRows(searched.filter(function (row) { return activeFilter === "all" || row.state === activeFilter; }), sortMode, sortReversed, frozenBands.current.rank);
+			// A row stays where it is after its state is switched while a state filter is on (a mis-tap can be undone in place);
+			// it leaves the list when the filter or the search changes.
+			const filterKey = activeFilter + "|" + searchQuery;
+			if (pinnedByFilter.current.key !== filterKey) pinnedByFilter.current = { key: filterKey, ids: new Set() };
+			searched.forEach(function (row) { if (activeFilter === "all" || row.state === activeFilter) pinnedByFilter.current.ids.add(row.id); });
+			const shown = orderWorldBookLibraryRows(searched.filter(function (row) { return activeFilter === "all" || row.state === activeFilter || pinnedByFilter.current.ids.has(row.id); }), sortMode, sortReversed, frozenBands.current.rank);
 			const scope = {
 				pending: bookPending,
 				stateOf: function (id) { const row = rows.find(function (item) { return item.id === id; }); return row ? row.state : "off"; },
@@ -558,7 +564,7 @@
 					h(packUi.IconButton, { icon: "layers", label: layoutBtnLabel, onClick: function () { setLayoutOpen(true); } }),
 					h(packUi.SortMenu, { sort: sortMode, onSort: changeSortMode, sorts: WORLD_BOOK_SORTS, reversed: sortReversed, onReverse: setSortReversed }),
 					h(packUi.IconButton, { icon: "download", label: (globalThis.__dshTavernT?.("common.0270837c") ?? "导入世界书"), disabled: busy, onClick: function () { importInput.current && importInput.current.click(); } })),
-				rows.length ? h(packUi.FilterChips, { label: (globalThis.__dshTavernT?.("sidebar.fe317271") ?? "按状态筛选"), value: activeFilter, onChange: setStateFilter,
+				rows.length ? h(FilterChips, { label: (globalThis.__dshTavernT?.("sidebar.fe317271") ?? "按状态筛选"), value: activeFilter, onChange: setStateFilter,
 					items: [["all", (globalThis.__dshTavernT?.("common.778fc8f9") ?? "全部")], ["global", (globalThis.__dshTavernT?.("common.a5644f4b") ?? "全局")], ["card", (globalThis.__dshTavernT?.("common.a03a7ec9") ?? "本卡")], ["off", (globalThis.__dshTavernT?.("common.6c14bd7f") ?? "关闭")]].filter(function (item) { return item[0] === "all" || item[0] !== "card" || (catalog && catalog.sessionCardPath); }).map(function (item) { return { key: item[0], label: item[1], count: stateCounts[item[0]] }; }) }) : null,
 				error ? h(packUi.HintLine, { text: error, action: (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"), onAction: refresh }) : null,
 				catalogWarning ? h(packUi.HintLine, { text: catalogWarning }) : null,

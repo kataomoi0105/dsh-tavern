@@ -618,6 +618,7 @@
 			const [error, setError] = usePersistentError((globalThis.__dshTavernT?.("worldbookDetail.cbe956cc") ?? "世界书编辑"));
 			const [query, setQuery] = React.useState(""), deferredQuery = React.useDeferredValue(query);
 			const [filter, setFilter] = React.useState("all");
+			const keptUnderFilter = React.useRef({ key: "", ids: new Set() });
 			const [entrySort, setEntrySort] = React.useState(function () {
 				try { return normalizeWorldBookEntrySort(window.localStorage.getItem(WORLD_BOOK_ENTRY_SORT_STORAGE_KEY)); }
 				catch (_) { return "book"; }
@@ -941,7 +942,11 @@
 					h(WorldBookAddMenu, { label: (globalThis.__dshTavernT?.("common.79cd85fb") ?? "绑定人物卡"), noun: (globalThis.__dshTavernT?.("common.c2daf946") ?? "人物卡"), choices: unbound.map(function (card) { return { value: card.path, name: card.name || card.path, note: "" }; }),
 						loading: false, disabled: props.bindingBusy, onOpen: function () {}, onPick: props.onBindCard })));
 			// ---- 条目
-			const groups = sortWorldBookEditorGroups(groupWorldBookEditorEntries(entries, deferredQuery, filter), entries, entrySort, entrySortReversed);
+			// An entry whose state is switched under a filter stays listed until the filter or the search changes (a mis-tap is undone in place).
+			const keepKey = filter + "|" + deferredQuery;
+			if (keptUnderFilter.current.key !== keepKey) keptUnderFilter.current = { key: keepKey, ids: new Set() };
+			if (filter !== "all") { const now = groupWorldBookEditorEntries(entries, deferredQuery, filter); Object.keys(now).forEach(function (key) { now[key].forEach(function (item) { keptUnderFilter.current.ids.add(item.entry.id); }); }); }
+			const groups = sortWorldBookEditorGroups(groupWorldBookEditorEntries(entries, deferredQuery, filter, keptUnderFilter.current.ids), entries, entrySort, entrySortReversed);
 			const narrowing = !!deferredQuery.trim() || filter !== "all";
 			// A search leaves gaps in a group, so only the whole group (the lamp filter shows whole groups) reorders.
 			const reorderOn = entrySort === "prompt" && !deferredQuery.trim() && !deleting;
@@ -961,7 +966,7 @@
 				h(ui.PackSearchBox, { label: (globalThis.__dshTavernT?.("common.50cd128d") ?? "搜索条目"), placeholder: (globalThis.__dshTavernT?.("worldbookDetail.df7533b0") ?? "搜索标题、内容或触发词"), value: query, onChange: setQuery }),
 				h(ui.SortMenu, { sort: entrySort, onSort: changeEntrySort, sorts: WORLD_BOOK_ENTRY_SORTS, reversed: entrySortReversed, onReverse: setEntrySortReversed }),
 				h(ui.IconButton, { icon: "plus", label: (globalThis.__dshTavernT?.("worldbookDetail.ca62aa6b") ?? "新增条目"), disabled: pending > 0, onClick: addEntry }),
-				h(ui.FilterChips, { label: (globalThis.__dshTavernT?.("common.51543d15") ?? "筛选条目"), value: filter, onChange: setFilter, items: WORLD_BOOK_ENTRY_FILTERS.map(function (item) { return { key: item[0], label: item[1], count: filterCounts[item[0]] }; }) }));
+				h(FilterChips, { label: (globalThis.__dshTavernT?.("common.51543d15") ?? "筛选条目"), value: filter, onChange: setFilter, items: WORLD_BOOK_ENTRY_FILTERS.map(function (item) { return { key: item[0], label: item[1], count: filterCounts[item[0]] }; }) }));
 			const row = function (groupKey) {
 				return function (item) {
 					const entry = item.entry, open = openRefs.has(entry.ref);
