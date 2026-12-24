@@ -368,7 +368,8 @@
                     h("p", { className: "dsh-tavern-settings-desc" }, (globalThis.__dshTavernT?.("settings.eed5ac2b") ?? "手机和窄窗口上统一只显示图标；放不下的页面会收进顶栏末尾的「⋯」菜单。酒馆状态和导出不会收起。")),
                     h("button", { type: "button", className: "dsh-tavern-btn", disabled: busy, onClick: function () { void save({ display: TAVERN_HEADER_DEFAULT.display, items: [...TAVERN_HEADER_DEFAULT.items] }); } }, (globalThis.__dshTavernT?.("common.a191935b") ?? "恢复默认"))),
                 notice ? h("p", { className: "dsh-tavern-settings-desc", role: "status" }, notice) : null,
-                h(TavernViewTabsSettings));
+                h(TavernViewTabsSettings),
+                h(TavernLayoutSettings));
         }
 
         function useCandidatePreferences() {
