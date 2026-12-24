@@ -53,6 +53,10 @@ body.demo-after .hp-warn{color:var(--dsk-warn)!important}
 body.demo-after .dsh-tavern-prompt-state.is-toggle.on{color:var(--dsk-ok)!important}
 body.demo-after :is(.dsh-tavern-btn.danger,.dm-btn.is-danger){color:var(--dsk-danger)!important}
 body.demo-after code{color:var(--dsw-alias-label-primary)}
+/* 我看改后手机版不顺眼的两处:输入区下方的模型/权限下拉被挤成「完 ⌄」「雾.. ⌄」,读不出是什么;轮次状态行被挤在输入区右边折成三行 */
+body.demo-after :has(>.dc-status){flex-wrap:wrap}
+body.demo-after .dc-status{flex:1 0 100%;order:9;white-space:nowrap}
+@media(max-width:560px){body.demo-after .dc-tools{flex-wrap:wrap}body.demo-after .dc-tools select{flex:1 1 42%;max-width:none;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;min-height:44px}}
 `;
   if (window.DemoTabs && DemoTabs.afterCss) DemoTabs.afterCss(rules); else document.head.appendChild(Object.assign(document.createElement('style'), { textContent: rules }));
 })();
