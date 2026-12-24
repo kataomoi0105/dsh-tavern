@@ -281,6 +281,10 @@ try {
       prompt_order: [{ order: [{ identifier: 'main', enabled: true }] }]
     }))
     await mkdir(join(data, 'resources/cards'), { recursive: true })
+    if (process.env.UI_TOUR_SCRIPT) {
+      await mkdir(join(data, 'resources/scripts/e2e'), { recursive: true })
+      await writeFile(join(data, 'resources/scripts/e2e/story.txt'), Array.from({ length: 14 }, (_, i) => '第' + (i + 1) + '章\n' + '雨夜里，旅人推开了客栈的门，炉火映着潮湿的斗篷，掌柜抬起头来。'.repeat(30)).join('\n\n'))
+    }
     // Deliberate continuous DOM updates: a real status card must receive new
     // variables even when it never reaches the frame's DOM-idle threshold.
     const status = '<div id="e2e-gold">金币：加载中</div><script>function refresh(){const v=getAllVariables();document.getElementById("e2e-gold").textContent="金币："+(v.stat_data?.gold??"未初始化")}refresh();setInterval(refresh,200)</script>'
