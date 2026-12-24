@@ -3729,6 +3729,11 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 @container (max-width: 400px) {
   .ap-pack-row { gap: 6px; }
 }
+@media (pointer: coarse), (max-width: 700px) {
+  .fork-runtime-link, .fork-runtime-import, .fork-runtime-piece > .fork-runtime-state { min-height: 44px; }
+  .ap-ui .ap-pack-row > button.ap-pack-check { position: relative; }
+  .ap-ui .ap-pack-row > button.ap-pack-check::after { content: ""; position: absolute; inset: -8px; }
+}
 /* the kind filter and the sort sit on the search row — a filter icon (plus
    the chosen kind's short name, in the accent) and the sort icon; a little air separates them from the import / add icons. */
 .ap-kind-anchor, .ap-sort-anchor { flex: none; }
