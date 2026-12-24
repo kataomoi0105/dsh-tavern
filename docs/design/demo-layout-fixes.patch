@@ -1,0 +1,44 @@
+--- a/demo/shell.css	2026-12-24 01:57:41.533138938 +0000
++++ b/demo/shell.css	2026-12-24 01:57:41.548473032 +0000
+@@ -39,9 +39,9 @@
+ .demo-ph{padding:32px;color:var(--dsw-alias-label-tertiary);text-align:center}
+ .demo-unimpl{padding:32px 16px;text-align:center;color:var(--dsw-alias-label-secondary)}
+ .demo-unimpl b{display:block;font-size:15px;color:var(--dsw-alias-label-primary);margin-bottom:6px}
+-.demo-grip{flex:none;width:6px;margin:0 -3px;cursor:col-resize;position:relative;z-index:5;touch-action:none}
+-.demo-grip::after{content:"";position:absolute;left:1px;top:50%;height:56px;width:4px;margin-top:-28px;border-radius:3px;background:var(--demo-line);transition:background .15s}
+-.demo-grip:hover::after,.demo-grip.drag::after{background:var(--demo-acc)}
++.demo-grip{flex:none;width:14px;margin:0 -7px;cursor:col-resize;position:relative;z-index:5;touch-action:none}
++.demo-grip::after{content:"";position:absolute;left:4px;top:50%;height:56px;width:6px;margin-top:-28px;border-radius:3px;background:var(--dsw-alias-label-tertiary);opacity:.55;transition:background .15s,opacity .15s}
++.demo-grip:hover::after,.demo-grip.drag::after{background:var(--demo-acc);opacity:1}
+ /* right panel */
+ .demo-right{flex:0 0 var(--demo-right-w);width:var(--demo-right-w);min-width:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-base);border-left:1px solid var(--demo-line);min-height:0}
+ .demo-shell.r-hidden .demo-right,.demo-shell.r-hidden .demo-grip.g-r{display:none}
+@@ -71,7 +71,7 @@
+ @media(max-width:1023px){
+  .demo-burger{display:inline-flex}
+  .demo-left{position:fixed;left:0;top:0;bottom:0;z-index:7000;width:min(86vw,300px);flex:none;transform:translateX(-102%);transition:transform .22s ease}
+- .demo-shell.drawer .demo-left{transform:none;box-shadow:var(--dsw-shadow-lv3)}
++ .demo-shell.drawer .demo-left{transform:translateX(0);box-shadow:var(--dsw-shadow-lv3)}/* 不能用 none：none 会让侧栏里的 fixed 子元素跑出抽屉、盖住遮罩 */
+  .demo-scrim{display:block;position:fixed;inset:0;z-index:6900;background:rgba(20,16,12,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+  .demo-shell.drawer .demo-scrim{opacity:1;pointer-events:auto}
+  .demo-grip{display:none}
+@@ -80,8 +80,8 @@
+  .demo-shell.r-hidden .demo-right{display:flex}
+  .demo-shell.r-full .demo-center{display:flex}
+  .demo-shell.r-full .demo-right{flex:none}
+- .demo-sheet-handle{display:flex;justify-content:center;padding:8px 0 2px;cursor:ns-resize;touch-action:none;flex:none}
+- .demo-sheet-handle i{width:48px;height:6px;border-radius:3px;background:var(--dsw-alias-border-l1)}
++ .demo-sheet-handle{display:flex;justify-content:center;padding:14px 0 8px;cursor:ns-resize;touch-action:none;flex:none}
++ .demo-sheet-handle i{width:48px;height:6px;border-radius:3px;background:var(--dsw-alias-label-tertiary);opacity:.6}
+  .demo-btn-full,.demo-btn-split{display:none}
+  .demo-left .dsh-tavern-sidebar{margin-top:0}
+  .demo-left{padding-top:8px}
+@@ -94,7 +94,7 @@
+ body.demo-after .demo-tab.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-7px;height:2px;border-radius:2px;background:var(--demo-acc)}
+ body.demo-after .demo-tabbar{padding:8px 10px 8px}
+ body.demo-after .demo-ib{min-height:36px;min-width:36px}
+-body.demo-after .demo-grip::after{background:var(--dsw-alias-border-l1)}
++
+ @media(max-width:1023px){body.demo-after .demo-tab{height:44px}body.demo-after .demo-ib{min-height:44px;min-width:44px}body.demo-after .demo-tab.on::after{bottom:0}}
+ /* after: sidebar */
+ body.demo-after .dsh-tavern-mode-switch button{height:38px;font-size:14px}
