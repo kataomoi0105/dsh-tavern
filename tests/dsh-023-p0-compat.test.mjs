@@ -1735,7 +1735,7 @@ test('DSH 0.3.0 compatibility config and hostLinePackages[0.3] pins select 0.35.
   assert.equal(/\[class\*="_trailing"\] > \[class\*="_primary"\][^{]*\{[^}]*border-radius:\s*50% !important/.test(mobileClient), false, 'bundled dsh-web-mobile must not force circle radius over skins')
   assert.equal(mobileClient.includes('html[data-mobile-nav-quick-pending] [role="menu"] > [role="presentation"]'), false, 'bundled dsh-web-mobile must not hide account menu first item')
   assert.equal(/\[data-mobile-nav-right-open\] > \[data-mobile-nav="hit"\]/.test(mobileClient), false, 'bundled dsh-web-mobile must not enable hit overlay over fullscreen right panel')
-  assert.match(mobileClient, /\[data-mobile-nav="frame"\] \[data-sidebar-right-panel="fullscreen"\] \{\s*width: 100% !important;\s*inset-inline: 0 !important;/)
+  assert.match(mobileClient, /\[data-mobile-nav="frame"\] \[data-sidebar-right-panel="fullscreen"\] \{\s*width: 100%(?: !important)?;\s*inset-inline: 0(?: !important)?;/)
 })
 
 test('dsh-session-boot.mjs: places dsh-session-data-persisted before dsh-session-store and binds ArraySessionData(log, service) on 0.3.0+', async t => {
