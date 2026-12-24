@@ -221,15 +221,18 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
         const l = list(), total = allCards(ctx).length;
         el.classList.toggle('dm-dropping', drop);
         if (!after()) {
-          const wrap = h('div', 'demo-real dsh-tavern-card-picker is-gallery');
-          wrap.append(h('div', 'dsh-tavern-card-picker-head', null, h('div', 'dsh-tavern-card-picker-title-group', null, h('span', 'dsh-tavern-card-picker-count', null, l.length === total ? total : l.length + ' / ' + total)), h('span', 'dsh-tavern-spacer', { style: { flex: 1 } }),
-            h('div', 'dsh-tavern-card-picker-actions', null, btn('导入存档 ▾', importMenu))));
-          const search = h('div', 'dm-search', null, ico('search', 15), h('input', '', { type: 'search', placeholder: '搜索', value: st.q, 'aria-label': '搜索人物卡', oninput: (e) => { st.q = e.target.value; const pos = e.target.selectionStart; fill(); const i = el.querySelector('.dm-search input'); i.focus(); i.setSelectionRange(pos, pos); } }));
-          const tools = h('div', 'dm-bar', null, search,
-            h('button', 'dsh-tavern-btn', { type: 'button', title: '筛选', onclick: (e) => menu(e.currentTarget, [{ label: '全部', onClick: () => { st.filter = 'all'; fill(); } }, { label: '收藏', onClick: () => { st.filter = 'fav'; fill(); } }].concat(tags().map((t) => ({ label: '标签 · ' + t, onClick: () => { st.filter = t; fill(); } }))), ctx) }, ico('filter', 15), st.filter === 'all' ? '' : ' ' + (st.filter === 'fav' ? '收藏' : st.filter)),
-            h('button', 'dsh-tavern-btn', { type: 'button', title: '排序', onclick: (e) => menu(e.currentTarget, [['recent', '最近游玩'], ['name', '名字'], ['time', '导入时间']].map(([v, t]) => ({ label: (st.sort === v ? '✓ ' : '') + t, onClick: () => { if (st.sort === v) st.rev = !st.rev; st.sort = v; fill(); } })), ctx) }, ico('sort', 15), ' ' + (st.rev ? '倒序' : '正序')));
+          const wrap = h('div', 'demo-real dsh-tavern-card-picker is-gallery dm-pk-real');
+          const cnt = l.length === total ? total : l.length + ' / ' + total;
+          wrap.append(h('div', 'dsh-tavern-card-picker-head', null, h('div', 'dsh-tavern-card-picker-title-group', null, h('span', 'dsh-tavern-card-picker-title', null, '选择人物卡 · 开始游玩'), h('span', 'dsh-tavern-card-picker-count dm-pk-count', null, cnt)), h('span', 'dsh-tavern-spacer', { style: { flex: 1 } }),
+            h('div', 'dsh-tavern-card-picker-actions', null, btn([ico('upload', 14), ' 导入人物卡'], () => ctx.stub('导入人物卡文件'), 'primary'), btn('导入存档 ▾', importMenu), h('button', 'dm-pk-x', { type: 'button', 'aria-label': '关闭', onclick: () => mdl.close() }, ico('close', 16)))));
+          const search = h('div', 'dm-search dm-pk-search', null, ico('search', 15), h('input', '', { type: 'search', placeholder: '搜索', value: st.q, 'aria-label': '搜索人物卡', oninput: (e) => { st.q = e.target.value; const pos = e.target.selectionStart; fill(); const i = el.querySelector('.dm-search input'); i.focus(); i.setSelectionRange(pos, pos); } }));
+          const ib = (t, ic, fn) => h('button', 'dm-pk-ib', { type: 'button', title: t, 'aria-label': t, onclick: fn }, ico(ic, 16));
+          const tools = h('div', 'dm-bar dm-pk-bar', null, search,
+            ib('筛选', 'filter', (e) => menu(e.currentTarget, [{ label: '全部', onClick: () => { st.filter = 'all'; fill(); } }, { label: '收藏', onClick: () => { st.filter = 'fav'; fill(); } }].concat(tags().map((t) => ({ label: '标签 · ' + t, onClick: () => { st.filter = t; fill(); } }))), ctx)),
+            ib('排序', 'sort', (e) => menu(e.currentTarget, [['recent', '最近游玩'], ['name', '名字'], ['time', '导入时间']].map(([v, t]) => ({ label: (st.sort === v ? '✓ ' : '') + t, onClick: () => { if (st.sort === v) st.rev = !st.rev; st.sort = v; fill(); } })), ctx)),
+            ib('多选', 'check', () => ctx.stub('批量选择人物卡')));
           wrap.append(tools);
-          wrap.append(h('div', 'dsh-tavern-card-picker-scroll', { style: { margin: 0 } }, l.length ? masonry(l) : h('div', 'dm-empty', null, '没有人物卡')));
+          wrap.append(h('div', 'dsh-tavern-card-picker-scroll dm-pk-scroll', { style: { margin: 0 } }, l.length ? h('div', 'dm-pk-grid', null, l.map((c) => h('div', 'dm-pk-tile', { role: 'button', tabindex: 0, onclick: () => pick(c), onkeydown: (e) => { if (e.key === 'Enter') pick(c); }, onContextmenu: (e) => { e.preventDefault(); cardMenu(e, c); } }, h('span', 'dm-pk-letter', null, [...cname(ctx, c)][0]), h('span', 'dm-pk-name', null, cname(ctx, c))))) : h('div', 'dm-empty', null, '没有人物卡')));
           el.append(wrap);
         } else {
           const search = h('div', 'dm-search', null, ico('search', 16), h('input', '', { type: 'search', placeholder: '搜索人物卡', value: st.q, 'aria-label': '搜索人物卡', oninput: (e) => { st.q = e.target.value; const pos = e.target.selectionStart; fill(); const i = el.querySelector('.dm-search input'); i.focus(); i.setSelectionRange(pos, pos); } }));
@@ -254,6 +257,20 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
       mdl.body.classList.add('dm-body-picker');
     },
   });
+  D.css(`
+.demo-md:has(.dm-pk-real) .demo-md-h{display:none}
+.demo-md:has(.dm-pk-real) .demo-md-b{padding:0}
+.dm-pk-real{padding:18px 20px 16px!important;background:var(--dsh-ui-surface,transparent)!important}
+.dm-pk-real .dsh-tavern-card-picker-title{font-size:18px;font-weight:700}
+.dm-pk-count{font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.12))}
+.dm-pk-x,.dm-pk-ib{display:inline-grid;place-items:center;width:32px;height:32px;border:0;background:transparent;color:inherit;border-radius:8px;cursor:pointer;padding:0}
+.dm-pk-bar{flex-wrap:nowrap;gap:6px;margin-bottom:14px}.dm-pk-search{border-radius:10px;background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}
+.dm-pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,172px));gap:12px;padding:4px 0 16px}
+.dm-pk-tile{position:relative;height:230px;border:1px solid var(--dsh-ui-border,rgba(128,128,128,.3));border-radius:10px;overflow:hidden;cursor:pointer;background:linear-gradient(180deg,color-mix(in srgb,var(--dsh-tavern-accent,#cc785c) 22%,transparent),transparent 85%);color:var(--dsh-ui-text,inherit)}
+.dm-pk-letter{position:absolute;inset:0 0 60px;display:grid;place-items:center;font:700 34px Georgia,'Times New Roman',serif;opacity:.55}
+.dm-pk-name{position:absolute;left:10px;right:10px;bottom:10px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.dm-pk-real{padding:14px 12px!important}.dm-pk-real .dsh-tavern-card-picker-head{flex-wrap:wrap}.dm-pk-real .dsh-tavern-spacer{display:none}.dm-pk-real .dsh-tavern-card-picker-actions{width:100%}.dm-pk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-pk-tile{height:200px}}
+`);
   D.afterCss(`
 body.demo-after .dm-grid-after{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
 @media(max-width:480px){body.demo-after .dm-grid-after{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}

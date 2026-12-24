@@ -2,12 +2,21 @@
 (function () {
   const D = window.DemoTabs, h = D.h;
   const TABS = [
-    ['conversation-settings', '本局设置'], ['status', '酒馆状态'], ['cards', '人物卡库'], ['worldbooks', '世界书库'], ['presets', '预设'],
+    ['conversation-settings', '本局设置'], ['story-transcript', '故事历史'], ['status', '酒馆状态'], ['cards', '人物卡库'], ['worldbooks', '世界书库'], ['presets', '预设'],
     ['story-graph', '剧情图'], ['player-personas', '人设管理'], ['resources', '剧本库'], ['transfer', '导出与导入'], ['skills', 'Skill 库'],
     ['bubbles', '舞台设置'], ['stage-config', '舞台引擎'], ['guide-library', 'Guide 库'], ['regex-library', '正则库'], ['card-memory', '改卡记忆'],
     ['card-scripts', '卡片脚本'], ['system-prompts', '系统提示词'],
   ];
-  const TITLE = Object.fromEntries(TABS);
+  const EXTRA = [['start', '开始'], ['stage-assets', '舞台素材'], ['files', '文件'], ['attachment-preview', '附件预览'], ['git', 'Git'], ['tasks', '任务管理'], ['side-chat', '侧边对话(beta)']];
+  const TITLE = Object.fromEntries(TABS.concat(EXTRA));
+  const START_GROUPS = [
+    ['本局', [['status', '酒馆状态'], ['conversation-settings', '本局设置']]],
+    ['资料库', [['cards', '人物卡库'], ['worldbooks', '世界书库'], ['presets', '预设'], ['player-personas', '人设管理']]],
+    ['其他资料', [['guide-library', 'Guide 库'], ['card-memory', '改卡记忆'], ['regex-library', '正则库'], ['resources', '剧本库'], ['skills', 'Skill 库']]],
+    ['舞台装置', [['bubbles', '舞台设置'], ['stage-assets', '舞台素材'], ['stage-config', '舞台引擎']]],
+    ['其他', [['transfer', '导出与导入'], ['files', '文件'], ['card-scripts', '卡片脚本'], ['attachment-preview', '附件预览'], ['git', 'Git'], ['tasks', '任务管理'], ['side-chat', '侧边对话(beta)']]],
+  ];
+  const TILE_COLOR = { files: '#f59e0b', git: '#2f9e6b', tasks: '#f59e0b' };
   const ICON = {
     'status': '<path d="M4 16a8 8 0 1 1 16 0M12 16l4-5"/>', 'conversation-settings': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     'stage-config': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
@@ -15,6 +24,8 @@
     'presets': '<path d="M5 7h14M5 12h14M5 17h9"/><circle cx="17" cy="17" r="2"/>', 'system-prompts': '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>', 'card-scripts': '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
     'resources': '<path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>', 'skills': '<path d="M12 3l2.5 5.5L20 9.3l-4 4 1 5.7-5-2.8L7 19l1-5.7-4-4 5.5-.8z"/>',
     'worldbooks': '<path d="M12 6.3C9.6 4.2 6 3.9 3.5 4.6v13c2.5-.7 6.1-.4 8.5 1.7 2.4-2.1 6-2.4 8.5-1.7v-13c-2.5-.7-6.1-.4-8.5 1.7zM12 6.3v13"/>',
+    'start': '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', 'stage-assets': '<rect x="4" y="4.5" width="16" height="4" rx="1"/><path d="M5.5 8.5V19h13V8.5M10 12.5h4"/>', 'files': '<path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM3.5 11h17"/>',
+    'attachment-preview': '<path d="M3.5 7.5a2 2 0 0 1 2-2H10l2 2.5h6.5a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>', 'git': '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21"/>', 'tasks': '<path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8zM3.5 12l8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5"/>', 'side-chat': '<path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-3 3v-3H4zM19 10h1a1 1 0 0 1 1 1v7l-2.5-2H12"/>',
     'story-graph': '<circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><path d="M12 8v3M12 11c0 2.2-6.5 1.8-6.5 5M12 11c0 2.2 6.5 1.8 6.5 5"/>',
     'transfer': '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/>', 'bubbles': '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 4v-4H6a2 2 0 0 1-2-2z"/>',
     'guide-library': '<path d="M6 3.5h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8.5 8h7M8.5 12h7"/>', 'regex-library': '<path d="M12 5v9M8 7l8 5M16 7l-8 5"/><circle cx="12" cy="18" r="1.2"/>', 'card-memory': '<path d="M6 3.5h11a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5zM8.5 3.5v17M12.5 3.5v6.5l2-1.4 2 1.4V3.5"/>',
@@ -105,11 +116,19 @@
         icon(id, 15), TITLE[id] || id, h('span', 'x', { role: 'button', 'aria-label': '关闭 ' + (TITLE[id] || id), onclick: (e) => { e.stopPropagation(); closeTab(id); } }, '×')));
       const on = tabs.querySelector('.on'); if (on) setTimeout(() => on.scrollIntoView({ inline: 'nearest', block: 'nearest' }), 0);
       bar.textContent = '';
-      bar.append(tabs,
-        h('button', 'demo-ib', { title: '打开标签', 'aria-label': '添加标签', onclick: (e) => menu(e.currentTarget, TABS.filter(([id]) => !S.tabs.includes(id)).map(([id, t]) => ({ icon: icon(id, 15), label: t, na: !D.reg.tabs[id], run: () => openTab(id) }))) }, sv('<path d="M12 5v14M5 12h14"/>', 16)),
-        h('button', 'demo-ib demo-btn-full', { title: '全屏', 'aria-label': '全屏', onclick: () => { shell.classList.toggle('r-full'); } }, sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')),
-        h('button', 'demo-ib', { title: '收起', 'aria-label': '收起', onclick: () => collapse() }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>')));
+      const after = ctx.isAfter();
+      const full = h('button', 'demo-ib demo-btn-full', { title: '全屏', 'aria-label': '全屏', onclick: () => { shell.classList.toggle('r-full'); } }, sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'));
+      const col = h('button', 'demo-ib', { title: '收起', 'aria-label': '收起', onclick: () => collapse() }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>'));
+      const plus = h('button', 'demo-ib', { title: '打开标签', 'aria-label': '添加标签', onclick: (e) => after ? menu(e.currentTarget, TABS.filter(([id]) => !S.tabs.includes(id)).map(([id, t]) => ({ icon: icon(id, 15), label: t, na: !D.reg.tabs[id], run: () => openTab(id) }))) : openTab('start') }, sv('<path d="M12 5v14M5 12h14"/>', 16));
+      if (after) bar.append(tabs, plus, full, col);
+      else bar.append(tabs, plus, h('span', 'demo-bar-sp'),
+        h('button', 'demo-ib demo-btn-split', { title: '分屏', 'aria-label': '分屏', onclick: () => ctx.stub('右栏分屏') }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/>')), full, col);
     }
+    D.register({ id: 'start', title: '开始', render(root, c) {
+      root.textContent = '';
+      root.append(h('div', 'demo-start', null, START_GROUPS.map(([g, items]) => h('div', '', null, h('h4', '', null, g),
+        h('div', 'demo-start-grid', null, items.map(([id, t]) => h('button', 'demo-tile', { type: 'button', 'data-start': id, style: TILE_COLOR[id] ? { '--tc': TILE_COLOR[id] } : null, onclick: () => { if (!D.reg.tabs[id]) ctx.stub(t); openTab(id); } }, h('i', '', null, icon(id, 18)), t)))))));
+    } });
     function mountInto(id, arg) {
       let r = roots[id];
       if (!r) { r = roots[id] = h('div', 'demo-tabroot', { role: 'tabpanel', 'data-demo-tab': id }); panel.append(r); }
@@ -157,7 +176,7 @@
     // ---- rerender
     const baseRerender = ctx.rerender;
     ctx.rerender = function () {
-      renderLeft(); renderChat(); renderTop();
+      renderLeft(); renderChat(); renderTop(); renderBar();
       for (const id of Object.keys(roots)) if (id !== '_e' && D.reg.tabs[id] && S.tabs.includes(id)) { const r = roots[id], st = r.scrollTop; try { D.reg.tabs[id].render(r, ctx, undefined); } catch (e) { console.error(id, e); } r.scrollTop = st; }
       for (const m of ctx._modals) { try { m.fill(); } catch (e) { console.error(e); } }
     };

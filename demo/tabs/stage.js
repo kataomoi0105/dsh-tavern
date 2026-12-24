@@ -113,7 +113,7 @@
 `);
 
   // ---------- small builders ----------
-  function help(text, label) { return h('button', { type: 'button', class: 'ap-help', 'aria-label': (label || '') + ' 说明', title: text, onclick: (e) => { e.stopPropagation(); window.__stgCtx.toast(text); } }, '?'); }
+  function help(text, label) { return h('button', 'ap-help', { type: 'button', 'aria-label': (label || '') + ' 说明', title: text, onclick: (e) => { e.stopPropagation(); window.__stgCtx.toast(text); } }, '?'); }
   function mkSection(S, title, kids, o) {
     o = o || {}; const key = o.key || title, folded = !!S.fold[key];
     const sec = h('section', 'ap-section' + (o.cls ? ' ' + o.cls : ''), { 'data-folded': folded || null, 'data-level': 1 });
