@@ -23,13 +23,21 @@
   --primary-fill:#0f1115;--primary-hover:#2a2d33;--primary-ink:#fff;
   --ease:cubic-bezier(.22,1,.36,1);
 }
-@media (prefers-color-scheme:dark){:root{
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
   --fork-ink:#f9fafb;--fork-ink-2:#cfd3d6;--fork-ink-3:#adb2b8;
   --fork-surface:#151517;--fork-surface-2:#1b1b1c;
   --fork-hairline:#ffffff1f;--ap-border:#ffffff1f;--ap-border-strong:#ffffff29;
   --fork-hover:#2a2a2c;--fork-accent:#679efe;--fork-state-global:#679efe;
   --primary-fill:#f9fafb;--primary-hover:#ebeef2;--primary-ink:#0f1115;--ap-error:#f08379;
 }}
+:root[data-theme=dark]{color-scheme:dark;
+  --fork-ink:#f9fafb;--fork-ink-2:#cfd3d6;--fork-ink-3:#adb2b8;
+  --fork-surface:#151517;--fork-surface-2:#1b1b1c;
+  --fork-hairline:#ffffff1f;--ap-border:#ffffff1f;--ap-border-strong:#ffffff29;
+  --fork-hover:#2a2a2c;--fork-accent:#679efe;--fork-state-global:#679efe;
+  --primary-fill:#f9fafb;--primary-hover:#ebeef2;--primary-ink:#0f1115;--ap-error:#f08379;
+}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;padding:32px 20px 64px;background:var(--fork-surface);color:var(--fork-ink);font:var(--fork-fs-body)/1.6 var(--dsh-tavern-font-sans);-webkit-font-smoothing:antialiased}
 main{max-width:760px;margin:auto}
@@ -72,7 +80,7 @@ code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;
 
 /* 菜单 */
 .ap-popover{min-width:200px;padding:4px;border:.5px solid var(--ap-border-strong);border-radius:10px;background:var(--fork-surface);box-shadow:0 8px 28px #0000002e}
-.ap-popover .ap-menu-item{display:flex;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:6px;font-size:var(--fork-fs-body)}
+.ap-popover .ap-menu-item{display:flex;justify-content:flex-start;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:6px;font-size:var(--fork-fs-body)}
 .ap-popover .ap-menu-item.is-danger{color:var(--ap-error)}
 .ap-menu-sep{height:1px;margin:4px 6px;background:var(--ap-border)}
 
@@ -87,21 +95,22 @@ code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .sw{height:56px;border-radius:var(--dsh-tavern-radius-md);border:1px solid var(--fork-hairline);padding:6px 8px;font-size:11px;display:flex;align-items:flex-end}
 </style>
+<script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;</script>
 </head>
 <body class="ap-ui">
 <main>
 <h1>DSH Tavern 组件清单</h1>
-<p class="lead">规则见根目录 <code>DESIGN.md</code>。本页用与应用相同的类名和令牌，跟随系统深浅色，可按 Tab 检查焦点。</p>
+<p class="lead">规则见根目录 <code>DESIGN.md</code>。本页用与应用相同的类名和令牌，跟随系统深浅色（也可加 <code>?theme=dark</code> 或 <code>?theme=light</code> 强制切换），可按 Tab 检查焦点。</p>
 
 <h2>颜色</h2>
 <div class="swatches">
   <div class="sw" style="background:var(--fork-surface)">surface</div>
   <div class="sw" style="background:var(--fork-surface-2)">surface-2</div>
   <div class="sw" style="background:var(--fork-accent-soft)">accent-soft</div>
-  <div class="sw" style="background:var(--fork-accent);color:#fff">accent</div>
-  <div class="sw" style="background:var(--fork-state-card);color:#fff">state-card</div>
-  <div class="sw" style="background:var(--fork-warn);color:#fff">warn</div>
-  <div class="sw" style="background:var(--ap-error);color:#fff">danger</div>
+  <div class="sw" style="background:var(--fork-accent);color:var(--primary-ink)">accent</div>
+  <div class="sw" style="background:var(--fork-state-card);color:var(--primary-ink)">state-card</div>
+  <div class="sw" style="background:var(--fork-warn);color:var(--primary-ink)">warn</div>
+  <div class="sw" style="background:var(--ap-error);color:var(--primary-ink)">danger</div>
 </div>
 
 <h2>按钮</h2>
