@@ -318,7 +318,7 @@ try {
     async function launchServer() {
       const logOffset = log.length
       // Do not inherit provider credentials or a production profile configuration.
-      const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
+      const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT', 'TERMUX_VERSION'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
       child = spawn(process.execPath, [...(process.argv.includes('--settlement-performance') ? ['--import', join(source, 'tests/e2e/settlement-perf-register.mjs')] : []), cli, '--profile', 'tavern', '--host', '127.0.0.1', '--port', '0', '--no-open'], {
         cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root, ...(process.env.DSH_TAVERN_STORY_GRAPH ? { DSH_TAVERN_STORY_GRAPH: process.env.DSH_TAVERN_STORY_GRAPH } : {}),
           TAVERN_E2E_DIRECTOR_DIR:stageDirectorFault?output:'',
@@ -387,6 +387,7 @@ try {
         if (button.getAttribute('aria-expanded') === 'false') button.click()
       })
       const openSessionStarted=Date.now()
+      { const rows=page.locator('.dsh-tavern-side-row-name'); if(!await rows.first().isVisible({timeout:20000}).catch(()=>false)) await page.locator('.dsh-tavern-history-group-toggle').filter({hasText:report.card||'E2E 奖励验收'}).first().click() }
       await page.locator('.dsh-tavern-side-row-name').first().click()
       await openStatus()
       return {bootMs,openStarted,openSessionStarted}
