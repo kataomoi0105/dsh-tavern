@@ -8570,3 +8570,18 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
     min-width: 0;
   }
 }
+
+/* 世界书详情: ↑ ↓ beside the grip so a touch screen can reorder without dragging; segmented state / position in the opened entry. */
+.dsh-wbd-nudges { flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.dsh-wbd-entry-row button.dsh-wbd-nudge { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; min-height: 0; padding: 0; border: 1px solid transparent; border-radius: var(--fork-radius); background: none; color: var(--fork-ink-2); font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.dsh-wbd-entry-row button.dsh-wbd-nudge:hover:not(:disabled) { background: var(--fork-surface); border-color: var(--fork-line-strong); color: var(--fork-ink); }
+.dsh-wbd-entry-row button.dsh-wbd-nudge:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: -2px; }
+.dsh-wbd-entry-row button.dsh-wbd-nudge:disabled { opacity: .28; cursor: not-allowed; }
+@media (pointer: coarse) { .dsh-wbd-entry-row button.dsh-wbd-nudge { width: 40px; height: 40px; } }
+.dsh-wbd-lamp-seg, .dsh-wbd-channel-seg { max-width: 100%; }
+.dsh-wbd-lamp-seg > .ap-seg-opt, .dsh-wbd-channel-seg > .ap-seg-opt { flex: 1 1 auto; }
+.ap-ui .ap-seg > button.ap-seg-opt.is-on[data-state=constant] { background: color-mix(in srgb, var(--ap-state-global) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-global) 78%, var(--fork-ink)); }
+.ap-ui .ap-seg > button.ap-seg-opt.is-on[data-state=on] { background: color-mix(in srgb, var(--ap-state-card) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-card) 78%, var(--fork-ink)); }
+.dsh-wbd-tools .ap-chips { flex-basis: 100%; margin: 4px 0 0; }
+.dsh-wbd-tools { flex-wrap: wrap; }
+.dsh-wbd-tools > .ap-search { flex: 1 1 8em; }

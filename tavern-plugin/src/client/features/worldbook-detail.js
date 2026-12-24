@@ -527,6 +527,9 @@
 						h("span", { className: "dsh-wbd-entry-name" }, title),
 						gateLabel ? h("span", { className: "dsh-wbd-gate-badge", "data-gate": gateState }, gateLabel) : null,
 						hint ? h("span", { className: "dsh-wbd-entry-hint" }, hint) : null),
+					props.nudge ? h("span", { className: "dsh-wbd-nudges" },
+						h("button", { type: "button", className: "dsh-wbd-nudge", disabled: props.nudge.busy || props.nudge.at <= 0, title: (globalThis.__dshTavernT?.("common.8a0c8397") ?? "上移"), "aria-label": "上移「" + title + "」", onClick: function (event) { event.stopPropagation(); props.nudge.up(); } }, "↑"),
+						h("button", { type: "button", className: "dsh-wbd-nudge", disabled: props.nudge.busy || props.nudge.at < 0 || props.nudge.at >= props.nudge.count - 1, title: (globalThis.__dshTavernT?.("common.05c46fa3") ?? "下移"), "aria-label": "下移「" + title + "」", onClick: function (event) { event.stopPropagation(); props.nudge.down(); } }, "↓")) : null,
 					props.menu || null),
 				props.children || null,
 				rowMenu.layer || null);
@@ -562,7 +565,8 @@
 					h("span", { className: "dsh-wbd-gate-notice-text" }, gateNotice)) : null,
 				h(InlineGrid, { label: (globalThis.__dshTavernT?.("common.4e5f90ff") ?? "条目"), columns: 1, className: "dsh-wbd-fields" },
 					h(InlineField, { key: "comment", kind: "text", label: (globalThis.__dshTavernT?.("common.748d7dc7") ?? "标题"), value: entry.comment || "", onCommit: function (value) { return set({ comment: value, title: value }); } }),
-					h(InlineRow, { key: "lamp", label: (globalThis.__dshTavernT?.("common.62e951a6") ?? "状态") }, h(packUi.LampMenu, { named: true, mode: worldBookEntryLamp(entry), onOff: background, words: WORLD_BOOK_LAMP_WORDS, label: (globalThis.__dshTavernT?.("common.62e951a6") ?? "状态"), onChange: props.onLamp })),
+					h(InlineRow, { key: "lamp", label: (globalThis.__dshTavernT?.("common.62e951a6") ?? "状态") }, h(packUi.Segmented, { className: "dsh-wbd-lamp-seg", label: (globalThis.__dshTavernT?.("common.62e951a6") ?? "状态"), value: worldBookEntryLamp(entry), onChange: props.onLamp,
+						items: (background ? ["on", "off"] : ["constant", "keyword", "off"]).map(function (mode) { return { key: mode, label: WORLD_BOOK_LAMP_WORDS[mode], state: mode }; }) })),
 					isConstant ? (lockedToTail
 						? h(InlineField, {
 							key: "channel", kind: "menu", label: channelLabel, disabled: true,
@@ -573,17 +577,11 @@
 							trail: h("span", { className: "dsh-wbd-channel-lock-note" }, WORLD_BOOK_CHANNEL_LOCKED_HINT),
 							onCommit: function () {}
 						})
-						: h(InlineField, {
-							key: "channel", kind: "menu", label: channelLabel,
-							value: channelInherited ? WORLD_BOOK_CHANNEL_INHERIT : entryChannel,
-							options: [{ value: WORLD_BOOK_CHANNEL_INHERIT, label: (globalThis.__dshTavernT ? globalThis.__dshTavernT("worldbookDetail.dc311cb4", { p0: WORLD_BOOK_CHANNEL_LABELS[bookChannel] }) : ("跟随当前世界书全局设置（" + WORLD_BOOK_CHANNEL_LABELS[bookChannel] + "）")) }].concat(WORLD_BOOK_CHANNEL_OPTIONS),
-							help: help(channelLabel, (channelInherited ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("worldbookDetail.75dcb8ad", { p0: WORLD_BOOK_CHANNEL_LABELS[bookChannel] }) : ("跟随当前世界书全局设置（" + WORLD_BOOK_CHANNEL_LABELS[bookChannel] + "）。")) : "") + WORLD_BOOK_CHANNEL_HINTS[channelInherited ? bookChannel : entryChannel]),
-							onCommit: function (value) {
-								return value === WORLD_BOOK_CHANNEL_INHERIT
-									? set({ channel: null, channelInherited: true })
-									: set({ channel: value, channelInherited: false });
-							}
-						})) : null,
+						: h(InlineRow, { key: "channel", label: channelLabel, help: help(channelLabel, (channelInherited ? (globalThis.__dshTavernT ? globalThis.__dshTavernT("worldbookDetail.75dcb8ad", { p0: WORLD_BOOK_CHANNEL_LABELS[bookChannel] }) : ("跟随当前世界书全局设置（" + WORLD_BOOK_CHANNEL_LABELS[bookChannel] + "）。")) : "") + WORLD_BOOK_CHANNEL_HINTS[channelInherited ? bookChannel : entryChannel]) },
+							h(packUi.Segmented, { className: "dsh-wbd-channel-seg", label: channelLabel, value: channelInherited ? WORLD_BOOK_CHANNEL_INHERIT : entryChannel,
+								onChange: function (value) { return value === WORLD_BOOK_CHANNEL_INHERIT ? set({ channel: null, channelInherited: true }) : set({ channel: value, channelInherited: false }); },
+								items: [{ key: WORLD_BOOK_CHANNEL_INHERIT, label: (globalThis.__dshTavernT?.("worldbookDetail.followBook") ?? "跟随全书"), title: (globalThis.__dshTavernT ? globalThis.__dshTavernT("worldbookDetail.dc311cb4", { p0: WORLD_BOOK_CHANNEL_LABELS[bookChannel] }) : ("跟随当前世界书全局设置（" + WORLD_BOOK_CHANNEL_LABELS[bookChannel] + "）")) }]
+									.concat(WORLD_BOOK_CHANNEL_OPTIONS.map(function (option) { return { key: option.value, label: option.label }; })) }))) : null,
 					words ? h(InlineField, { key: "primaryKeys", kind: "chips", label: (globalThis.__dshTavernT?.("common.99acbb9f") ?? "触发词"), value: entry.primaryKeys || [], help: help((globalThis.__dshTavernT?.("common.99acbb9f") ?? "触发词"), (globalThis.__dshTavernT?.("worldbookDetail.6314153f") ?? "在本轮输入和近期对话中匹配，默认忽略大小写。可以写 /正则/，也可在触发规则中开启整词匹配。")), onCommit: function (value) { return set({ primaryKeys: value }); } }) : null,
 					words ? h(InlineField, { key: "secondaryKeys", kind: "chips", label: (globalThis.__dshTavernT?.("worldbookDetail.e58134f3") ?? "二级触发词"), hideEmpty: true, value: entry.secondaryKeys || [], onCommit: function (value) { return set({ secondaryKeys: value }); } }) : null),
 				h(WorldBookEntryText, { value: entry.content || "", readOnly: codeOnly, onCommit: function (value) { return set({ content: value }); } }));
@@ -953,25 +951,24 @@
 				reorderIds[key] = ids;
 				reorders[key] = useListReorder({ ids: ids, enabled: reorderOn && ids.length > 1, onMove: function (id, beforeId) { moveEntry(key, id, beforeId); } });
 			}
+			// Counts follow the search, not the chosen chip, so every chip says how many entries it would show.
+			const filterCounts = (function () {
+				const all = groupWorldBookEditorEntries(entries, deferredQuery, "all");
+				return { all: Object.keys(all).reduce(function (sum, key) { return sum + all[key].length; }, 0), constant: all.constant.length, keyword: all.keyword.length, off: all.off.length };
+			})();
 			const filterName = WORLD_BOOK_ENTRY_FILTERS.find(function (item) { return item[0] === filter; })[1];
-			const filterMenu = h(ui.Popover, { label: (globalThis.__dshTavernT?.("common.51543d15") ?? "筛选条目"), className: "ap-filter-anchor",
-				trigger: function (t) { return h(ui.Button, { className: "ap-icon-button", "data-on": filter !== "all" || undefined, "aria-label": filter === "all" ? (globalThis.__dshTavernT?.("common.51543d15") ?? "筛选条目") : (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.d246e184", { p0: filterName }) : ("筛选条目：" + filterName)), "aria-expanded": t.open, title: (globalThis.__dshTavernT?.("common.dcce9a14") ?? "筛选"), onClick: t.toggle }, h(ui.Glyph, { name: "filter" })); },
-				content: function (close) {
-					return WORLD_BOOK_ENTRY_FILTERS.map(function (item) {
-						return h("button", { key: item[0], type: "button", role: "menuitemradio", "aria-checked": filter === item[0], className: "ap-menu-item ap-lamp-opt", "data-mode": item[0], onClick: function () { setFilter(item[0]); close(); } },
-							h("span", { className: "ap-lamp-dot" }), h("span", { className: "ap-lamp-opt-name" }, item[1]), filter === item[0] ? h("span", { className: "ap-state-check" }, h(ui.Glyph, { name: "check" })) : null);
-					});
-				} });
 			const tools = h("div", { className: "dsh-wbd-tools" },
 				h(ui.PackSearchBox, { label: (globalThis.__dshTavernT?.("common.50cd128d") ?? "搜索条目"), placeholder: (globalThis.__dshTavernT?.("worldbookDetail.df7533b0") ?? "搜索标题、内容或触发词"), value: query, onChange: setQuery }),
-				filterMenu,
 				h(ui.SortMenu, { sort: entrySort, onSort: changeEntrySort, sorts: WORLD_BOOK_ENTRY_SORTS, reversed: entrySortReversed, onReverse: setEntrySortReversed }),
-				h(ui.IconButton, { icon: "plus", label: (globalThis.__dshTavernT?.("worldbookDetail.ca62aa6b") ?? "新增条目"), disabled: pending > 0, onClick: addEntry }));
+				h(ui.IconButton, { icon: "plus", label: (globalThis.__dshTavernT?.("worldbookDetail.ca62aa6b") ?? "新增条目"), disabled: pending > 0, onClick: addEntry }),
+				h(ui.FilterChips, { label: (globalThis.__dshTavernT?.("common.51543d15") ?? "筛选条目"), value: filter, onChange: setFilter, items: WORLD_BOOK_ENTRY_FILTERS.map(function (item) { return { key: item[0], label: item[1], count: filterCounts[item[0]] }; }) }));
 			const row = function (groupKey) {
 				return function (item) {
 					const entry = item.entry, open = openRefs.has(entry.ref);
 					return h(WorldBookEntryRow, { key: entry.ref, entry: entry, selected: open, onOpen: function () { openEntry(entry.ref); },
-						reorder: reorders[groupKey].row(entry.ref), menuItems: function (close) { return entryMenuItems(entry, groupKey, close); },
+						reorder: reorders[groupKey].row(entry.ref), nudge: reorderOn && reorderIds[groupKey].length > 1 ? { at: reorderIds[groupKey].indexOf(entry.ref), count: reorderIds[groupKey].length, busy: pending > 0,
+							up: function () { const ids = reorderIds[groupKey], at = ids.indexOf(entry.ref); if (at > 0) moveEntry(groupKey, entry.ref, ids[at - 1]); },
+							down: function () { const ids = reorderIds[groupKey], at = ids.indexOf(entry.ref); if (at >= 0 && at < ids.length - 1) moveEntry(groupKey, entry.ref, ids[at + 2] ?? null); } } : null, menuItems: function (close) { return entryMenuItems(entry, groupKey, close); },
 						onLamp: function (mode) { return patchEntry(entry.ref, worldBookLampPatch(mode)); }, menu: open ? entryMenu(entry, groupKey) : null }, open ? editor(entry) : null);
 				};
 			};
