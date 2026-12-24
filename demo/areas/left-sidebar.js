@@ -11,10 +11,22 @@
     let val = s.name; const input = h('input', 'dsh-tavern-input', { value: s.name, style: { width: '100%', fontSize: '16px', padding: '8px', boxSizing: 'border-box' } });
     input.addEventListener('input', () => { val = input.value; });
     const m = ctx.modal({ title: '重命名', size: 'sm', body: (el) => el.append(input), footer: (f) => {
-      const ok = () => { if (val.trim()) { s.name = val.trim(); } m.close(); ctx.rerender(); };
+      const ok = () => { if (val.trim()) { s.name = val.trim(); s.custom = true; } m.close(); ctx.rerender(); };
       f.append(h('button', 'dsh-tavern-btn', { onclick: () => m.close() }, '取消'), h('button', 'dsh-tavern-btn primary', { onclick: ok }, '确定'));
     } });
     setTimeout(() => input.focus(), 30);
+  }
+  const pad = (n) => String(n).padStart(2, '0');
+  const nowStamp = () => { const d = new Date(); return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  function convs(ctx) { return ctx.state.cardConvs || (ctx.state.cardConvs = []); }
+  // create a card-workbench conversation (card mode history)
+  DemoAreas.newWorkbench = function (ctx, task, card) {
+    const S = st(ctx), c = { id: 'w' + Date.now(), task, card: card ? card.name : '', time: nowStamp() };
+    convs(ctx).unshift(c); S.mode = 'card'; S.activeConv = c.id; ctx.state.workbench = c;
+    ctx.toast('已新建卡片工作台对话 · ' + task + (card ? ' · ' + card.name : '')); ctx.rerender(); ctx.closeDrawer && ctx.closeDrawer();
+  };
+  function pickCardForEdit(ctx) {
+    const m = ctx.modal({ title: '选择要修改的人物卡', size: 'sm', body: (el) => el.append(h('div', 'demo-task-list', null, ctx.data.cards.map((c) => h('button', 'demo-task-opt', { type: 'button', onclick: () => { m.close(); DemoAreas.newWorkbench(ctx, '修改人物卡', c); } }, h('b', '', null, c.name), h('small', '', null, (c.tags || []).join(' · ')))))) });
   }
   const STAMP = { s1: '12/24 09:12', s2: '12/23 21:40', s3: '12/20 18:05', s4: '12/22 23:30' };
   function row(ctx, S, s, inGroup) {
@@ -23,7 +35,7 @@
     const preview = String(card.greeting || '').replace(/[“”"]/g, '').replace(/\n+/g, ' ');
     const r = h('div', 'dsh-tavern-side-row has-preview' + (S.active === s.id ? ' active' : ''), { 'data-native-session': s.id },
       h('button', 'dsh-tavern-side-row-main', { onclick: () => { S.active = s.id; S.menu = null; ctx.state.activeSession = s.id; ctx.rerender(); ctx.closeDrawer && ctx.closeDrawer(); } },
-        h('div', 'dsh-tavern-side-row-name', null, h('span', 'dsh-tavern-side-row-title', null, (STAMP[s.id] || s.time) + ' 开局')),
+        h('div', 'dsh-tavern-side-row-name', null, h('span', 'dsh-tavern-side-row-title', null, s.custom ? s.name : (STAMP[s.id] || s.time) + ' 开局')),
         h('div', 'dsh-tavern-side-row-preview' + (expanded ? ' expanded' : ''), null, preview)),
       h('button', 'dsh-tavern-side-row-expand', { type: 'button', 'aria-expanded': String(!!expanded), title: expanded ? '收起预览' : '展开预览', onclick: (e) => { e.stopPropagation(); S.expanded[s.id] = !expanded; ctx.rerender(); } }, h('span', 'dsh-tavern-side-row-expand-icon', null, svg(I.down, 12))),
       h('button', 'dsh-tavern-side-row-more', { type: 'button', title: '对话操作', 'aria-label': '对话操作', onclick: (e) => { e.stopPropagation(); S.menu = menuOpen ? null : s.id; ctx.rerender(); } }, svg(I.more, 16)));
@@ -40,7 +52,7 @@
     const cardRows = [];
     if (play) {
       for (const c of D.cards) {
-        const list = D.sessions.filter((s) => s.cardId === c.id); if (!list.length) continue;
+        const list = D.sessions.filter((s) => s.cardId === c.id && !s.archived); if (!list.length) continue;
         const closed = S.closed[c.id];
         cardRows.push(h('div', 'dsh-tavern-history-group', null,
           h('button', 'dsh-tavern-history-group-toggle', { type: 'button', 'aria-expanded': String(!closed), onclick: () => { S.closed[c.id] = !closed; ctx.rerender(); } },
@@ -49,8 +61,9 @@
           closed ? null : h('div', 'dsh-tavern-history-group-items', null, list.map((s) => row(ctx, S, s, true)))));
       }
     } else {
-      for (const c of []) cardRows.push(h('div', 'dsh-tavern-side-row', null, h('button', 'dsh-tavern-side-row-main', { onclick: () => ctx.stub('打开卡片工作台对话 · ' + c.name) },
-        h('div', 'dsh-tavern-side-row-name', null, h('span', 'dsh-tavern-side-row-title', null, c.name + ' · 改卡')), h('div', 'dsh-tavern-side-row-meta', null, h('span', '', null, '已创建:' + c.name)))));
+      for (const c of convs(ctx)) cardRows.push(h('div', 'dsh-tavern-side-row' + (S.activeConv === c.id ? ' active' : ''), null, h('button', 'dsh-tavern-side-row-main', { onclick: () => { S.activeConv = c.id; ctx.state.workbench = c; ctx.rerender(); ctx.closeDrawer && ctx.closeDrawer(); } },
+        h('div', 'dsh-tavern-side-row-name', null, h('span', 'dsh-tavern-side-row-title', null, c.time + ' ' + c.task)), h('div', 'dsh-tavern-side-row-meta', null, h('span', '', null, c.card ? '人物卡:' + c.card : '新对话'))),
+        h('button', 'dsh-tavern-side-row-more', { type: 'button', title: '删除', 'aria-label': '删除这个对话', onclick: async (e) => { e.stopPropagation(); if (await ctx.confirm('彻底删除这个卡片工作台对话?')) { ctx.state.cardConvs = convs(ctx).filter((x) => x !== c); ctx.rerender(); } } }, svg('<path d="M6 7h12M10 7V5h4v2M8 7l1 12h6l1-12"/>', 16))));
     }
     const sb = h('div', 'dsh-tavern-sidebar', null,
       h('div', 'dsh-tavern-side-top', null,
@@ -66,19 +79,19 @@
       h('div', 'dsh-tavern-side-list', null, cardRows.length ? cardRows : h('div', 'demo-empty demo-side-empty', null, svg('<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 13h4l1.5 2h5L16 13h4"/>', 20), h('div', '', null, '还没有' + (play ? '游玩对话' : '卡片工作台对话')))),
       h('div', 'demo-sbfoot'),
       h('div', 'dsh-tavern-sidebar-about-bar', null, h('span', 'dsh-tavern-sidebar-about-identity', null, 'DSH Tavern v3.7.0 · DSH 0.2.2-rc.5 · 2100d08'),
-        h('button', 'dsh-tavern-sidebar-about-link', { type: 'button', onclick: () => ctx.stub('关于') }, '关于')),
+        h('button', 'dsh-tavern-sidebar-about-link', { type: 'button', onclick: () => ctx.openModal('about') }, '关于')),
       ctx.isAfter()
         ? h('div', 'demo-foot-after', null,
           h('select', 'dsh-tavern-input demo-upd-sel', { 'aria-label': '更新渠道' }, h('option', '', null, '自动（优先 GitHub）'), h('option', '', null, 'GitHub'), h('option', '', null, '镜像')),
           h('div', 'demo-foot-pair', null,
-            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.stub('检查更新') }, '检查更新'),
-            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.stub('离线安装包') }, '离线安装包')),
+            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.openModal('update-check', { auto: true }) }, '检查更新'),
+            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.openModal('offline-update') }, '离线安装包')),
           h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.gear, 16), '设置'))
         : h('div', 'demo-foot-before', null,
           h('div', 'demo-upd-row', null, h('select', 'dsh-tavern-input demo-upd-sel', { 'aria-label': '更新渠道' }, h('option', '', null, '自动（优先 GitHub）'), h('option', '', null, 'GitHub'), h('option', '', null, '镜像'))),
           h('div', 'demo-upd-row demo-upd-row2', null,
-            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.stub('检查更新') }, '检查更新'),
-            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.stub('离线安装包') }, '离线安装包'),
+            h('button', 'demo-upd-btn', { type: 'button', onclick: () => ctx.openModal('update-check', { auto: true }) }, '检查更新'),
+            h('button', 'demo-upd-btn demo-offline', { type: 'button', onclick: () => ctx.openModal('offline-update') }, '离线安装包'),
             h('span', 'demo-foot-ver', null, 'v3.7.0 · ad50343')),
           h('button', 'demo-settings-btn', { onclick: () => ctx.openModal('global-settings') }, svg(I.more, 16), '设置')));
     root.append(sb);
@@ -101,6 +114,7 @@ body.demo-after .demo-foot-after .demo-upd-btn:active,body.demo-after .demo-foot
 .demo-side-empty{display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:80px;font-size:13px;color:var(--dsw-alias-label-secondary)}
 .demo-side-empty>span{width:44px;height:44px;border-radius:50%;background:var(--dsw-alias-interactive-bg-active);display:flex;align-items:center;justify-content:center}
 .dsh-tavern-history-action.is-dim{opacity:.4}
+.demo-task-list[hidden]{display:none}
 .demo-task-list{display:flex;flex-direction:column;padding:4px 0 8px}
 .demo-task-opt{display:block;text-align:left;width:100%;border:0;background:transparent;color:inherit;padding:12px 10px;border-radius:8px;cursor:pointer}
 .demo-task-opt:hover{background:var(--dsw-alias-interactive-bg-hover)}
@@ -119,9 +133,12 @@ body.demo-after .demo-foot-after .demo-upd-btn:active,body.demo-after .demo-foot
 }`);
   DemoTabs.registerModal({ id: 'card-task', open(ctx) {
     const opts = [['新建人物卡', '逐题问答确定角色与开场，可选 MVU 变量和前端美化，先看草图再建卡'], ['修改人物卡', '先选择人物卡，再追加修改任务提示词'], ['空白开始', '不追加任务提示词，自由使用完整卡片 Agent']];
+    const more = [['把人物卡转成 MVU 版', '转换为 MVU 后，状态栏绝对不会掉格式'], ['创建写作 Skill', '从素材中提炼写作提示词，明确适用与禁用场景，用于前台正文写作'], ['从剧本新建人物卡', '先选择至少一份剧本，再进入工作台'], ['修改剧本 / 世界书 / 预设', '先选择一个目标，再进入工作台修改']];
+    let open = false;
     const m = ctx.modal({ title: '选择起始任务', size: 'md', body: (el) => {
-      el.append(h('div', 'demo-task-list', null, opts.map(([t, d]) => h('button', 'demo-task-opt', { type: 'button', onclick: () => { m.close(); ctx.stub('新建卡片工作台对话 · ' + t); } }, h('b', '', null, t), h('small', '', null, d))),
-        h('button', 'demo-task-opt demo-task-more', { type: 'button', onclick: () => ctx.stub('更多任务') }, h('span', '', null, '更多任务'), svg(I.chev, 14))));
+      el.append(h('div', 'demo-task-list', null, opts.map(([t, d]) => h('button', 'demo-task-opt', { type: 'button', onclick: () => { m.close(); if (t === '修改人物卡') pickCardForEdit(ctx); else DemoAreas.newWorkbench(ctx, t); } }, h('b', '', null, t), h('small', '', null, d))),
+        h('button', 'demo-task-opt demo-task-more', { type: 'button', onclick: (e) => { open = !open; const box = e.currentTarget.nextSibling; box.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open)); } }, h('span', '', null, '更多任务'), svg(open ? I.down : I.chev, 14)),
+        h('div', 'demo-task-list', { hidden: true }, more.map(([t, d]) => h('button', 'demo-task-opt', { type: 'button', onclick: () => { m.close(); DemoAreas.newWorkbench(ctx, t); } }, h('b', '', null, t), h('small', '', null, d))))));
     } });
   } });
   DemoAreas.leftSidebar = { render };

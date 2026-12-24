@@ -73,6 +73,17 @@
     };
     return s;
   }
+  function agentDialog(ctx, o) {
+    const log = h('div', null, { style: { display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '55vh', overflow: 'auto' } });
+    const bub = (me, t) => h('div', null, { style: { alignSelf: me ? 'flex-end' : 'flex-start', maxWidth: '88%', padding: '10px 12px', borderRadius: '14px', background: me ? 'var(--dsh-ui-accent, #7a5af8)' : 'rgba(127,127,127,.16)', color: me ? '#fff' : 'inherit', fontSize: '14px', lineHeight: 1.55, whiteSpace: 'pre-wrap' } }, t);
+    const trace = h('div', null, { style: { fontSize: '12px', opacity: .8, display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px 10px', border: '1px dashed rgba(127,127,127,.5)', borderRadius: '10px' } });
+    log.append(bub(true, o.ask), trace);
+    let applyBtn = null, alive = true;
+    const m = ctx.modal({ title: o.title, size: 'md', onClose: () => { alive = false; }, body: (el) => el.append(log),
+      footer: (f) => { applyBtn = h('button', 'dsh-tavern-btn primary', { type: 'button', disabled: true, onclick: () => { ctx.toast(o.applied); m.close(); } }, o.applyLabel); f.append(h('button', 'dsh-tavern-btn', { type: 'button', onclick: () => m.close() }, '关闭'), applyBtn); } });
+    o.steps.forEach((t, i) => setTimeout(() => { if (alive) trace.append(h('div', null, null, '✓ ' + t)); }, 350 * (i + 1)));
+    setTimeout(() => { if (!alive) return; log.append(bub(false, o.reply)); applyBtn.disabled = false; log.scrollTop = 9e4; }, 350 * (o.steps.length + 1) + 200);
+  }
   function section(ctx, key, title, extra, body) {
     const s = st(ctx), A = ctx.isAfter();
     const folded = A && s.folded[key];
@@ -150,9 +161,9 @@
     body.append(h('footer', 'fork-status-foot', null,
       h('details', 'fork-status-menu', null, h('summary', null, '调整文风'), h('div', null,
         h('button', { type: 'button', onclick: () => { gin.scrollIntoView({ block: 'center' }); gin.focus(); } }, '只改这一局'),
-        h('button', { type: 'button', onclick: () => ctx.stub('调整人物卡文风(调用模型)') }, '改人物卡'),
+        h('button', { type: 'button', onclick: () => agentDialog(ctx, { title: '改人物卡文风', ask: '把「雾港侦探社」的文风调得更冷峻、少形容词。', steps: ['读取人物卡「雾港侦探社」的描述与开场白', '对照当前文风样例与预设「猫猫文风」', '生成 3 处修改建议'], reply: '建议改动（演示的预设回复，未调用真实模型）：\n1. 描述里把「阴郁而神秘的港口」改为「雾。码头。没人说话。」\n2. 开场白删去两处比喻，改为短句动作。\n3. 在 system 提示加一条「多用短句，让动作替代心理描写」。', applyLabel: '应用到人物卡', applied: '已应用到人物卡（仅演示内存，未写入文件）' }) }, '改人物卡'),
         h('button', { type: 'button', onclick: () => ctx.openTab('presets', { section: 'preset' }) }, '换预设'))),
-      h('button', { type: 'button', class: 'fork-status-link', onclick: () => ctx.stub('交给调试 Agent') }, '交给调试 Agent')));
+      h('button', { type: 'button', class: 'fork-status-link', onclick: () => agentDialog(ctx, { title: '调试 Agent', ask: '本轮状态栏的「好感度」没有按规则增加，请帮我排查。', steps: ['读取最近一轮的 mvu_update 条目「好感度规则」', '核对变量 好感度: 35 与本轮输出', '检查规则触发条件「主动关心委托人」'], reply: '排查结果（演示的预设回复）：本轮玩家没有表达对委托人的关心，所以规则未触发，属于预期行为。如果想更容易触发，可以把条件放宽为「玩家询问委托人状况」。', applyLabel: '按建议修改规则', applied: '已记录修改建议（演示，未改动世界书）' }) }, '交给调试 Agent')));
     const aside = h('aside', 'dsh-tavern-status fork-status' + (A ? ' dm-after-status' : ''));
     if (A) { aside.append(h('div', 'dm-st-top', null, links, settleDot)); } else body.prepend(links);
     aside.append(body);
@@ -332,11 +343,20 @@
     }
     const head = h('header', 'dsh-sg-inspector-head', null, h('div', 'dsh-sg-inspector-title-group', null, h('h3', null, isG ? '全局世界书' : n.title),
       !isG ? h('div', 'dsh-sg-inspector-badges', null, n.isEntry ? h('span', 'dsh-sg-tag', null, '入口阶段') : null, n.isTerminal ? h('span', 'dsh-sg-tag', null, '终局阶段') : null, live && n.id === G.current ? h('span', 'dsh-sg-tag is-accent', null, '当前生效中') : null, live && G.candidates[n.id] ? h('span', 'dsh-sg-tag is-candidate', null, '候选后继') : null) : h('div', 'dsh-sg-inspector-badges', null, h('span', 'dsh-sg-tag', null, '全局 1 本 · 1 条'))),
-      live && !isG && n.id !== G.current ? h('button', { type: 'button', class: 'dsh-tavern-btn dsh-sg-switch-btn', onclick: async () => { if (await ctx.confirm('强制切换到「' + n.title + '」?')) { ctx.stub('强制切换剧情阶段(写入存档)'); } } }, '切换到此阶段') : null);
+      live && !isG && n.id !== G.current ? h('button', { type: 'button', class: 'dsh-tavern-btn dsh-sg-switch-btn', onclick: async () => { if (await ctx.confirm('强制切换到「' + n.title + '」?')) { G.current = n.id; if (!G.visited.includes(n.id)) G.visited.push(n.id); s.sel = n.id; ctx.toast('已切换到「' + n.title + '」'); ctx.rerender(); } } }, '切换到此阶段') : null);
     return h('section', 'dsh-sg-inspector', null, head, tabBtns, body);
   }
-  function renderGraph(root, ctx) {
+  function renderGraph(root, ctx, arg) {
     root.textContent = ''; const s = sg(ctx), A = ctx.isAfter(), live = s.mode === 'live';
+    if (arg) s.demoLoaded = true;
+    if (!A && !s.demoLoaded) {
+      root.append(h('div', 'dsh-sg-empty-wrap', { style: { padding: '12px' } }, h('div', 'dsh-sg-empty', { style: { border: '1px dashed var(--dsh-ui-border, #ccc)', borderRadius: '10px', padding: '16px' } },
+        h('h3', '', { style: { margin: '0 0 8px', fontSize: '16px', fontWeight: 600 } }, '暂无剧情图人物卡'),
+        h('p', '', { style: { margin: '0 0 12px', fontSize: '13px', lineHeight: 1.6, opacity: .75 } }, '当前会话与人物卡库中还没有包含多阶段剧情图（x_dsh_story_graph）的卡片。导入支持剧情图的 .dshcard 后，这里会完整呈现阶段有向图、全局与各阶段世界书、准入条件与门控调试。'),
+        h('button', 'dsh-tavern-btn', { type: 'button', onclick: () => ctx.openTab('cards') }, '前往人物卡库 ↗')),
+        h('button', '', { type: 'button', style: { marginTop: '10px', background: 'none', border: 0, padding: '4px 0', fontSize: '11px', opacity: .5, textDecoration: 'underline', color: 'inherit', cursor: 'pointer' }, onclick: () => { s.demoLoaded = true; ctx.rerender(); } }, '(demo) 载入示例剧情图')));
+      return;
+    }
     const visited = new Set(live ? G.visited : []);
     const trav = new Set(); for (let i = 1; i < G.visited.length; i++) trav.add(G.visited[i - 1] + '->' + G.visited[i]);
     const nodesEls = G.nodes.map(n => {

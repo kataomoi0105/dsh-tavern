@@ -3,6 +3,11 @@
 (function () {
   const D = window.DemoTabs, h = D.h;
 
+  function pickFile(accept, cb, asUrl) {
+    const i = h('input', '', { type: 'file', accept, style: { display: 'none' } });
+    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const r = new FileReader(); r.onload = () => cb(f, asUrl ? r.result : '', asUrl ? '' : r.result); asUrl ? r.readAsDataURL(f) : r.readAsText(f); };
+    document.body.append(i); i.click();
+  }
   /* ---------- icons ---------- */
   const IC = {
     search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.35-4.35',
@@ -153,8 +158,8 @@
       },
       star(c) { ext(c).starred = !ext(c).starred; rr(); },
       exportCard(c) { DemoXfer.exportCard(ctx, c); },
-      cover() { ctx.stub('上传封面或人物卡'); },
-      update() { ctx.stub('更新人物卡(用新文件替换)'); },
+      cover(c) { pickFile('image/*', (f, url) => { c.cover = 'center/cover url(' + url + ')'; ctx.toast('已把「' + f.name + '」设为「' + c.name + '」的封面(仅本次演示内存)'); rr(); }, true); },
+      update(c) { pickFile('.json,.png,.dsh', (f) => { ext(c).updated = f.name; ctx.toast('已用「' + f.name + '」替换「' + c.name + '」(演示:未真正解析文件,不改动内容)'); rr(); }); },
       select(c) { S.managing = true; S.sel = [c.id]; S.openId = null; rr(); }
     };
   }
@@ -177,7 +182,7 @@
       if (detail) {
         el.append(it('导出…', () => A.exportCard(c)), it('管理存档…', () => ctx.openTab('sessions', c.id)), it('另存副本', () => A.duplicate(c)), it(ext(c).starred ? '取消收藏' : '收藏', () => A.star(c)), it('更新', () => A.update(c)), it('删除', () => A.remove(c), { danger: true }));
       } else {
-        el.append(it('导出', () => A.exportCard(c)), it('另存副本', () => A.duplicate(c)), it('重命名', () => A.rename(c)), it('上传封面…', A.cover),
+        el.append(it('导出', () => A.exportCard(c)), it('另存副本', () => A.duplicate(c)), it('重命名', () => A.rename(c)), it('上传封面…', () => A.cover(c)),
           optBtn('标签', (e) => { e.stopPropagation(); tagsPage(el, close); }, { more: true }),
           it(ext(c).starred ? '取消收藏' : '收藏', () => A.star(c)), it('选择', () => A.select(c)), it('更新', () => A.update(c)), it('删除', () => A.remove(c), { danger: true }));
       }
@@ -200,8 +205,8 @@
       el.append(optBtn('选择本地文件…', () => { close(); DemoXfer.importCard(ctx); }));
       el.append(optBtn('从网址导入…', (ev) => {
         ev.stopPropagation(); el.textContent = '';
-        const u = h('input', 'dsh-card-ui-input', { type: 'url', placeholder: '粘贴卡片网址', 'aria-label': '卡片网址', onkeydown: (k) => { if (k.key === 'Enter' && u.value.trim()) { close(); ctx.stub('从网址导入人物卡'); } } });
-        el.append(h('div', 'dsh-tavern-card-import-url', null, u, h('button', 'dsh-card-ui-btn is-primary is-sm', { type: 'button', onclick: () => { if (u.value.trim()) { close(); ctx.stub('从网址导入人物卡'); } } }, '导入'))); u.focus();
+        const u = h('input', 'dsh-card-ui-input', { type: 'url', placeholder: '粘贴卡片网址', 'aria-label': '卡片网址', onkeydown: (k) => { if (k.key === 'Enter' && u.value.trim()) { close(); ctx.stub('从网址导入人物卡需要联网下载,演示环境没有网络'); } } });
+        el.append(h('div', 'dsh-tavern-card-import-url', null, u, h('button', 'dsh-card-ui-btn is-primary is-sm', { type: 'button', onclick: () => { if (u.value.trim()) { close(); ctx.stub('从网址导入人物卡需要联网下载,演示环境没有网络'); } } }, '导入'))); u.focus();
       }));
     }) }, cls ? [ic('download', 16), h('span', '', null, '导入')] : ic('download', 15));
 
@@ -415,7 +420,7 @@
         more),
       h('div', 'dsh-card-hero', null,
         h('div', 'dsh-card-cover-wrap', null, h('span', 'dsh-card-cover is-empty', { 'aria-hidden': 'true', style: { background: c.cover } }, h('span', '', null, c.name)),
-          h('button', 'dsh-card-cover-upload', { type: 'button', 'aria-label': '上传封面或人物卡', title: '上传封面或人物卡', onclick: A.cover }, glyph('upload'))),
+          h('button', 'dsh-card-cover-upload', { type: 'button', 'aria-label': '上传封面或人物卡', title: '上传封面或人物卡', onclick: () => A.cover(c) }, glyph('upload'))),
         h('div', 'dsh-card-side', null, h('span', 'dsh-tavern-card-detail-tags', null, tagEls, tagEdit), h('div', 'dsh-card-counts', null, counts)),
         after ? null : play));
 
@@ -423,7 +428,7 @@
     const scriptOptions = (el, close) => {
       if (x.script) el.append(optBtn('未绑定', () => { close(); ctx.confirm('解除剧本《' + x.script.title + '》绑定?\n已有剧本会话保留,新会话将按自由故事推进。').then((ok) => { if (ok) { x.script = null; rr(); } }); }));
       SCRIPT_LIB.forEach((s) => el.append(optBtn(s.title, () => { close(); x.script = s; rr(); }, { note: x.script && x.script.path === s.path ? s.chunkCount + ' 段' : '', role: 'menuitemradio', checked: !!(x.script && x.script.path === s.path) })));
-      el.append(optBtn('导入新剧本…', () => { close(); ctx.stub('导入新剧本文件'); }));
+      el.append(optBtn('导入新剧本…', () => { close(); pickFile('.txt,.md', (f, url, text) => { const t = f.name.replace(/\.[^.]+$/, ''); const sc = { title: t, path: 'scripts/' + f.name, chunkCount: Math.max(1, Math.ceil(text.length / 1500)) }; SCRIPT_LIB.push(sc); x.script = sc; ctx.toast('已导入并绑定剧本「' + t + '」(' + sc.chunkCount + ' 段)'); rr(); }); }));
     };
     const scriptField = x.script ? menuField('剧本', x.script.title, scriptOptions, '绑定后,新开的游玩按剧本分段推进;更换或解绑会影响用这张卡的剧本对话。')
       : h('div', 'fork-inline-field', { 'data-kind': 'menu', 'data-wide': '' }, h('button', 'fork-inline-chip-add', { type: 'button', title: '剧本', onclick: (e) => popup(e.currentTarget, 'dsh-card-native-menu', scriptOptions) }, ic('plus', 12, 'fork-inline-glyph'), h('span', '', null, '剧本')));
@@ -490,7 +495,7 @@
       body: h('ul', 'dsh-card-plugins', { 'aria-label': '卡内插件' }, plugins.map((p) => h('li', 'dsh-card-plugin-row', null,
         h('span', 'dsh-card-plugin-text', null, h('span', 'dsh-card-book-name', null, p.name), p.purpose ? h('span', 'dsh-card-plugin-purpose', null, p.purpose) : null),
         h('span', 'dsh-card-plugin-state' + (p.enabled ? '' : ' off'), null, p.enabled ? '已启用' : '未启用'),
-        h('button', 'dsh-tavern-btn', { type: 'button', title: '上传插件的新版本', onclick: () => ctx.stub('上传插件新版本并比对') }, '更新')))) }) : null;
+        h('button', 'dsh-tavern-btn', { type: 'button', title: '上传插件的新版本', onclick: () => pickFile('.js,.zip,.json', (f) => ctx.toast('「' + p.name + '」已用「' + f.name + '」比对:演示不解析插件,未发现破坏性变更')) }, '更新')))) }) : null;
 
     /* 扩展内容 */
     const E = x.ext, total = E.regex.length + E.helper.length + E.other.length + E.mvu.length;

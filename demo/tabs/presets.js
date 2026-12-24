@@ -43,6 +43,13 @@
   const menuRow = (opts) => sel(opts.value, opts.options, opts.onchange, opts.label);
 
   // ---- shared: system prompts body (before = faithful; after = grouped, search-free, toggle first) ----
+  function importPreset(ctx, s) {
+    window.DemoXfer.importDialog(ctx, { title: '导入预设', hint: '选择酒馆预设 .json', sampleName: '示例预设.json',
+      sample: () => ({ name: '示例:冷峻侦探', prompts: [{ name: '写作者', role: 'system', content: '你是冷峻的悬疑作者。' }] }),
+      onData(o) { const name = String(o.name || o.title || '导入的预设'), pr = Array.isArray(o.prompts) ? o.prompts : [];
+        s.presets.push({ path: 'presets/' + name + '.json', title: name, front: pr.map((e, i) => ({ entryKey: 'i' + i + Date.now() % 9999, name: String(e.name || '条目' + (i + 1)), role: e.role || 'system', content: String(e.content || ''), enabled: e.enabled !== false })), middle: [], back: [], regex: [] });
+        return '已导入预设「' + name + '」(' + pr.length + ' 条)'; } });
+  }
   function renderSystemPrompts(root, ctx, s, after, opts) {
     const sets = s.promptSets;
     const dirtyCount = () => Object.keys(s.promptDrafts).length;
@@ -52,7 +59,7 @@
       if (action === 'create') { sets.sets.push({ id: 'ps' + (sets.sets.length + 1 + Math.random().toString(16).slice(2, 4)), name: '新方案' + (sets.sets.length + 1) }); sets.activeId = sets.sets[sets.sets.length - 1].id; s.promptNotice = '已新建方案。'; }
       if (action === 'duplicate') { sets.sets.push({ id: 'ps' + Math.random().toString(16).slice(2, 6), name: active.name + ' 副本' }); sets.activeId = sets.sets[sets.sets.length - 1].id; s.promptNotice = '已复制方案。'; }
       if (action === 'rename') { const n = window.prompt('重命名方案', active.name); if (!n) return; active.name = n; s.promptNotice = '已重命名。'; }
-      if (action === 'export') { ctx.stub('导出当前方案为文件（浏览器下载）'); return; }
+      if (action === 'export') { window.DemoXfer.exportDialog(ctx, { title: '导出方案 · ' + active.name, filename: active.name + '.json', obj: { name: active.name, items: sets.items || sets.sets } }); return; }
       if (action === 'delete') { if (sets.sets.length < 2) return; if (!(await ctx.confirm('删除方案“' + active.name + '”？删除后切换到另一个方案，此操作不能撤销。'))) return; sets.sets = sets.sets.filter(x => x !== active); sets.activeId = sets.sets[0].id; s.promptNotice = '方案已删除，已切换到其他方案。'; }
       ctx.rerender();
     };
@@ -94,7 +101,7 @@
     if (cur) return renderPresetDetail(wrap, ctx, s, after, cur);
     const active = s.presets.find(p => p.path === s.activePresetPath);
     const selectPreset = v => { s.activePresetPath = v; s.notice = '新游戏默认预设已更新。'; ctx.rerender(); };
-    wrap.append(h('div', 'dsh-tavern-status-head', h('div', 'dsh-tavern-status-title', after ? '预设库' : '酒馆预设库'), after ? null : h('div', 'dsh-tavern-question-sub', '导入、选择和修改酒馆预设'), after ? null : btn('导入', '', () => ctx.stub('导入酒馆预设 JSON 文件'))));
+    wrap.append(h('div', 'dsh-tavern-status-head', h('div', 'dsh-tavern-status-title', after ? '预设库' : '酒馆预设库'), after ? null : h('div', 'dsh-tavern-question-sub', '导入、选择和修改酒馆预设'), after ? null : btn('导入', '', () => importPreset(ctx, s))));
     wrap.append(h('div', 'dsh-tavern-preset-list',
       h('div', 'dsh-tavern-preset-selector', h('span', 'dsh-tavern-preset-selector-label', '新游戏默认预设'),
         h('div', 'dsh-tavern-preset-selector-controls', sel(s.activePresetPath, [['', '不使用酒馆预设（默认）']].concat(s.presets.map(p => [p.path, p.title])), selectPreset, '新游戏默认预设'),
@@ -108,7 +115,7 @@
         h('p', null, h('strong', null, '后段：'), '放在本轮发给模型的内容最末尾，最后再强调输出格式、篇幅等要求。')),
       s.presets.map(p => h('div', 'dsh-tavern-preset-row' + (after && p.path === s.activePresetPath ? ' is-active' : ''),
         h('div', 'dsh-tavern-preset-row-head', h('button', 'dsh-tavern-preset-row-main', { type: 'button', onclick: () => { s.detailPath = p.path; ctx.rerender(); } }, h('b', null, p.title), h('span', null, counts(p)))),
-        h('div', 'dsh-tavern-preset-row-actions', btn(after ? '打开 ›' : '打开预设 ›', '', () => { s.detailPath = p.path; ctx.rerender(); }), btn('导出', '', () => ctx.stub('导出预设 JSON 文件')),
+        h('div', 'dsh-tavern-preset-row-actions', btn(after ? '打开 ›' : '打开预设 ›', '', () => { s.detailPath = p.path; ctx.rerender(); }), btn('导出', '', () => window.DemoXfer.exportDialog(ctx, { title: '导出预设', filename: p.title + '.json', obj: p })),
           btn('重命名', '', () => { const n = window.prompt('重命名酒馆预设', p.title); if (n) { p.title = n; ctx.rerender(); } }),
           btn('删除', 'danger', async () => { if (await ctx.confirm('删除酒馆预设“' + p.title + '”？工作版和原版都会删除；已有对话保留。')) { if (s.activePresetPath === p.path) s.activePresetPath = ''; s.presets = s.presets.filter(x => x !== p); ctx.rerender(); } })))),
       s.presets.length ? null : h('div', 'dsh-tavern-status-empty', '还没有外部预设')));
@@ -172,7 +179,7 @@
     wrap.append(h('div', 'dsh-tavern-status-head', btn(after ? '← 返回' : '← 返回酒馆预设库', '', () => { s.detailPath = ''; ctx.rerender(); }), h('div', 'dsh-tavern-status-title', p.title)));
     wrap.append(h('div', 'dsh-tavern-preset-detail',
       after ? null : h('div', 'dsh-tavern-preset-summary', h('b', null, '编辑前／中／后三段预设'), h('p', null, '前、中、后表示这些内容放在提示词的什么位置。点击条目就能修改；拖动左侧手柄可调整顺序或跨段移动，松开后自动保存。')),
-      h('div', 'dsh-tavern-preset-detail-actions', btn('新建条目', 'primary', openNew), btn('导出', '', () => ctx.stub('导出预设 JSON 文件'))),
+      h('div', 'dsh-tavern-preset-detail-actions', btn('新建条目', 'primary', openNew), btn('导出', '', () => window.DemoXfer.exportDialog(ctx, { title: '导出预设', filename: 'preset.json', obj: s.presets.find(q => q.path === (s.detailPath || '')) || s.presets[0] }))),
       h('div', 'dsh-tavern-preset-section-title', '提示词三段 · ' + total + ' 个源条目'),
       phases.map(phaseSec),
       h('div', 'dsh-tavern-preset-section-title', '正则脚本 · ' + p.regex.length), p.regex.map(regexRow)));
@@ -218,9 +225,9 @@
         ['preset', 'systemPrompts'].map(p => h('div', available[p] ? '' : 'is-disabled',
           h('button', 'dsh-tavern-prompt-state is-toggle ' + (ex[p] && available[p] ? 'on' : 'off'), { type: 'button', role: 'switch', disabled: !available[p], 'aria-label': '导出' + names[p], onclick: () => { ex[p] = !ex[p]; ctx.rerender(); } }, ''),
           h('span', null, names[p]), h('small', null, available[p] ? current(p) : '未选择，无法导出'))),
-        h('div', 'dsh-tavern-preset-hub-export-actions', btn('取消', '', () => { s.exporting = null; ctx.rerender(); }), btn('导出所选', 'primary', () => { ctx.stub('导出设置包 .dshpreset.json（' + chosen.map(c => names[c]).join('、') + '）'); s.exporting = null; s.notice = '已导出 ' + chosen.map(c => names[c]).join('、') + '。'; ctx.rerender(); }, { disabled: !chosen.length })));
+        h('div', 'dsh-tavern-preset-hub-export-actions', btn('取消', '', () => { s.exporting = null; ctx.rerender(); }), btn('导出所选', 'primary', () => { window.DemoXfer.exportDialog(ctx, { title: '导出设置包', filename: 'settings.dshpreset.json', obj: { kind: 'dshpreset', parts: chosen.map(c => names[c]), preset: chosen.includes('preset') ? s.presets.find(q => q.path === s.activePresetPath) : undefined, systemPrompts: chosen.includes('systemPrompts') ? s.promptSets.sets : undefined } }); s.exporting = null; s.notice = '已导出 ' + chosen.map(c => names[c]).join('、') + '。'; ctx.rerender(); }, { disabled: !chosen.length })));
     };
-    const importBtn = btn('导入', '', () => ctx.stub('导入预设包 / 酒馆预设 / 系统提示词文件（.json）'));
+    const importBtn = btn('导入', '', () => importPreset(ctx, s));
     const exportBtn = btn('导出…', 'primary', () => { s.exporting = { preset: available.preset, systemPrompts: true }; s.notice = ''; ctx.rerender(); }, { disabled: !!s.exporting });
 
     if (after) return renderHubAfter(root, ctx, s, { importBtn, exportBtn, exportPanel, sections });

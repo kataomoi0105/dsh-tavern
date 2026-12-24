@@ -441,8 +441,45 @@
     const list = h('div', 'ap-pack-list'); function draw() { list.textContent = ''; PACKS.forEach((p, i) => { if (S.searchPack && !p[0].includes(S.searchPack)) return; const on = S.packLamp[i] === 'on'; list.append(h('div', 'ap-pack-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px' } }, h('i', 'ap-lamp-dot', { 'data-state': on ? 'on' : 'off', style: { width: '10px', height: '10px', borderRadius: '50%', background: on ? '#4caf7a' : '#999', flex: 'none' } }), h('span', 'ap-pack-name', { style: { flex: 1 } }, p[0]), h('span', 'ap-section-meta', null, p[2] + ' 项'), h('button', 'fork-mod-switch', { type: 'button', onclick: () => { S.packLamp[i] = on ? 'off' : 'on'; draw(); } }, on ? '本卡使用' : p[1] === '全局' ? '全局' : '关闭'))); }); }
     draw();
     const act = h('span', '', { style: { display: 'inline-flex', gap: '6px' } }, btn('管理', () => packManage(ctx, S)), btn('导出', () => exportSheet(ctx, S)), h('button', 'ap-icon-button', { type: 'button', 'aria-label': '更多', onclick: () => moreMenu(ctx, S) }, '…'));
-    if (!ctx.isAfter()) return mkSection(S, '素材包', [h('div', '', { style: { textAlign: 'center', padding: '20px 0', opacity: .8 } }, h('div', '', { style: { fontSize: '20px' } }, '📥'), '未使用素材包')], { cls: 'ap-pack-section', meta: 0, action: act, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡。' });
+    if (!ctx.isAfter()) return beforePacks(ctx, S, re);
     return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, q, btn('管理', () => packManage(ctx, S)), btn('导入卡 ZIP', () => moreMenu(ctx, S)), btn('导出', () => exportSheet(ctx, S))), list, h('button', 'ap-inline-link', { type: 'button', onclick: () => ctx.stub('去舞台素材安装或新建') }, '去舞台素材安装或新建 ›')], { cls: 'ap-pack-section', meta: PACKS.length, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡，「导入」打开卡片 ZIP。' });
+  }
+  const ICO = { '⚲': '<path d="M4 7h16M7 12h10M10 17h4"/>', '⇅': '<path d="M8 5v14M8 19l-3-3M8 19l3-3M16 19V5M16 5l-3 3M16 5l3 3"/>', '⤴': '<path d="M12 15V4M8 8l4-4 4 4M5 14v6h14v-6"/>', '⤓': '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>', '＋': '<path d="M12 5v14M5 12h14"/>' };
+  function assetStore(ctx) { const st = ctx.state; return st.stageAssets = st.stageAssets || { q: '', sort: 'name', filter: 'all', items: [{ name: '系统设置（请勿删除）', size: 1, on: false, voice: true }] }; }
+  function beforePacks(ctx, S, re) {
+    const A = assetStore(ctx), M = S._bm = S._bm || { manage: false, q: '', filter: 'all', sort: 'name' };
+    const sub = { cls: 'ap-pack-section', meta: A.items.length };
+    const act = M.manage ? h('button', 'ap-manage dsh-tavern-btn', { type: 'button', style: { color: '#e8683a', borderColor: 'transparent', background: 'rgba(232,104,58,.12)', minHeight: '28px', fontSize: '12px' }, onclick: () => { M.manage = false; re(); } }, '完成')
+      : h('button', 'ap-manage dsh-tavern-btn', { type: 'button', onclick: () => { M.manage = true; re(); } }, '管理');
+    if (!M.manage) { const used = A.items.filter((x) => x.on); return mkSection(S, '素材包', [used.length ? h('div', '', null, used.map((x) => h('div', '', { style: { minHeight: '40px', display: 'flex', alignItems: 'center' } }, x.name))) : h('div', '', { style: { textAlign: 'center', padding: '20px 0', opacity: .8 } }, h('div', '', { style: { fontSize: '20px' } }, '📥'), '未使用素材包')], Object.assign(sub, { action: act, help: '这张卡用到的素材包。' })); }
+    const list = h('div', 'ap-pack-list');
+    const draw = () => { list.textContent = ''; let it = A.items.filter((x) => (!M.q || x.name.includes(M.q)) && (M.filter === 'all' || (M.filter === 'on' ? x.on : !x.on)));
+      it = it.slice().sort((a, b) => M.sort === 'name' ? a.name.localeCompare(b.name, 'zh') : b.size - a.size);
+      if (!it.length) list.append(h('div', '', { style: { opacity: .6, padding: '12px 0' } }, '没有匹配的素材包'));
+      it.forEach((x) => list.append(h('div', 'ap-pack-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px' } }, h('span', '', { style: { flex: 1 } }, x.name, x.voice ? ' 🎤' : ''), h('button', 'dsh-tavern-btn', { type: 'button', style: { borderRadius: '14px', minHeight: '28px' }, onclick: () => { x.on = !x.on; draw(); } }, x.on ? '开启' : '关闭')))); };
+    const q = h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包', value: M.q, style: { flex: 1, minWidth: 0 }, oninput: (e) => { M.q = e.target.value; draw(); } });
+    const ib = (t, lab, on) => { const b = h('button', 'ap-icon-button', { type: 'button', 'aria-label': lab, title: lab, style: { minWidth: '36px', minHeight: '36px', background: 'none', border: 0, color: 'inherit', fontSize: '16px' }, onclick: on }); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[t] || '') + '</svg>'; return b; };
+    draw();
+    return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', alignItems: 'center' } }, q, ib('⚲', '筛选', () => { M.filter = { all: 'on', on: 'off', off: 'all' }[M.filter]; ctx.toast('筛选：' + { all: '全部', on: '已开启', off: '未开启' }[M.filter]); draw(); }), ib('⇅', '排序', () => { M.sort = M.sort === 'name' ? 'size' : 'name'; ctx.toast('排序：' + (M.sort === 'name' ? '名称' : '大小')); draw(); })), list,
+      h('button', 'ap-inline-link', { type: 'button', style: { color: '#e8683a', background: 'none', border: 0, padding: '8px 0', cursor: 'pointer' }, onclick: () => ctx.openTab('stage-assets') }, '去舞台素材安装或新建 >')], Object.assign(sub, { action: act, help: '这张卡用到的素材包。' }));
+  }
+  function renderAssets(root, ctx) {
+    root.textContent = ''; const A = assetStore(ctx);
+    const wrap = h('div', 'stg-root fork-tab-scroll'), ui = h('div', 'ap-ui', { style: { padding: '12px 14px 24px' } }); wrap.append(ui); root.append(wrap);
+    const list = h('div');
+    const draw = () => { list.textContent = ''; let it = A.items.filter((x) => (!A.q || x.name.includes(A.q)) && (A.filter === 'all' || (A.filter === 'on' ? x.on : !x.on)));
+      it = it.slice().sort((a, b) => A.sort === 'name' ? a.name.localeCompare(b.name, 'zh') : b.size - a.size);
+      if (!it.length) list.append(h('div', '', { style: { opacity: .6, padding: '16px 0' } }, '没有匹配的素材'));
+      it.forEach((x) => list.append(h('div', '', { style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '44px' } }, h('span', '', { style: { flex: 1, fontWeight: 600, minWidth: 0 } }, x.name), h('span', '', { style: { fontSize: '12px', opacity: .7 } }, x.size + ' KB'), h('span', '', { 'aria-hidden': 'true', style: { opacity: .7 } }, '⬆'), h('button', 'dsh-tavern-btn', { type: 'button', style: { borderRadius: '14px', minHeight: '28px' }, onclick: () => { x.on = !x.on; draw(); } }, x.on ? '开启' : '关闭')))); };
+    const q = h('input', 'ap-search', { type: 'search', placeholder: '搜索', 'aria-label': '搜索舞台素材', value: A.q, style: { flex: 1, minWidth: 0 }, oninput: (e) => { A.q = e.target.value; draw(); } });
+    const file = h('input', '', { type: 'file', hidden: true, onchange: (e) => { const f = e.target.files[0]; if (f) { A.items.push({ name: f.name.replace(/\.[^.]+$/, ''), size: Math.max(1, Math.round(f.size / 1024)), on: false }); draw(); ctx.toast('已导入（仅内存）'); } e.target.value = ''; } });
+    const ib = (t, lab, on) => { const b = h('button', 'ap-icon-button', { type: 'button', 'aria-label': lab, title: lab, style: { minWidth: '36px', minHeight: '36px', background: 'none', border: 0, color: 'inherit', fontSize: '16px' }, onclick: on }); b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[t] || '') + '</svg>'; return b; };
+    ui.append(h('h2', '', { style: { margin: '0 0 10px', fontSize: '18px', fontWeight: 600 } }, '舞台素材'),
+      h('div', '', { style: { display: 'flex', gap: '4px', alignItems: 'center' } }, q,
+        ib('⚲', '筛选', () => { A.filter = { all: 'on', on: 'off', off: 'all' }[A.filter]; ctx.toast('筛选：' + { all: '全部', on: '已开启', off: '未开启' }[A.filter]); draw(); }),
+        ib('⇅', '排序', () => { A.sort = A.sort === 'name' ? 'size' : 'name'; ctx.toast('排序：' + (A.sort === 'name' ? '名称' : '大小')); draw(); }),
+        ib('⤴', '导出', () => ctx.stub('导出素材包文件')), ib('⤓', '导入', () => file.click()), ib('＋', '新建', () => { A.items.push({ name: '新素材包 ' + (A.items.length + 1), size: 1, on: false }); draw(); }), file),
+      list); draw();
   }
   function castSection(ctx, S, re) {
     if (!ctx.isAfter()) return mkSection(S, '人物', [h('button', 'ap-icon-button', { type: 'button', 'aria-label': '添加人物', style: { width: '36px', height: '36px', border: '1px dashed currentColor', borderRadius: '6px', background: 'none', color: 'inherit', fontSize: '18px' }, onclick: () => ctx.stub('添加人物（从素材包选择）') }, '+')]);
@@ -624,5 +661,6 @@ body.demo-after .stg-after-pv{grid-area:pv}body.demo-after .stg-after-nav{grid-a
   }
 
   D.register({ id: 'bubbles', title: '舞台设置', render: renderBubbles });
+  D.register({ id: 'stage-assets', title: '舞台素材', render: renderAssets });
   D.register({ id: 'stage-config', title: '舞台引擎', render: renderConfig });
 })();

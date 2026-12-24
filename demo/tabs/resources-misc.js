@@ -29,12 +29,17 @@
   const body = t => t.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '');
   const md = text => h('div', 'dsh-skill-document-md', body(text).split('\n').map(l => l.startsWith('# ') ? h('h3', null, l.slice(2)) : l.startsWith('## ') ? h('h4', null, l.slice(3)) : l.trim() ? h('p', null, l) : null));
 
+  function importSkill(ctx) {
+    const i = h('input', '', { type: 'file', accept: '.md', style: { display: 'none' } });
+    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const r = new FileReader(); r.onload = () => { const s = SK(ctx), tx = String(r.result), nm = (tx.match(/^name:\s*(.+)$/m) || [])[1] || f.name.replace(/\.md$/i, ''), ds = (tx.match(/^description:\s*(.+)$/m) || [])[1] || ''; s.items.push({ name: nm.trim(), source: 'user', description: ds.trim(), agents: ['foreground'], defaultEnabled: false, content: tx, references: [] }); ctx.toast('已导入 Skill「' + nm.trim() + '」(.zip 压缩包演示不解析)'); ctx.rerender(); }; r.readAsText(f); };
+    document.body.append(i); i.click();
+  }
   function renderSkills(root, ctx) {
     root.textContent = '';
     const s = SK(ctx), after = ctx.isAfter();
     if (s.opened) return renderSkillDetail(root, ctx, s, after);
     const setAgents = (sk, agents) => { sk.agents = agents; ctx.rerender(); };
-    const headBtns = [btn(after ? '导入' : '导入 Skill', '', () => ctx.stub('导入 SKILL.md 或 .zip 压缩包'), { title: '导入 SKILL.md，或包含 SKILL.md 与 references/ 的文件夹压缩包' }), btn('刷新', '', () => { ctx.toast('已刷新'); })];
+    const headBtns = [btn(after ? '导入' : '导入 Skill', '', () => importSkill(ctx), { title: '导入 SKILL.md，或包含 SKILL.md 与 references/ 的文件夹压缩包' }), btn('刷新', '', () => { ctx.toast('已刷新'); })];
     const rowOf = (sk, group) => {
       const open = () => { s.opened = sk; s.draft = null; ctx.rerender(); };
       const defaultSw = group === 'foreground' && typeof sk.defaultEnabled === 'boolean' ? h('div', 'dsh-tavern-skill-default', h('label', null, '新游戏默认开启'), sw(sk.defaultEnabled, () => { sk.defaultEnabled = !sk.defaultEnabled; s.notice = '已保存，新游戏生效'; ctx.rerender(); }, sk.name + '：新游戏默认开启')) : null;
@@ -157,13 +162,18 @@
   }
   if (!window.__dmPopClose) { window.__dmPopClose = 1; document.addEventListener('click', () => document.querySelectorAll('.dm-pop').forEach(p => (p.hidden = true))); }
 
+  function importNovel(ctx) {
+    const i = h('input', '', { type: 'file', accept: '.txt,.md,.jsonl', style: { display: 'none' } });
+    i.onchange = () => { const f = i.files && i.files[0]; i.remove(); if (!f) return; const r = new FileReader(); r.onload = () => { const s = RS(ctx), t = f.name.replace(/\.[^.]+$/, ''), tx = String(r.result); s.items.unshift({ path: 'novels/' + f.name, title: t, kind: 'novels', tag: '导入', chapterCount: Math.max(1, (tx.match(/^第.{1,6}[章回幕]/gm) || []).length), sourceChars: tx.length, text: tx, boundCard: '', styleCards: [], global: false }); ctx.toast('已导入「' + t + '」(' + tx.length + ' 字)'); ctx.rerender(); }; r.readAsText(f); };
+    document.body.append(i); i.click();
+  }
   function renderResources(root, ctx) {
     root.textContent = '';
     const s = RS(ctx), after = ctx.isAfter();
     const item = s.opened && s.items.find(i => i.path === s.opened);
     const rename = async it => { const n = window.prompt('重命名文件', it.title); if (n) { it.title = n; ctx.rerender(); } };
     const del = async it => { const style = it.global || it.styleCards.length; if (await ctx.confirm('删除剧本“' + it.title + '”？' + (style ? '工作版和原版都会删除，并解除文风参考绑定。' : '工作版和原版都会删除。'))) { s.items = s.items.filter(x => x !== it); if (s.opened === it.path) s.opened = null; ctx.rerender(); } };
-    const mention = it => ctx.stub('在对话中引用「' + it.title + '」');
+    const mention = it => { const c = ctx.state.chat = ctx.state.chat || { input: '' }; c.input = (c.input ? c.input + '\n' : '') + '@「' + it.title + '」 '; ctx.toast('已引用「' + it.title + '」到输入框'); ctx.rerender(); };
     if (item && s.reading) return renderReader(root, ctx, s, item, after);
     if (item) return renderResDetail(root, ctx, s, item, after, { rename, del, mention });
 
@@ -174,7 +184,7 @@
     const tagSel = sel(s.tagFilter, [['', '全部'], ...s.tags.map(t => [t, t]), ['__none', '未分组']], v => { s.tagFilter = v; ctx.rerender(); }, '按分组筛选');
     const sortSel = sel(s.sort, [['name', '名称'], ['size', '字数'], ['kind', '类型']], v => { s.sort = v; ctx.rerender(); }, '排序');
     const revB = btn(s.reversed ? '倒序' : '正序', '', () => { s.reversed = !s.reversed; ctx.rerender(); });
-    const importB = after ? btn('＋ 导入', 'primary', () => ctx.stub('导入小说或剧本（txt / md / ST JSONL）')) : icoBtn('导入小说或剧本', '⤓', () => ctx.stub('导入小说或剧本（txt / md / ST JSONL）'));
+    const importB = after ? btn('＋ 导入', 'primary', () => importNovel(ctx)) : icoBtn('导入小说或剧本', '⤓', () => importNovel(ctx));
     const rowEl = it => {
       const bound = it.boundCard ? cardName(ctx, it.boundCard) : '';
       const open = () => { s.opened = it.path; s.reading = false; ctx.rerender(); };

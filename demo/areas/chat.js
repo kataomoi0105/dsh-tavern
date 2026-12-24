@@ -3,6 +3,36 @@
   const $ = DemoTabs.h;
   const V = (n, d) => `var(--dsw-alias-${n}, ${d})`;
   DemoTabs.css(`
+.stg-ov{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 25%,#382c56 0%,#241a3d 45%,#0f0a1c 100%);color:#eee;font-family:-apple-system,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;overflow:hidden;user-select:none}
+.stg-ov.cls-sakura{background:radial-gradient(ellipse at 50% 25%,#5a3550,#2a1a2c 60%,#120a14)}
+.stg-ov button{font:inherit;color:inherit;cursor:pointer}
+.stg-fig{position:absolute;left:50%;bottom:32%;transform:translateX(-50%);width:120px;height:260px;pointer-events:none;--k:1}
+.stg-fig i{position:absolute;left:50%;transform:translateX(-50%);display:block}
+.stg-fig .fh{top:22px;width:56px;height:56px;border-radius:50%;background:#f2d5c4}
+.stg-fig .fb{top:80px;width:92px;height:120px;border-radius:40px 40px 10px 10px;background:linear-gradient(#d9798a,#a24f66)}
+.stg-fig .fl{top:200px;width:50px;height:60px;border-radius:4px;background:#5c86c9}
+.stg-fig em{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;background:#0006;padding:2px 8px;border-radius:10px;font-weight:400}
+.stg-keys{position:absolute;top:12px;right:12px;display:grid;grid-template-columns:auto auto;gap:6px 18px;padding:10px 12px;border:1px solid #fff8;border-radius:8px;background:#000a;font-size:12px}
+.stg-keys span{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stg-keys kbd{font:600 12px inherit;border:1px solid #fffc;border-radius:8px;padding:1px 7px;min-width:12px;text-align:center}
+.stg-box{position:absolute;left:3%;right:3%;bottom:3%;min-height:18%;max-height:48%;box-sizing:border-box;border:1px solid #fff3;border-radius:6px;background:linear-gradient(#2a2640cc,#17132aee);padding:14px 38px 38px;display:flex;z-index:2;flex-direction:column;justify-content:flex-end}
+.stg-who{font-size:13px;opacity:.7;margin-bottom:4px}
+.stg-txt{overflow:auto;line-height:1.7;white-space:pre-wrap}
+.stg-more{display:inline-block;margin-left:8px;font-size:11px;opacity:.7;animation:stgb 1s infinite}
+@keyframes stgb{50%{transform:translateY(3px)}}
+.stg-pg{position:absolute;left:38px;bottom:6px;z-index:1;font-size:11px;opacity:.7}
+.stg-ic{position:absolute;right:14px;bottom:5px;display:flex;gap:2px}
+.stg-ic button{background:none;border:0;width:30px;height:30px;font-size:14px;opacity:.75;border-radius:6px}
+.stg-ic button:hover,.stg-ic button.on{opacity:1;background:#fff2}
+.stg-panel{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:3}
+.stg-card{background:#241d3a;border:1px solid #fff3;border-radius:12px;padding:14px;width:min(90vw,460px);max-height:80%;overflow:auto}
+.stg-card h4{margin:0 0 10px;font-size:15px}
+.stg-card .r{padding:8px 0;border-bottom:1px solid #fff1;font-size:13px;line-height:1.5}.stg-card .r small{opacity:.6;display:block}
+.stg-card button.m{display:block;width:100%;text-align:left;background:#fff1;border:0;border-radius:8px;padding:12px;margin-top:6px}
+.stg-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;background:#000a;padding:4px 12px;border-radius:12px;z-index:4}
+@media (max-width:760px){.stg-keys{display:none}.stg-box{padding:10px 16px 34px;left:2%;right:2%}.stg-pg{left:16px}}
+@media (max-height:480px){.stg-box{min-height:30%;padding:8px 16px 36px}.stg-fig{bottom:30%;transform:translateX(-50%) scale(.55);transform-origin:bottom}}
+
 .dc{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;height:100%;min-height:0;position:relative;background:${V('bg-base','#fff')};color:${V('label-primary','#222')};font-size:14px}
 .dc button{font:inherit;color:inherit;cursor:pointer}
 .dc-head{display:flex;align-items:center;gap:8px;padding:12px 16px 0;min-width:0}
@@ -177,6 +207,225 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
   ];
   const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
+  /* ===== centre view tabs: 轨迹 / 完整上下文 / 画廊 (data local to this file) ===== */
+  DemoTabs.css(`
+.dsh-tavern-gallery-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--dti-masonry-min,126px),1fr));gap:10px;align-items:start}
+.dsh-tavern-gallery-row.is-compact{grid-template-columns:repeat(2,minmax(0,1fr));max-width:610px}
+.dc-body .dsh-tavern-full-context{max-width:980px;margin:0 auto}
+.dc-body .dsh-context-section pre{white-space:pre-wrap;word-break:break-word}
+.dsh-ctx-viz-bar{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;margin:10px 0}
+.dsh-ctx-viz-bar>i{display:block;min-width:3px}
+.dv-trace{padding:16px;max-width:760px;margin:0 auto;font-size:13px}
+.dv-trace .dsh-tavern-step-fold-toggle{background:none;border:1px solid ${V('border-l2','#ddd')};border-radius:8px;padding:5px 10px;color:${V('label-secondary','#666')};font-size:12px}
+.dv-step{border:1px solid ${V('border-l2','#ddd')};border-radius:10px;margin:6px 0;background:${V('bg-layer-1','#f9fafb')}}
+.dv-step>summary{padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;list-style:none}
+.dv-step pre{margin:0;padding:8px 12px;white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace;border-top:1px solid ${V('border-l1','#eee')}}
+.dv-viewer{display:flex;flex-direction:column;gap:12px;align-items:center}
+.dv-viewer .pic{width:100%;max-width:520px;aspect-ratio:3/2;border-radius:12px}
+.dv-viewer .nav{display:flex;gap:12px;align-items:center}
+.dv-viewer .nav button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid ${V('border-l2','#ddd')};background:${V('bg-base','#fff')};color:${V('label-primary','#222')};font-size:18px}
+.dv-viewer .nav button[disabled]{opacity:.35}
+`);
+  DemoTabs.afterCss(`
+body.demo-after .dv-wrap{padding:12px 12px 24px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+body.demo-after .dv-card{background:${V('bg-layer-1','#f9fafb')};border:1px solid ${V('border-l1','#eee')};border-radius:14px;padding:14px}
+body.demo-after .dv-kpi{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+body.demo-after .dv-kpi b{font-size:28px;font-weight:600}
+body.demo-after .dv-kpi span{color:${V('label-secondary','#666')};font-size:13px}
+body.demo-after .dv-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px;margin:12px 0 10px;background:${V('border-l1','#eee')}}
+body.demo-after .dv-bar>i{display:block;min-width:3px}
+body.demo-after .dv-legend{display:flex;flex-wrap:wrap;gap:6px}
+body.demo-after .dv-legend button,body.demo-after .dv-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid ${V('border-l2','#ddd')};background:${V('bg-base','#fff')};color:${V('label-primary','#222')};display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+body.demo-after .dv-legend button.on,body.demo-after .dv-chip.on{background:color-mix(in srgb,${V('button-info-fill','#d9694a')} 14%,${V('bg-base','#fff')});border-color:transparent;color:${V('label-primary','#222')}}
+body.demo-after .dv-dot{width:10px;height:10px;border-radius:50%;flex:none}
+body.demo-after .dv-search{position:sticky;top:0;z-index:3;background:${V('bg-base','#fff')};padding:4px 0;display:flex;gap:8px}
+body.demo-after .dv-search input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid ${V('border-l2','#ddd')};padding:0 14px;font-size:16px;background:${V('bg-base','#fff')};color:${V('label-primary','#222')}}
+body.demo-after .dv-icon{min-width:44px;min-height:44px;border-radius:12px;border:1px solid ${V('border-l2','#ddd')};background:${V('bg-base','#fff')};color:${V('label-primary','#222')};display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:13px}
+body.demo-after .dv-icon:active,body.demo-after .dv-chip:active{transform:scale(.97)}
+body.demo-after .dv-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+body.demo-after .dv-sec{border:1px solid ${V('border-l1','#eee')};border-radius:14px;background:${V('bg-base','#fff')};overflow:hidden}
+body.demo-after .dv-sec>summary{list-style:none;min-height:56px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+body.demo-after .dv-sec>summary::-webkit-details-marker{display:none}
+body.demo-after .dv-sec .r1{display:flex;gap:8px;align-items:center;justify-content:space-between}
+body.demo-after .dv-sec .r1 b{font-weight:600;font-size:14px}
+body.demo-after .dv-sec .meter{height:4px;border-radius:2px;background:${V('border-l1','#eee')};overflow:hidden}
+body.demo-after .dv-sec .meter i{display:block;height:100%}
+body.demo-after .dv-sec pre{margin:0;padding:12px 14px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.7 ui-monospace,monospace;border-top:1px solid ${V('border-l1','#eee')};color:${V('label-primary','#222')}}
+body.demo-after .dv-sec .tok{color:${V('label-secondary','#666')};font-size:12px;white-space:nowrap}
+body.demo-after .dv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:768px){body.demo-after .dv-grid{grid-template-columns:repeat(3,1fr)}}
+body.demo-after .dv-shot{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;aspect-ratio:4/5;display:flex;align-items:flex-end;color:#fff;text-align:left}
+body.demo-after .dv-shot .cap{width:100%;padding:24px 10px 8px;background:linear-gradient(transparent,#0009);font-size:12px}
+body.demo-after .dv-shot .ck{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:#0007;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff}
+body.demo-after .dv-shot.picked{outline:3px solid ${V('button-info-fill','#d9694a')};outline-offset:-3px}
+body.demo-after .dv-selbar{position:sticky;bottom:8px;display:flex;gap:8px;align-items:center;padding:8px;border-radius:14px;background:${V('bg-layer-2','#fff')};border:1px solid ${V('border-l2','#ddd')};box-shadow:0 6px 20px #0003}
+body.demo-after .dv-turnh{font-size:13px;font-weight:600;color:${V('label-secondary','#666')};margin:6px 2px 0}
+body.demo-after .dv-tl{position:relative;padding-left:26px;display:flex;flex-direction:column;gap:10px}
+body.demo-after .dv-tl:before{content:'';position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:${V('border-l2','#ddd')}}
+body.demo-after .dv-tl .it{position:relative;background:${V('bg-layer-1','#f9fafb')};border:1px solid ${V('border-l1','#eee')};border-radius:12px}
+body.demo-after .dv-tl .it:before{content:'';position:absolute;left:-23px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--c);border:2px solid ${V('bg-base','#fff')}}
+body.demo-after .dv-tl summary{list-style:none;min-height:48px;padding:8px 12px;display:flex;gap:8px;align-items:center;cursor:pointer}
+body.demo-after .dv-tl summary::-webkit-details-marker{display:none}
+body.demo-after .dv-tl .k{font-size:11px;padding:2px 8px;border-radius:999px;color:${V('label-primary','#222')};background:color-mix(in srgb,var(--c) 22%,${V('bg-base','#fff')});flex:none}
+body.demo-after .dv-tl pre{margin:0;padding:10px 12px;white-space:pre-wrap;font:12px/1.6 ui-monospace,monospace;border-top:1px solid ${V('border-l1','#eee')}}
+body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')};font-size:12px}
+`);
+  const CAT = { preset: ['预设', '#c46e52'], card: ['人物卡', '#4f8fd6'], wb: ['世界书', '#4caf7d'], hist: ['对话历史', '#9a6bd6'], tool: ['工具', '#e8a33d'], mvu: ['变量', '#3fb0b0'] };
+  function ctxSections(ctx) {
+    const v = ctx.data.variables || {}, card = (ctx.data.cards || [])[0] || {};
+    const hist = (ctx.state.chat && ctx.state.chat.msgs || ctx.data.messages || []);
+    const s = [
+      { t: 'system · 前段预设', cat: 'preset', src: '默认叙事预设', tk: 1840, text: '你是一名中文叙事引擎。保持第三人称近距离视角,每轮 300–600 字。\n不替用户做决定,不重复用户已说过的话。\n对话使用中文引号“”,环境描写克制,以细节推动情绪。' },
+      { t: 'system · 人物卡系统提示', cat: 'card', src: card.name || '人物卡', tk: 920, text: `【${card.name}】\n${card.desc || ''}\n性格:${card.personality || ''}\n场景:${card.scenario || ''}` },
+      { t: 'system · 常驻世界书', cat: 'wb', src: '雾港地理志', tk: 3120, text: '[雾港] 北方临海的老港口城市,梅雨季长达四十天。\n[老街] 侦探社所在,石板路,夜里只有一盏路灯。\n[潮钟] 每逢涨潮,港口的钟会自行鸣响三声。' },
+      { t: 'system · 本轮世界书', cat: 'wb', src: '侦探社规矩', tk: 640, text: '触发词「委托」:侦探社的规矩——先收茶钱,后谈案情;不接涉及军方的委托。' },
+      { t: 'system · 当前变量', cat: 'mvu', src: 'MVU 正文', tk: 160, text: JSON.stringify(v, null, 2) },
+      { t: 'system · 中段预设', cat: 'preset', src: '默认叙事预设', tk: 420, text: '写作指引:先写动作与环境,再写台词;避免总结式收尾。' },
+      ...hist.map((m, i) => ({ t: (m.role === 'user' ? 'user' : 'assistant') + ' · 第 ' + (i + 1) + ' 条', cat: 'hist', src: '消息正文', tk: Math.max(40, Math.round(m.text.length * 1.4)), text: m.text })),
+      { t: 'tools · 工具定义', cat: 'tool', src: '工具', tk: 2210, text: '[\n  { "name": "read_worldbook", "description": "读取世界书条目" },\n  { "name": "update_variables", "description": "更新变量" },\n  { "name": "roll_dice", "description": "掷骰" }\n]' },
+      { t: 'system · 末尾预设投影', cat: 'preset', src: '默认叙事预设', tk: 260, text: '输出前自检:是否替用户行动?是否出现总结式结尾?' },
+    ];
+    return s;
+  }
+  const fmtT = n => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+  function svgPic(i) {
+    const P = [['#3b4a63', '#8aa0b8'], ['#c06c52', '#f2c9a5'], ['#1d2b53', '#7e57c2'], ['#2f5d50', '#9fd3c1'], ['#5a3b63', '#d8a0c0']][i % 5];
+    const hgt = [300, 360, 260, 340][i % 4];
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="${hgt}" viewBox="0 0 240 ${hgt}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs><rect width="240" height="${hgt}" fill="url(#g)"/><circle cx="${60 + i * 25 % 120}" cy="${hgt * 0.35}" r="34" fill="#fff" fill-opacity=".18"/><path d="M0 ${hgt} L0 ${hgt * 0.72} Q80 ${hgt * 0.6} 140 ${hgt * 0.74} T240 ${hgt * 0.7} L240 ${hgt}Z" fill="#000" fill-opacity=".28"/></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(s);
+  }
+  const SHOTS = [
+    { id: 'g1', turn: 1, cap: '雨夜门口的委托人', g: GAL[0] }, { id: 'g2', turn: 1, cap: '桌上的旧皮箱', g: GAL[1] },
+    { id: 'g3', turn: 2, cap: '窗外的雾港灯塔', g: GAL[2] }, { id: 'g4', turn: 3, cap: '皮箱锁扣特写', g: GAL[3] },
+    { id: 'g5', turn: 3, cap: '侦探社内景', g: GAL[0] }, { id: 'g6', turn: 5, cap: '潮钟鸣响的码头', g: GAL[2] },
+  ];
+  SHOTS.forEach((x, i) => x.n = i);
+  const TRACE = [
+    { round: 1, steps: [
+      { k: '思考', c: '#9a6bd6', t: '分析委托人的情绪', ms: 820, body: '用户想追查三年前的失踪。先接住对方的情绪,再抛出皮箱这条线索。' },
+      { k: '工具', c: '#e8a33d', t: 'read_worldbook(雾港地理志)', ms: 140, body: '→ 24 条,命中 [雾港][老街][潮钟]' },
+      { k: '工具', c: '#e8a33d', t: 'update_variables', ms: 35, body: '好感度 +5\n时间 = 雨夜 21:40' },
+      { k: '输出', c: '#4caf7d', t: '生成正文 412 字', ms: 5200, body: '“她迟疑了一下,还是走了进来……”' } ] },
+    { round: 2, steps: [
+      { k: '思考', c: '#9a6bd6', t: '决定是否展示皮箱内容', ms: 640, body: '保持悬念,只描写声响。' },
+      { k: '子代理', c: '#4f8fd6', t: '记录员 · 结算变量', ms: 1900, body: '金币 10 → 10\n地点 = 雾港侦探社' },
+      { k: '输出', c: '#4caf7d', t: '生成正文 286 字', ms: 3800, body: '“皮箱的锁扣轻轻响了一声。”' } ] },
+  ];
+  function viewer(ctx, list, idx) {
+    let i = idx; const SHOTS = list;
+    ctx.modal({ title: '画廊', size: 'md', body: el => {
+      const draw = () => {
+        el.textContent = '';
+        const s = SHOTS[i];
+        el.append($('div', 'dv-viewer', null, $('img', 'pic', { src: svgPic(s.n), alt: s.cap, style: { objectFit: 'cover' } }), $('div', null, null, `第 ${s.turn} 轮 · ${s.cap}`),
+          $('div', 'nav', null, $('button', null, { 'aria-label': '上一张', disabled: i <= 0, onclick: () => { i--; draw(); } }, '‹'), $('span', null, null, `${i + 1} / ${SHOTS.length}`), $('button', null, { 'aria-label': '下一张', disabled: i >= SHOTS.length - 1, onclick: () => { i++; draw(); } }, '›'))));
+      };
+      draw();
+      el.tabIndex = 0; el.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && i > 0) { i--; draw(); } if (e.key === 'ArrowRight' && i < SHOTS.length - 1) { i++; draw(); } });
+    } });
+  }
+  function renderTrace(body, ctx, st, B, rr) {
+    const open = st.tr = st.tr || { all: false, o: {} };
+    if (B) {
+      const w = $('div', 'dv-trace');
+      w.append($('div', null, { style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '8px' } },
+        $('button', 'dsh-tavern-step-fold-toggle', { onclick: () => { open.all = !open.all; rr(); } }, open.all ? '收起所有工作步骤' : '展开所有被收起的工作步骤')));
+      TRACE.forEach(r => {
+        const folded = !open.all && !open.o['r' + r.round];
+        w.append($('div', 'dsh-tavern-step-fold', null, $('b', null, null, '第 ' + r.round + ' 轮 · ' + r.steps.length + ' 步'), ' ',
+          $('button', 'dsh-tavern-step-fold-toggle', { onclick: () => { open.o['r' + r.round] = !open.o['r' + r.round]; rr(); } }, folded ? '查看步骤' : '收起步骤')));
+        if (!folded) r.steps.forEach(s => w.append($('details', 'dv-step', null, $('summary', null, null, $('b', null, { style: { color: s.c } }, s.k), $('span', null, null, s.t), $('span', null, { style: { marginLeft: 'auto', opacity: .6 } }, s.ms + ' ms')), $('pre', null, null, s.body))));
+      });
+      body.append(w); return;
+    }
+    const w = $('div', 'dv-wrap');
+    w.append($('div', null, { style: { display: 'flex', gap: '8px' } }, $('button', 'dv-chip' + (open.all ? ' on' : ''), { onclick: () => { open.all = !open.all; rr(); } }, open.all ? '全部收起' : '全部展开')));
+    TRACE.forEach(r => {
+      w.append($('div', 'dv-turnh', null, '第 ' + r.round + ' 轮 · ' + r.steps.length + ' 步 · ' + (r.steps.reduce((a, s) => a + s.ms, 0) / 1000).toFixed(1) + 's'));
+      w.append($('div', 'dv-tl', null, r.steps.map(s => $('details', 'it', { style: { '--c': s.c }, open: open.all || undefined }, $('summary', null, null, $('span', 'k', null, s.k), $('span', null, null, s.t), $('span', 'ms', null, s.ms + 'ms')), $('pre', null, null, s.body)))));
+    });
+    body.append(w);
+  }
+  function renderCtx(body, ctx, st, B, rr) {
+    const c = st.cx = st.cx || { q: '', f: 'all', scope: 'fg', mode: 'bar' };
+    const all = ctxSections(ctx), used = all.reduce((a, s) => a + s.tk, 0), WIN = 200000;
+    const byCat = Object.keys(CAT).map(k => ({ k, n: CAT[k][0], col: CAT[k][1], tk: all.filter(s => s.cat === k).reduce((a, s) => a + s.tk, 0), cnt: all.filter(s => s.cat === k).length })).filter(x => x.tk);
+    const vis = all.filter(s => (c.f === 'all' || s.cat === c.f) && (!c.q || (s.t + s.text + s.src).toLowerCase().includes(c.q.toLowerCase())));
+    const pct = (used / WIN * 100).toFixed(1) + '%';
+    const copyJson = () => { try { navigator.clipboard.writeText(JSON.stringify(all.map(s => ({ role: s.t, content: s.text })), null, 2)); } catch (e) {} ctx.toast('已复制'); };
+    const search = (cls) => { const i = $('input', null, { type: 'search', 'aria-label': '搜索完整上下文', placeholder: B ? '搜索提示词、来源（如世界书/预设/插件）、消息或工具…' : '搜索上下文', value: c.q }); i.addEventListener('input', () => { c.q = i.value; const pos = i.selectionStart; rr(); const n = body.querySelector('input[type=search]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }); return i; };
+    if (B) {
+      const s = $('section', 'dsh-tavern-full-context');
+      s.append($('div', 'dsh-ctx-card', null,
+        $('div', 'dsh-ctx-card-top', null, $('div', 'dsh-ctx-card-title-row', null, $('span', 'dsh-ctx-card-title', null, '上下文窗口'), $('span', 'dsh-ctx-model-pill', null, '模型 A (示例)')),
+          $('div', 'dsh-ctx-scope-switch', { role: 'group', 'aria-label': '作用域切换' }, [['fg', '前台'], ['bg', '后台']].map(([k, n]) => $('button', 'dsh-ctx-scope-btn' + (c.scope === k ? ' is-active' : ''), { onclick: () => { c.scope = k; rr(); } }, n)))),
+        $('div', 'dsh-ctx-kpi-grid', null,
+          $('div', 'dsh-ctx-kpi', null, $('div', 'dsh-ctx-kpi-label', null, $('span', null, null, '已用上下文'), $('span', 'dsh-ctx-measure-tag', null, '估算')),
+            $('div', 'dsh-ctx-kpi-main', null, $('strong', 'dsh-ctx-kpi-value', null, fmtT(used)), $('span', 'dsh-ctx-kpi-cap', null, ' / 200k token')), $('div', 'dsh-ctx-kpi-sub', null, `已用 ${pct} · 剩余 ${fmtT(WIN - used)}`)),
+          $('div', 'dsh-ctx-kpi', null, $('div', 'dsh-ctx-kpi-label', null, $('span', null, null, '缓存命中率')),
+            $('div', 'dsh-ctx-kpi-main', null, $('strong', 'dsh-ctx-kpi-value', null, '82%')), $('div', 'dsh-ctx-kpi-sub', null, '读取 8.1k · 写入 1.8k'))),
+        $('div', 'dsh-ctx-viz-bar', { 'aria-label': '内容分布' }, byCat.map(x => $('i', null, { style: { flex: x.tk, background: x.col }, title: x.n + ' ' + fmtT(x.tk) }))),
+        $('div', 'dsh-ctx-legend', { role: 'group', 'aria-label': '语境桶图例' }, byCat.map(x => $('button', 'dsh-ctx-legend-item' + (c.f === x.k ? ' is-active' : ''), { onclick: () => { c.f = c.f === x.k ? 'all' : x.k; rr(); } },
+          $('span', 'dsh-ctx-dot', { style: { background: x.col } }), $('span', 'dsh-ctx-legend-name', null, x.n), $('span', 'dsh-ctx-legend-val', null, fmtT(x.tk)))))));
+      s.append($('div', 'dsh-context-meta', null, $('span', 'dsh-context-badge', null, '第 2 轮 · 步骤 1'), $('span', 'dsh-context-badge', null, '普通前台'), $('span', null, null, '模型 A (示例)'), $('time', null, null, '2026/12/24 21:40')));
+      s.append($('div', 'dsh-context-toolbar', null, search(), $('button', null, { onclick: copyJson }, '复制 JSON'), $('button', null, { onclick: () => ctx.stub('下载 JSON') }, '下载 JSON')));
+      s.append($('div', 'dsh-context-source-filters', { role: 'group', 'aria-label': '按来源筛选' }, $('button', 'dsh-context-filter-chip' + (c.f === 'all' ? ' is-active' : ''), { onclick: () => { c.f = 'all'; rr(); } }, `全部 (${all.length})`),
+        byCat.map(x => $('button', 'dsh-context-filter-chip is-src-' + x.k + (c.f === x.k ? ' is-active' : ''), { onclick: () => { c.f = c.f === x.k ? 'all' : x.k; rr(); } }, `${x.n} (${x.cnt})`))));
+      const list = $('div', 'dsh-context-list');
+      vis.forEach((x, i) => list.append($('details', 'dsh-context-section', { open: (!!c.q && i < 20) || undefined }, $('summary', 'dsh-context-section-summary', null,
+        $('span', 'dsh-context-section-head', null, $('span', 'dsh-context-chevron', null, '›'), $('span', 'dsh-context-section-title', null, x.t)),
+        $('span', 'dsh-context-section-meta', null, $('span', 'dsh-context-source-tags', null, $('span', 'dsh-context-source-pill is-src-' + x.cat, null, x.src)), $('span', 'dsh-context-count', null, `${x.text.length.toLocaleString()} 字符 · 约 ${x.tk.toLocaleString()} tokens`))),
+        $('div', 'dsh-context-part', null, $('pre', null, null, x.text)))));
+      if (!vis.length) list.append($('p', 'dsh-context-empty', null, '没有匹配的内容'));
+      s.append(list, $('p', 'dsh-context-footnote', null, '发送时的上下文快照 · 供应商协议转换前 · 前缀标记来自本地请求对比'));
+      body.append(s); return;
+    }
+    const w = $('div', 'dv-wrap');
+    w.append($('div', 'dv-card', null, $('div', 'dv-kpi', null, $('b', null, null, fmtT(used)), $('span', null, null, `/ 200k · ${pct}`), $('span', null, { style: { marginLeft: 'auto' } }, '缓存 82%')),
+      $('div', 'dv-bar', null, byCat.map(x => $('i', null, { style: { flex: x.tk, background: x.col } }))),
+      $('div', 'dv-legend', null, byCat.map(x => $('button', c.f === x.k ? 'on' : '', { onclick: () => { c.f = c.f === x.k ? 'all' : x.k; rr(); } }, $('span', 'dv-dot', { style: { background: x.col } }), x.n + ' ' + fmtT(x.tk))))));
+    w.append($('div', 'dv-search', null, search(), $('button', 'dv-icon', { 'aria-label': '复制 JSON', onclick: copyJson }, '复制'), $('button', 'dv-icon', { 'aria-label': '下载 JSON', onclick: () => ctx.stub('下载 JSON') }, '下载')));
+    const max = Math.max(...all.map(s => s.tk));
+    vis.forEach(x => w.append($('details', 'dv-sec', null, $('summary', null, null, $('div', 'r1', null, $('b', null, null, x.t), $('span', 'tok', null, '约 ' + x.tk.toLocaleString() + ' tk')),
+      $('div', 'meter', null, $('i', null, { style: { width: Math.max(3, x.tk / max * 100) + '%', background: CAT[x.cat][1] } }))), $('pre', null, null, x.text))));
+    if (!vis.length) w.append($('div', 'dc-empty', null, '没有匹配的内容', $('button', 'dv-chip', { onclick: () => { c.q = ''; c.f = 'all'; rr(); } }, '清除筛选')));
+    body.append(w);
+  }
+  function renderGal(body, ctx, st, B, rr) {
+    const g = st.gl = st.gl || { pick: false, sel: {}, del: {} };
+    const shots = SHOTS.filter(s => !g.del[s.id]);
+    const rm = async list => { if (await ctx.confirm(list.length > 1 ? `删除选中的 ${list.length} 张图片？只移除图片，不影响正文与存档。` : '删除这张图片？只移除图片，不影响正文与存档。')) { list.forEach(s => g.del[s.id] = 1); g.sel = {}; g.pick = false; rr(); } };
+    const turns = [...new Set(shots.map(s => s.turn))];
+    const open = s => viewer(ctx, shots, shots.indexOf(s));
+    const tgl = s => { g.sel[s.id] ? delete g.sel[s.id] : g.sel[s.id] = 1; rr(); };
+    const chosen = shots.filter(s => g.sel[s.id]);
+    if (B) {
+      const s = $('section', 'dsh-tavern-full-context dsh-tavern-gallery' + (g.pick ? ' is-picking' : ''));
+      s.append($('header', 'dsh-context-header', null, $('div', null, null, $('h3', null, null, '画廊'), $('p', null, null, `本局共 ${shots.length} 张，按轮次排列`)),
+        $('div', 'dsh-tavern-gallery-tools', null, $('button', 'dsh-gallery-icon', { title: '刷新', 'aria-label': '刷新', onclick: () => ctx.toast('已刷新') }, '↻'), shots.length && !g.pick ? $('button', null, { onclick: () => { g.pick = true; rr(); } }, '批量删除') : null)));
+      if (g.pick) s.append($('div', 'dsh-context-toolbar', null, $('button', null, { onclick: () => { g.sel = chosen.length === shots.length ? {} : Object.fromEntries(shots.map(x => [x.id, 1])); rr(); } }, chosen.length === shots.length ? '取消全选' : '全选'),
+        $('button', 'danger', { disabled: !chosen.length, onclick: () => rm(chosen) }, `删除选中的 ${chosen.length} 张`), $('button', null, { onclick: () => { g.pick = false; g.sel = {}; rr(); } }, '完成')));
+      if (!shots.length) s.append($('p', 'dsh-context-empty', null, '这一局还没有插图。'));
+      turns.forEach(t => { const row = shots.filter(x => x.turn === t);
+        s.append($('section', 'dsh-tavern-gallery-turn', null, $('h4', null, null, '第 ' + t + ' 轮'), $('div', 'dsh-tavern-gallery-row' + (row.length < 3 ? ' is-compact' : ''), null, row.map(x =>
+          $('article', 'dsh-tavern-gallery-shot' + (g.sel[x.id] ? ' is-picked' : ''), null,
+            $('button', 'dsh-tavern-image-preview', { 'aria-label': '放大插图', onclick: () => g.pick ? tgl(x) : open(x) }, $('img', null, { src: svgPic(x.n), alt: x.cap })),
+            g.pick ? $('label', 'dsh-tavern-gallery-pick', null, $('input', null, { type: 'checkbox', checked: !!g.sel[x.id], onchange: () => tgl(x) }))
+              : $('footer', 'dsh-tavern-gallery-actions', null, $('span', null, { title: x.cap }, x.cap), $('button', 'dsh-tavern-gallery-delete', { title: '删除这张图片', 'aria-label': '删除这张图片', onclick: () => rm([x]) }, '🗑')))))));
+      });
+      body.append(s); return;
+    }
+    const w = $('div', 'dv-wrap');
+    w.append($('div', null, { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, $('b', null, { style: { flex: 1 } }, `${shots.length} 张`),
+      shots.length ? $('button', 'dv-chip' + (g.pick ? ' on' : ''), { onclick: () => { g.pick = !g.pick; g.sel = {}; rr(); } }, g.pick ? '完成' : '选择') : null));
+    if (!shots.length) w.append($('div', 'dc-empty', null, '这一局还没有插图'));
+    turns.forEach(t => { w.append($('div', 'dv-turnh', null, '第 ' + t + ' 轮'));
+      w.append($('div', 'dv-grid', null, shots.filter(x => x.turn === t).map(x => $('button', 'dv-shot' + (g.sel[x.id] ? ' picked' : ''), { 'aria-label': x.cap, style: { backgroundImage: `url("${svgPic(x.n)}")`, backgroundSize: 'cover' }, onclick: () => g.pick ? tgl(x) : open(x) },
+        g.pick ? $('span', 'ck', null, g.sel[x.id] ? '✓' : '') : null, $('span', 'cap', null, x.cap))))); });
+    if (g.pick) w.append($('div', 'dv-selbar', null, $('span', null, { style: { flex: 1, paddingLeft: '8px' } }, `已选 ${chosen.length}`), $('button', 'dv-icon', { onclick: () => { g.sel = chosen.length === shots.length ? {} : Object.fromEntries(shots.map(x => [x.id, 1])); rr(); } }, '全选'), $('button', 'dv-icon', { disabled: !chosen.length, onclick: () => rm(chosen) }, '删除')));
+    body.append(w);
+  }
+
   function render(root, ctx) {
     root.textContent = '';
     const st = ctx.state.chat = ctx.state.chat || { view: 'chat', msgs: null, input: '', stream: null, cand: true, open: {}, mode: 'chat', sub: false, more: false, script: 0, noSession: false, rd: { ch: 0, toc: false, typo: false, fs: 15, lh: 1.85 }, tabMore: false, pop: null };
@@ -200,13 +449,14 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
       const subItems = ['调查员 · 空闲', '记录员 · 运行中'];
       const hb = $('div', 'dcb-head', null, $('span', 't', null, sess.name), $('button', null, { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, ico('full')),
         $('span', 'dc-sub', null, $('button', null, { onclick: () => { st.sub = !st.sub; rr(); } }, ico('agent'), '子代理'), st.sub ? $('div', 'dc-menu', null, subItems.map(x => $('button', null, { onclick: () => { st.sub = false; ctx.toast(x); rr(); } }, x))) : null),
-        $('span', 'dc-sp'), $('span', 'dc-sub', { style: { position: 'relative' } }, $('button', null, { title: '更多', onclick: () => { st.hm = !st.hm; rr(); } }, ico('more')),
+        $('span', 'dc-sp'), $('button', 'dc-btn dc-stg', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'), $('span', 'dc-sub', { style: { position: 'relative' } }, $('button', null, { title: '更多', onclick: () => { st.hm = !st.hm; rr(); } }, ico('more')),
           st.hm ? $('div', 'dc-menu', { style: { left: 'auto', right: 0 } }, [['酒馆状态', () => ctx.openTab('status')], ['导出对话', () => ctx.stub('导出对话')]].map(([l, f]) => $('button', null, { onclick: () => { st.hm = false; f(); rr(); } }, l))) : null));
       el.append(hb);
     } else el.append($('div', 'dc-head', null,
       $('span', 'dc-title', null, st.noSession ? '未选择对局' : sess.name), st.noSession ? null : $('span', 'dc-sep dc-hide-m', null, '/'),
       st.noSession ? null : subWrap, $('span', 'dc-sp'),
       st.noSession ? null : $('button', 'dc-btn dc-hide-m', { title: '全屏', onclick: () => ctx.stub('全屏聊天') }, '⛶'),
+      $('button', 'dc-btn', { title: '进入舞台模式（F12 切换，Esc 打开菜单）', 'data-stage-enter': '1', onclick: () => enterStage(ctx, st) }, '舞台'),
       $('button', 'dc-btn accent', { onclick: () => ctx.openTab('status') }, '酒馆状态'),
       $('button', 'dc-btn', { onclick: () => ctx.stub('导出对话') }, '导出')));
 
@@ -227,13 +477,10 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
     } else el.append($('div', 'dc-tabs', null, views.map(([id, n]) => $('button', st.view === id ? 'on' : '', { onclick: () => { st.view = id; rr(); } }, n))));
     const body = $('div', 'dc-body'); el.append(body);
 
-    if (st.view === 'trace') {
-      body.append($('div', 'dc-col dc-trace', null, [['思考', '用户想追查三年前的失踪。先确认皮箱内容。'], ['工具', 'read_worldbook(雾港地理志) → 24 条'], ['工具', 'update_variables(好感度 +5, 时间)'], ['输出', '生成正文 412 字']].map(([k, v]) => $('div', 'row', null, $('span', 'k', null, k), $('span', null, null, v)))));
-    } else if (st.view === 'ctx') {
-      body.append($('div', 'dc-col dc-ctx', null, $('pre', null, null, '[system] 默认叙事预设\n[worldbook] 雾港地理志 (主)\n[card] 雾港侦探社 / 冷静、嘴硬心软\n[variables] ' + JSON.stringify(ctx.data.variables) + '\n' + st.msgs.map(m => `[${m.role}] ${m.text}`).join('\n'))));
-    } else if (st.view === 'gal') {
-      body.append($('div', 'dc-col', null, $('div', 'dc-gal', null, GAL.map((g, i) => $('div', null, { style: { background: g }, onclick: () => ctx.stub('图片查看器') }, '第 ' + (i + 1) + ' 轮 · 场景图')))));
-    } else renderChat(body);
+    if (st.view === 'trace') renderTrace(body, ctx, st, B, rr);
+    else if (st.view === 'ctx') renderCtx(body, ctx, st, B, rr);
+    else if (st.view === 'gal') renderGal(body, ctx, st, B, rr);
+    else renderChat(body);
 
     function modeSwitch() {
       return $('div', 'dc-mode', null, ['chat', 'script'].map(k => $('button', st.mode === k ? 'on' : '', { onclick: () => { st.mode = k; rr(); } }, k === 'chat' ? '对话' : '剧本模式')));
@@ -377,6 +624,57 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
       }, 60);
     }
     function stop() { clearInterval(st.iv); if (st.stream.text) st.msgs.push({ role: 'assistant', text: st.stream.text }); st.stream = null; ctx.toast('已停止'); rr(); }
+  }
+
+  // ---- full-screen stage mode overlay (driven by conversation msgs + stage settings) ----
+  function stageOn(ctx) { const S = ctx.state.stage; if (!S || !S.sw || !S.sw.stage) return true; const o = S.sw.stage; return o.c ? o.c === 'on' : !!o.g; }
+  function enterStage(ctx, st) {
+    if (document.querySelector('.stg-ov')) return;
+    if (!stageOn(ctx)) return ctx.toast('舞台未开启：请先到「舞台设置」打开舞台开关');
+    const S = ctx.state.stage || {};
+    const lines = (st.msgs || []).filter(m => m.role !== 'user' || true).map(m => ({ who: m.role === 'user' ? '你' : (S.cast && S.cast[0] && S.cast[0].name) || '旁白', text: String(m.text || m.content || '').replace(/\s+/g, ' ').trim() })).filter(l => l.text);
+    if (!lines.length) lines.push({ who: '旁白', text: '（暂无对话）' });
+    let i = lines.length - 1, shown = 0, timer = null, auto = false, hidden = false, panel = null, ct = null;
+    const scale = (S.textScale || 100) / 100, spd = S.textSpeed == null ? 30 : S.textSpeed;
+    const ov = $('div', 'stg-ov' + (S.theme && S.theme !== 'classic' ? ' cls-' + S.theme : ''), { tabindex: '-1' });
+    const keys = [['A', '自动'], ['按住 Ctrl', '跳过'], ['H', '隐藏'], ['L', '履历'], ['V', '重播配音'], ['Esc', '菜单'], ['G', '重新生成'], ['F12', '回聊天']];
+    const kb = $('div', 'stg-keys', null, keys.map(([k, t]) => $('span', null, null, $('kbd', null, null, k), t)));
+    const who = $('div', 'stg-who'), txt = $('div', 'stg-txt', { style: { fontSize: (16 * scale) + 'px' } }), more = $('span', 'stg-more', null, '▾');
+    const pg = $('div', 'stg-pg');
+    const ib = (ic, t, f) => $('button', null, { title: t, 'aria-label': t, onclick: e => { e.stopPropagation(); f(); } }, ic);
+    const autoB = ib('▶', '自动播放 (A)', () => toggleAuto());
+    const box = $('div', 'stg-box', null, who, $('div', null, null, txt), pg,
+      $('div', 'stg-ic', null, autoB, ib('⏭', '跳过 (Ctrl)', () => { i = lines.length - 1; show(); }), ib('◌', '隐藏 (H)', () => hide()), ib('‹', '上一句', () => go(-1)), ib('☰', '履历 (L)', () => history()), ib('≡', '菜单 (Esc)', () => menu())));
+    const fig = $('div', 'stg-fig', null, $('em', null, { style: { fontStyle: 'normal' } }, ''), $('i', 'fh'), $('i', 'fb'), $('i', 'fl'));
+    ov.append(fig, kb, box);
+    function show() {
+      clearInterval(timer); const l = lines[i]; shown = 0; who.textContent = l.who; who.style.display = l.who ? '' : 'none'; fig.firstChild.textContent = l.who; pg.textContent = (i + 1) + ' / ' + lines.length;
+      txt.textContent = ''; more.style.display = 'none';
+      const step = spd >= 100 ? l.text.length : Math.max(1, Math.round(spd / 15));
+      timer = setInterval(() => { shown = Math.min(l.text.length, shown + step); txt.textContent = l.text.slice(0, shown); if (shown >= l.text.length) { clearInterval(timer); txt.append(more); more.style.display = ''; arm(); } }, 33);
+    }
+    function arm() { clearTimeout(ct); if (auto && i < lines.length - 1) ct = setTimeout(() => go(1), (S.autoWait || 1.5) * 1000); }
+    function go(d) { if (d > 0 && shown < lines[i].text.length) { clearInterval(timer); shown = lines[i].text.length; txt.textContent = lines[i].text; txt.append(more); more.style.display = ''; arm(); return; } const n = i + d; if (n < 0) return; if (n >= lines.length) return ctx.toast('已是最后一句'); i = n; show(); }
+    function toggleAuto() { auto = !auto; autoB.classList.toggle('on', auto); ctx.toast(auto ? '自动播放：开' : '自动播放：关'); arm(); }
+    function hide() { hidden = !hidden; box.style.display = kb.style.display = hidden ? 'none' : ''; if (hidden) ctx.toast('已隐藏界面，点击或按 H 恢复'); }
+    function close() { clearInterval(timer); clearTimeout(ct); document.removeEventListener('keydown', onKey, true); ov.remove(); }
+    function closePanel() { if (panel) { panel.remove(); panel = null; } }
+    function openPanel(card) { closePanel(); panel = $('div', 'stg-panel', { onclick: e => { if (e.target === panel) closePanel(); } }, card); ov.append(panel); }
+    function history() { openPanel($('div', 'stg-card', null, $('h4', null, null, '履历'), lines.map((l, k) => $('div', 'r', { style: { cursor: 'pointer' }, onclick: () => { i = k; closePanel(); show(); } }, $('small', null, null, l.who + ' · ' + (k + 1)), l.text.slice(0, 120))))); }
+    function menu() { if (panel) return closePanel(); const mb = (t, f) => $('button', 'm', { onclick: f }, t); openPanel($('div', 'stg-card', null, $('h4', null, null, '舞台菜单'), mb('继续', closePanel), mb('回聊天', () => { closePanel(); close(); }), mb('舞台设置', () => { closePanel(); close(); ctx.openTab('stage'); }), mb('履历', history))); }
+    function regen() { const l = lines[i]; if (l.who === '你') return ctx.toast('只能重新生成角色台词'); const alts = ['（她轻轻点了点头，眼神里带着一丝笑意。）', '「好的，那就这样决定了。」', '雨声渐渐小了，空气里是潮湿而安静的气息。']; l.text = alts[(i + 1) % alts.length]; ctx.toast('已重新生成（演示文本）'); show(); }
+    function onKey(e) {
+      if (e.key === 'F12') { e.preventDefault(); e.stopPropagation(); return close(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return menu(); }
+      if (panel) return;
+      const k = e.key.toLowerCase(); let used = true;
+      if (k === 'a') toggleAuto(); else if (k === 'h') hide(); else if (k === 'l') history(); else if (k === 'g') regen(); else if (k === 'v') ctx.toast('重播配音：演示无音频');
+      else if (k === ' ' || k === 'enter' || k === 'arrowright') go(1); else if (k === 'arrowleft') go(-1); else if (e.key === 'Control') { i = Math.min(lines.length - 1, i + 1); show(); } else used = false;
+      if (used) { e.preventDefault(); e.stopPropagation(); }
+    }
+    document.addEventListener('keydown', onKey, true);
+    ov.addEventListener('click', () => { if (hidden) hide(); else go(1); });
+    document.body.append(ov); ov.focus(); show();
   }
   DemoTabs.chat = { render };
 })();

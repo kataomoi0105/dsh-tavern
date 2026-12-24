@@ -7,17 +7,19 @@
     ['bubbles', '舞台设置'], ['stage-config', '舞台引擎'], ['guide-library', 'Guide 库'], ['regex-library', '正则库'], ['card-memory', '改卡记忆'],
     ['card-scripts', '卡片脚本'], ['system-prompts', '系统提示词'],
   ];
-  const EXTRA = [['start', '开始'], ['stage-assets', '舞台素材'], ['files', '文件'], ['attachment-preview', '附件预览'], ['git', 'Git'], ['tasks', '任务管理'], ['side-chat', '侧边对话(beta)']];
+  const EXTRA = [['start', '开始'], ['stage-assets', '舞台素材'], ['files', '文件'], ['attachment-preview', '附件预览'], ['git', 'Git'], ['tasks', '任务管理'], ['side-chat', '侧边对话(beta)'], ['fate-dice', '命运之骰'], ['narrative-damper', '叙事阻尼器'], ['plot-compass', '剧情罗盘'], ['story-director', '侧边导演']];
   const TITLE = Object.fromEntries(TABS.concat(EXTRA));
   const START_GROUPS = [
     ['本局', [['status', '酒馆状态'], ['conversation-settings', '本局设置']]],
     ['资料库', [['cards', '人物卡库'], ['worldbooks', '世界书库'], ['presets', '预设'], ['player-personas', '人设管理']]],
     ['其他资料', [['guide-library', 'Guide 库'], ['card-memory', '改卡记忆'], ['regex-library', '正则库'], ['resources', '剧本库'], ['skills', 'Skill 库']]],
     ['舞台装置', [['bubbles', '舞台设置'], ['stage-assets', '舞台素材'], ['stage-config', '舞台引擎']]],
+    ['插件', [['fate-dice', '命运之骰'], ['narrative-damper', '叙事阻尼器'], ['plot-compass', '剧情罗盘'], ['story-director', '侧边导演']]],
     ['其他', [['transfer', '导出与导入'], ['files', '文件'], ['card-scripts', '卡片脚本'], ['attachment-preview', '附件预览'], ['git', 'Git'], ['tasks', '任务管理'], ['side-chat', '侧边对话(beta)']]],
   ];
   const TILE_COLOR = { files: '#f59e0b', git: '#2f9e6b', tasks: '#f59e0b' };
   const ICON = {
+    'fate-dice': '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 3v18M4 7.5l8 4.5 8-4.5"/>', 'narrative-damper': '<path d="M9 3h6M10 3v3l-3 4v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9l-3-4V3"/><path d="M8 12h8"/>', 'plot-compass': '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', 'story-director': '<rect x="3.5" y="8" width="17" height="11" rx="2"/><path d="M3.5 8l2-4h4l-2 4M10 8l2-4h4l-2 4"/>',
     'status': '<path d="M4 16a8 8 0 1 1 16 0M12 16l4-5"/>', 'conversation-settings': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     'stage-config': '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     'player-personas': '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>', 'cards': '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',
@@ -48,6 +50,7 @@
   function start() {
     const ctx = DemoCtx.create();
     window.demoCtx = ctx;
+    if (window.DemoKit && DemoKit.initSettings) DemoKit.initSettings(ctx);
     const S = { tabs: ['conversation-settings', 'status'], active: 'status', sheetH: 55 };
     const roots = {};
     const app = document.getElementById('app');
@@ -122,7 +125,7 @@
       const plus = h('button', 'demo-ib', { title: '打开标签', 'aria-label': '添加标签', onclick: (e) => after ? menu(e.currentTarget, TABS.filter(([id]) => !S.tabs.includes(id)).map(([id, t]) => ({ icon: icon(id, 15), label: t, na: !D.reg.tabs[id], run: () => openTab(id) }))) : openTab('start') }, sv('<path d="M12 5v14M5 12h14"/>', 16));
       if (after) bar.append(tabs, plus, full, col);
       else bar.append(tabs, plus, h('span', 'demo-bar-sp'),
-        h('button', 'demo-ib demo-btn-split', { title: '分屏', 'aria-label': '分屏', onclick: () => ctx.stub('右栏分屏') }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/>')), full, col);
+        h('button', 'demo-ib demo-btn-split', { title: '分屏', 'aria-label': '分屏', 'aria-pressed': String(!!S.split), onclick: () => { S.split = !S.split; if (S.split && S.tabs.length < 2) { S.split = false; ctx.toast('先再打开一个标签,才能分屏'); } show(); renderBar(); } }, sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M12 4.5v15"/>')), full, col);
     }
     D.register({ id: 'start', title: '开始', render(root, c) {
       root.textContent = '';
@@ -140,12 +143,17 @@
     function openTab(id, arg) {
       if (!TITLE[id] && !D.reg.tabs[id]) return;
       if (!S.tabs.includes(id)) S.tabs.push(id);
-      S.active = id; shell.classList.remove('r-hidden', 'r-full'); if (!wide()) { shell.classList.add('sheet'); applySheet(); }
+      if (S.active !== id) S.prev = S.active; S.active = id; shell.classList.remove('r-hidden', 'r-full'); if (!wide()) { shell.classList.add('sheet'); applySheet(); }
       mountInto(id, arg); renderBar(); show();
     }
     ctx._openTab = openTab;
-    function show() { for (const [id, r] of Object.entries(roots)) r.hidden = id !== S.active || !S.tabs.includes(id); }
-    function activate(id) { S.active = id; if (!roots[id]) mountInto(id); show(); renderBar(); }
+    function show() {
+      const other = S.split ? (S.tabs.includes(S.prev) && S.prev !== S.active ? S.prev : S.tabs.find((t) => t !== S.active)) : null;
+      if (other && !roots[other]) mountInto(other);
+      panel.classList.toggle('demo-split', !!other);
+      for (const [id, r] of Object.entries(roots)) r.hidden = !S.tabs.includes(id) || !(id === S.active || id === other);
+    }
+    function activate(id) { if (S.active !== id) S.prev = S.active; S.active = id; if (!roots[id]) mountInto(id); show(); renderBar(); }
     function closeTab(id) {
       const i = S.tabs.indexOf(id); S.tabs.splice(i, 1);
       if (roots[id]) { roots[id].remove(); delete roots[id]; }
@@ -157,6 +165,7 @@
     }
     function collapse() { if (wide()) shell.classList.add('r-hidden'); else shell.classList.remove('sheet'); shell.classList.remove('r-full'); }
 
+    D.css('.demo-panel.demo-split{display:grid;grid-template-columns:1fr 1fr;gap:1px}.demo-panel.demo-split>.demo-tabroot{min-width:0;overflow:auto}.demo-btn-split[aria-pressed=true]{background:var(--dsw-alias-interactive-bg-active,rgba(128,128,128,.2))}');
     // ---- sheet / resize
     function applySheet() { right.style.setProperty('--sheet-h', S.sheetH + '%'); }
     let drag = null;

@@ -15,6 +15,7 @@
     ctx.toast('浏览器不允许自动复制,请在框内全选后手动复制'); return false;
   }
   const api = {
+    copy,
     exportDialog(ctx, o) {
       const text = typeof o.obj === 'string' ? o.obj : JSON.stringify(o.obj, null, 2);
       const pre = h('pre', 'dx-code', { tabindex: 0, 'aria-label': '导出内容' }, text);
@@ -222,7 +223,7 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
       { type: 'note', text: '跃迁后无法更改航线。' },
     ] },
   };
-  function S(ctx) { return ctx.state.modals || (ctx.state.modals = { q: '', sort: 'recent', rev: false, filter: 'all', fav: new Set(['c1']), hidden: new Set(), names: {}, hq: '', hcard: 'all', hstat: 'all', hsel: new Set(), fold: new Set(), hs: null }); }
+  function S(ctx) { return ctx.state.modals || (ctx.state.modals = { q: '', sort: 'recent', rev: false, filter: 'all', fav: new Set(['c1']), hidden: new Set(), names: {}, hq: '', hcard: 'all', hstat: 'all', hsel: new Set(), fold: new Set(), hs: null, multi: false, msel: new Set(), upd: 0 }); }
   const allCards = (ctx) => ctx.data.cards.concat(EXTRA).filter((c) => !S(ctx).hidden.has(c.id));
   const cardOf = (ctx, id) => ctx.data.cards.concat(EXTRA).find((c) => c.id === id);
   const cname = (ctx, c) => S(ctx).names[c.id] || c.name;
@@ -246,15 +247,27 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
           { label: '开始游玩', onClick: () => pick(c) },
           { label: st.fav.has(c.id) ? '取消收藏' : '收藏', onClick: () => { st.fav.has(c.id) ? st.fav.delete(c.id) : st.fav.add(c.id); fill(); } },
           { label: '重命名', onClick: () => { const n = window.prompt('重命名', cname(ctx, c)); if (n) { st.names[c.id] = n; fill(); } } },
-          { label: '修改', onClick: () => ctx.stub('用卡片工作台修改人物卡') },
+          { label: '修改', onClick: () => { mdl.close(); window.DemoAreas && DemoAreas.newWorkbench ? DemoAreas.newWorkbench(ctx, '修改人物卡', c) : ctx.toast('已创建改卡对话'); } },
           { label: '删除', danger: true, onClick: async () => { if (await ctx.confirm('删除「' + cname(ctx, c) + '」?只删除人物卡,不影响存档。')) { st.hidden.add(c.id); fill(); } } },
         ], ctx);
       }
+      function tap(c) { if (st.multi) { st.msel.has(c.id) ? st.msel.delete(c.id) : st.msel.add(c.id); fill(); } else pick(c); }
       function pick(c) { mdl.close(); ctx.openModal('opening-setup', c.id); }
+      function urlImport() {
+        const inp = h('input', 'dsh-tavern-input', { type: 'url', placeholder: 'https://…/角色卡', 'aria-label': '人物卡网址', style: { width: '100%', fontSize: '16px', padding: '10px', boxSizing: 'border-box' } });
+        const msg = h('div', 'dx-hint', { style: { marginTop: '8px' } }, '');
+        const m = ctx.modal({ title: '从网址导入卡', size: 'sm', body: (el) => el.append(inp, msg), footer: (f) => f.append(btn('取消', () => m.close()), btn('导入', () => {
+          const v = inp.value.trim(); if (!/^https?:\/\/.+/.test(v)) { msg.textContent = '请填写 http(s):// 开头的网址'; return; }
+          msg.textContent = '演示页面不能联网下载,已按网址生成一张示例卡。';
+          const nm = decodeURIComponent((v.split('/').filter(Boolean).pop() || '网址导入').replace(/\.(png|json)$/i, '')).slice(0, 20) || '网址导入';
+          ctx.data.cards.push({ id: 'c' + Date.now(), name: nm, tags: ['网址导入'], creator: '网址', sessions: 0, cover: 'linear-gradient(135deg,#6b4a5d,#cdb2c3)', desc: '(演示)来自 ' + v, personality: '', scenario: '', greeting: '“你好。”', alt: [], worldbooks: [], hasScript: false });
+          ctx.toast('已导入人物卡「' + nm + '」'); setTimeout(() => { m.close(); fill(); }, 500);
+        }, 'primary')) }); setTimeout(() => inp.focus(), 30);
+      }
       function importMenu(e) {
         menu(e.currentTarget, [
           { label: '导入人物卡…(PNG / JSON / ZIP)', onClick: () => DemoXfer.importCard(ctx) },
-          { label: '从网址导入卡', onClick: () => ctx.stub('从网址导入人物卡') },
+          { label: '从网址导入卡', onClick: () => urlImport() },
           { label: 'DSH Tavern 存档(.dshsave)', onClick: () => DemoXfer.importSave(ctx) },
           { label: 'SillyTavern 聊天记录(.jsonl)', onClick: () => DemoXfer.importSave(ctx) },
         ], ctx);
@@ -262,7 +275,7 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
       function tile(c, i) {
         const ar = ['3 / 4', '3 / 3.4', '3 / 4.6'][i % 3];
         return h('div', 'dsh-tavern-card-grid-item' + (st.fav.has(c.id) ? ' starred' : ''), null,
-          h('button', 'dsh-tavern-card-grid-open', { type: 'button', onclick: () => pick(c), 'aria-label': '开始游玩 ' + cname(ctx, c) },
+          h('button', 'dsh-tavern-card-grid-open', { type: 'button', onclick: () => tap(c), 'aria-label': '开始游玩 ' + cname(ctx, c) },
             h('span', 'dsh-tavern-card-grid-band', null, st.fav.has(c.id) ? h('span', 'dsh-tavern-card-grid-tag', null, '★') : null, c.tags.slice(0, 2).map((t) => h('span', 'dsh-tavern-card-grid-tag', null, t))),
             h('span', 'dsh-tavern-card-grid-cover', { style: { background: c.cover, aspectRatio: ar, display: 'block' } }),
             h('span', 'dsh-tavern-card-grid-name', { style: { display: 'block', padding: '8px 10px', fontSize: '13px', fontWeight: 600 } }, cname(ctx, c))),
@@ -275,7 +288,8 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
         return h('div', 'dsh-tavern-card-grid-container', null, h('div', 'dsh-tavern-card-grid dsh-tavern-card-masonry', null, cols));
       }
       function tileAfter(c) {
-        return h('div', 'dm-tile', { role: 'button', tabindex: 0, onclick: () => pick(c), onkeydown: (e) => { if (e.key === 'Enter') pick(c); } },
+        return h('div', 'dm-tile', { role: 'button', tabindex: 0, onclick: () => tap(c), onkeydown: (e) => { if (e.key === 'Enter') tap(c); } },
+          st.multi ? h('span', 'dm-msel' + (st.msel.has(c.id) ? ' on' : ''), null, st.msel.has(c.id) ? '✓' : '') : null,
           h('div', 'cv', { style: { background: c.cover } }, cname(ctx, c)),
           st.fav.has(c.id) ? h('span', 'stbadge', null, '★') : null,
           h('div', 'tg', null, c.tags.map((t) => h('span', '', null, '#' + t)), c.sessions ? h('span', '', null, '· ' + c.sessions + ' 局') : null),
@@ -295,9 +309,9 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
           const tools = h('div', 'dm-bar dm-pk-bar', null, search,
             ib('筛选', 'filter', (e) => menu(e.currentTarget, [{ label: '全部', onClick: () => { st.filter = 'all'; fill(); } }, { label: '收藏', onClick: () => { st.filter = 'fav'; fill(); } }].concat(tags().map((t) => ({ label: '标签 · ' + t, onClick: () => { st.filter = t; fill(); } }))), ctx)),
             ib('排序', 'sort', (e) => menu(e.currentTarget, [['recent', '最近游玩'], ['name', '名字'], ['time', '导入时间']].map(([v, t]) => ({ label: (st.sort === v ? '✓ ' : '') + t, onClick: () => { if (st.sort === v) st.rev = !st.rev; st.sort = v; fill(); } })), ctx)),
-            ib('多选', 'check', () => ctx.stub('批量选择人物卡')));
+            ib(st.multi ? '退出多选' : '多选', 'check', () => { st.multi = !st.multi; st.msel.clear(); fill(); }));
           wrap.append(tools);
-          wrap.append(h('div', 'dsh-tavern-card-picker-scroll dm-pk-scroll', { style: { margin: 0 } }, l.length ? h('div', 'dm-pk-grid', null, l.map((c) => h('div', 'dm-pk-tile', { role: 'button', tabindex: 0, onclick: () => pick(c), onkeydown: (e) => { if (e.key === 'Enter') pick(c); }, onContextmenu: (e) => { e.preventDefault(); cardMenu(e, c); } }, h('span', 'dm-pk-letter', null, [...cname(ctx, c)][0]), h('span', 'dm-pk-name', null, cname(ctx, c))))) : h('div', 'dm-empty', null, '没有人物卡')));
+          wrap.append(h('div', 'dsh-tavern-card-picker-scroll dm-pk-scroll', { style: { margin: 0 } }, l.length ? h('div', 'dm-pk-grid', null, l.map((c) => h('div', 'dm-pk-tile', { role: 'button', tabindex: 0, onclick: () => tap(c), onkeydown: (e) => { if (e.key === 'Enter') tap(c); }, onContextmenu: (e) => { e.preventDefault(); cardMenu(e, c); } }, (st.multi ? h('span', 'dm-msel' + (st.msel.has(c.id) ? ' on' : ''), null, st.msel.has(c.id) ? '✓' : '') : null), h('span', 'dm-pk-letter', null, [...cname(ctx, c)][0]), h('span', 'dm-pk-name', null, cname(ctx, c))))) : h('div', 'dm-empty', null, '没有人物卡')));
           el.append(wrap);
         } else {
           const search = h('div', 'dm-search', null, ico('search', 16), h('input', '', { type: 'search', placeholder: '搜索人物卡', value: st.q, 'aria-label': '搜索人物卡', oninput: (e) => { st.q = e.target.value; const pos = e.target.selectionStart; fill(); const i = el.querySelector('.dm-search input'); i.focus(); i.setSelectionRange(pos, pos); } }));
@@ -308,16 +322,17 @@ body.demo-after .dm-seg-b[aria-checked=true]{background:var(--dsh-tavern-accent,
           el.append(h('div', 'dm-bar', null, search), chips, srt, l.length ? h('div', 'dm-grid dm-grid-after', null, l.map(tileAfter)) : h('div', 'dm-empty', null, st.q ? '没有匹配的人物卡' : '还没有人物卡', h('div', '', { style: { marginTop: '12px' } }, btn('导入人物卡', () => DemoXfer.importCard(ctx), 'primary'))));
         }
       }
-      function fill() { mdl.body.textContent = ''; body(mdl.body); }
+      function pfoot(f) { f.textContent = ''; if (st.multi) { f.append(h('span', 'dm-pts', { style: { flex: 1, alignSelf: 'center' } }, '已选 ' + st.msel.size + ' 张'), btn('导出所选', () => { const l = allCards(ctx).filter((c) => st.msel.has(c.id)); if (!l.length) return ctx.toast('先点选人物卡'); DemoXfer.exportDialog(ctx, { title: '导出 ' + l.length + ' 张人物卡', filename: '人物卡合集.json', obj: l.map(DemoXfer.cardJson) }); }), btn('删除所选', async () => { if (!st.msel.size) return ctx.toast('先点选人物卡'); if (await ctx.confirm('删除所选 ' + st.msel.size + ' 张人物卡?只删除人物卡,不影响存档。')) { st.msel.forEach((id) => st.hidden.add(id)); st.msel.clear(); st.multi = false; fill(); } }, 'danger'), btn('完成', () => { st.multi = false; st.msel.clear(); fill(); }, 'primary')); } else if (after()) f.append(btn('导入', importMenu), btn('存档管理', () => { mdl.close(); ctx.openModal('history-manager'); })); }
+      function fill() { mdl.body.textContent = ''; body(mdl.body); pfoot(mdl.footer); }
       mdl = ctx.modal({
         title: after() ? '选卡开局' : '选择人物卡 · 开始游玩', size: 'lg',
         body: (el) => {
           el.addEventListener('dragover', (e) => { e.preventDefault(); if (!drop) { drop = true; el.classList.add('dm-dropping'); } });
           el.addEventListener('dragleave', () => { drop = false; el.classList.remove('dm-dropping'); });
-          el.addEventListener('drop', (e) => { e.preventDefault(); drop = false; el.classList.remove('dm-dropping'); ctx.stub('拖入文件导入人物卡(' + ((e.dataTransfer && e.dataTransfer.files.length) || 0) + ' 个文件)'); });
+          el.addEventListener('drop', (e) => { e.preventDefault(); drop = false; el.classList.remove('dm-dropping'); { const fl = [...((e.dataTransfer && e.dataTransfer.files) || [])]; if (!fl.length) return; const f0 = fl[0]; const rd = new FileReader(); rd.onload = () => { try { const o = JSON.parse(rd.result); const d = o.data || o; const nm = d.name || d.char_name; if (!nm) throw 0; ctx.data.cards.push({ id: 'c' + Date.now(), name: nm, tags: d.tags || [], creator: d.creator || '导入', sessions: 0, cover: 'linear-gradient(135deg,#4a6b5d,#b7cdb2)', desc: d.description || '', personality: d.personality || '', scenario: d.scenario || '', greeting: d.first_mes || '', alt: [], worldbooks: [], hasScript: false }); ctx.toast('已导入人物卡「' + nm + '」'); fill(); } catch (x) { ctx.toast('演示只能读取 JSON 人物卡;PNG/ZIP 需要真实后端'); } }; rd.readAsText(f0); } });
           body(el);
         },
-        footer: (f) => { if (after()) f.append(btn('导入', importMenu), btn('存档管理', () => { mdl.close(); ctx.openModal('history-manager'); })); },
+        footer: pfoot,
       });
       mdl.body.classList.add('dm-body-picker');
     },
@@ -440,17 +455,17 @@ body.demo-after .demo-md-f{position:sticky;bottom:0}
 
   /* ---------------- history-manager ---------------- */
   function hs(ctx) {
-    const st = S(ctx);
-    if (!st.hs) {
-      st.hs = ctx.data.sessions.map((s) => Object.assign({ archived: false, preview: '' }, s));
-      const add = (x) => { if (!st.hs.find((y) => y.id === x.id)) st.hs.push(x); };
+    const st = S(ctx), L = ctx.data.sessions;
+    if (!st.hsSeeded) {
+      st.hsSeeded = true;
+      const add = (x) => { if (!L.find((y) => y.id === x.id)) L.push(x); };
       add({ id: 'h5', cardId: 'c1', name: '雾中来信', turns: 3, time: '12-18', star: false, archived: true, preview: '她把信封推到桌子中央。' });
       add({ id: 'h6', cardId: 'c3', name: '初春的第一位客人', turns: 7, time: '12-15', star: true, archived: false, preview: '“欢迎光临。”她擦了擦手。' });
       add({ id: 'h7', cardId: 'x2', name: '入学典礼', turns: 19, time: '12-10', star: false, archived: false, preview: '钟声回荡在整座礼堂。' });
       add({ id: 'h8', cardId: 'x6', name: '最后的宴会', turns: 44, time: '11-30', star: false, archived: true, preview: '烛火摇晃,没人先开口。' });
-      for (const s of st.hs) if (!s.preview) s.preview = (ctx.data.messages[1] && ctx.data.messages[1].text) || '';
     }
-    return st.hs;
+    for (const s of L) { if (s.archived === undefined) s.archived = false; if (!s.preview) s.preview = (ctx.data.messages[1] && ctx.data.messages[1].text) || ''; }
+    return L;
   }
   D.registerModal({
     id: 'history-manager', title: '存档管理',
@@ -461,14 +476,14 @@ body.demo-after .demo-md-f{position:sticky;bottom:0}
         return hs(ctx).filter((s) => (!st.hq || (s.name + s.preview + cname2(s.cardId)).includes(st.hq)) && (st.hcard === 'all' || s.cardId === st.hcard) &&
           (st.hstat === 'all' || (st.hstat === 'active' && !s.archived) || (st.hstat === 'archived' && s.archived) || (st.hstat === 'fav' && s.star) || (st.hstat === 'dialogue' && s.turns > 1) || (st.hstat === 'opening' && s.turns <= 1)));
       }
-      const refresh = () => { body(mdl.body); mdl.footer.textContent = ''; foot(mdl.footer); };
+      const refresh = () => { body(mdl.body); mdl.footer.textContent = ''; foot(mdl.footer); try { ctx.rerender(); } catch (e) { /* */ } };
       function openS(s) { ctx.state.sessionId = s.id; ctx.state.currentSessionId = s.id; ctx.state.cardId = s.cardId; mdl.close(); ctx.toast('已打开《' + s.name + '》'); window.dispatchEvent(new CustomEvent('demo-session-selected', { detail: s })); ctx.rerender(); }
-      function rename(s) { const n = window.prompt('重命名会话', s.name); if (n) { s.name = n; refresh(); } }
-      async function del(list) { if (await ctx.confirm('彻底删除 ' + list.length + ' 个会话?此操作不可恢复。')) { const ids = new Set(list.map((s) => s.id)); st.hs = hs(ctx).filter((s) => !ids.has(s.id)); ctx.data.sessions = ctx.data.sessions.filter((s) => !ids.has(s.id)); list.forEach((s) => st.hsel.delete(s.id)); refresh(); } }
+      function rename(s) { const n = window.prompt('重命名会话', s.name); if (n) { s.name = n; s.custom = true; refresh(); ctx.rerender(); } }
+      async function del(list) { if (await ctx.confirm('彻底删除 ' + list.length + ' 个会话?此操作不可恢复。')) { const ids = new Set(list.map((s) => s.id)); ctx.data.sessions = ctx.data.sessions.filter((s) => !ids.has(s.id)); list.forEach((s) => st.hsel.delete(s.id)); refresh(); } }
       function rowMenu(e, s) {
         e.stopPropagation();
         menu(e.currentTarget, [{ label: '打开', onClick: () => openS(s) }, { label: '重命名', onClick: () => rename(s) }, { label: s.star ? '取消收藏' : '收藏', onClick: () => { s.star = !s.star; refresh(); } },
-          { label: s.archived ? '恢复' : '归档', onClick: () => { s.archived = !s.archived; refresh(); } }, { label: '复制为新会话', onClick: () => { st.hs.push(Object.assign({}, s, { id: 'h' + Date.now(), name: s.name + ' 副本', star: false })); refresh(); } }, { label: '彻底删除', danger: true, onClick: () => del([s]) }], ctx);
+          { label: s.archived ? '恢复' : '归档', onClick: () => { s.archived = !s.archived; refresh(); } }, { label: '复制为新会话', onClick: () => { ctx.data.sessions.push(Object.assign({}, s, { id: 'h' + Date.now(), name: s.name + ' 副本', custom: true, star: false })); ctx.toast('已复制为新会话'); refresh(); ctx.rerender(); } }, { label: '彻底删除', danger: true, onClick: () => del([s]) }], ctx);
       }
       const chk = (s) => h('button', 'ap-pack-check dsh-tavern-history-manager-check dm-chk', { type: 'button', role: 'checkbox', 'aria-checked': String(st.hsel.has(s.id)), 'aria-label': '选择 ' + s.name, onclick: (e) => { e.stopPropagation(); st.hsel.has(s.id) ? st.hsel.delete(s.id) : st.hsel.add(s.id); refresh(); } }, st.hsel.has(s.id) ? ico('check', 13) : null);
       function item(s, grouped) {
@@ -532,7 +547,7 @@ body.demo-after .demo-md-f:not(:empty){background:var(--dsw-alias-bg-layer-2,var
   /* ---------------- update-check ---------------- */
   D.registerModal({
     id: 'update-check', title: '检查更新',
-    open(ctx) {
+    open(ctx, arg) {
       const u = { phase: 'idle', pct: 0 }; let mdl, timer;
       const after = () => ctx.isAfter();
       const notes = ['修复:候选项在长按发送后偶发重复', '新增:顶栏设置支持拖动排序', '优化:存档读取速度约提升 30%'];
@@ -540,46 +555,86 @@ body.demo-after .demo-md-f:not(:empty){background:var(--dsw-alias-bg-layer-2,var
       function paint() { const b = mdl.body.querySelector('.dm-pgbar>i'); if (b) b.style.transform = 'scaleX(' + u.pct / 100 + ')'; const t = mdl.body.querySelector('.dm-pct'); if (t) t.textContent = Math.floor(u.pct) + '%'; }
       function body(el) {
         el.textContent = '';
-        const ver = h('div', 'dm-ver', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' } }, h('b', '', { style: { fontSize: '16px' } }, 'DSH Tavern'), h('span', 'dm-pts', null, '当前版本 v1.4.2'));
+        const ver = h('div', 'dm-ver', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '12px' } }, h('b', '', { style: { fontSize: '16px' } }, 'DSH Tavern'), h('span', 'dm-pts', null, '当前版本 v3.7.0'));
         const prog = (t) => h('div', '', null, h('div', '', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '13px', margin: '8px 0' } }, h('span', '', null, t), h('span', 'dm-pct', null, '0%')), h('div', 'dm-pgbar', null, h('i')));
         const c = {
           idle: () => [h('p', 'dm-pts', null, '上次检查:今天 09:12')],
           checking: () => [prog('正在检查更新…')],
-          found: () => [h('div', 'dm-found', { style: { padding: '12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l2,#8886)' } }, h('b', '', null, '发现新版本 v1.5.0'), h('ul', '', { style: { margin: '8px 0 0 18px', padding: 0, fontSize: '13px', lineHeight: 1.7 } }, notes.map((n) => h('li', '', null, n))))],
-          downloading: () => [prog('正在下载 v1.5.0…')],
+          found: () => [h('div', 'dm-found', { style: { padding: '12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l2,#8886)' } }, h('b', '', null, '发现新版本 v3.8.0'), h('ul', '', { style: { margin: '8px 0 0 18px', padding: 0, fontSize: '13px', lineHeight: 1.7 } }, notes.map((n) => h('li', '', null, n))))],
+          downloading: () => [prog('正在下载 v3.8.0…')],
           installing: () => [prog('正在安装…')],
-          restart: () => [h('div', '', { style: { padding: '12px', borderRadius: '10px', background: 'color-mix(in srgb,var(--dsh-tavern-accent,#cc785c) 14%,transparent)' } }, h('b', '', null, '已安装 v1.5.0'), h('div', 'dm-pts', null, '重启后生效'))],
+          restart: () => [h('div', '', { style: { padding: '12px', borderRadius: '10px', background: 'color-mix(in srgb,var(--dsh-tavern-accent,#cc785c) 14%,transparent)' } }, h('b', '', null, '已安装 v3.8.0'), h('div', 'dm-pts', null, '重启后生效'))],
           latest: () => [h('div', '', { style: { padding: '12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l2,#8886)' } }, '已是最新版本')],
         }[u.phase]();
         el.append(ver, ...c);
       }
       function foot(f) {
         const P = u.phase;
-        if (P === 'idle' || P === 'latest') f.append(btn('检查更新', () => run('checking', '', () => { u.phase = Math.random() < 0 ? 'latest' : 'found'; fill(); }), 'primary'), btn('离线更新…', () => ctx.stub('从本地文件离线更新')));
+        if (P === 'idle' || P === 'latest') f.append(btn('检查更新', () => run('checking', '', () => { u.phase = (S(ctx).upd++ % 2 === 0) ? 'latest' : 'found'; fill(); }), 'primary'), btn('离线更新…', () => ctx.openModal('offline-update')));
         else if (P === 'found') f.append(btn('稍后', () => mdl.close()), btn('下载并安装', () => run('downloading', '', () => run('installing', '', () => { u.phase = 'restart'; fill(); })), 'primary'));
-        else if (P === 'restart') f.append(btn('稍后重启', () => mdl.close()), btn('立即重启', () => { ctx.stub('重启 DSH Tavern'); mdl.close(); }, 'primary'));
+        else if (P === 'restart') f.append(btn('稍后重启', () => mdl.close()), btn('立即重启', () => { mdl.close(); ctx.openModal('restarting'); }, 'primary'));
         else f.append(btn('取消', () => { clearInterval(timer); u.phase = 'idle'; fill(); }));
       }
       function fill() { body(mdl.body); mdl.footer.textContent = ''; foot(mdl.footer); }
       mdl = ctx.modal({ title: '检查更新', size: 'sm', body, footer: foot, onClose: () => clearInterval(timer) });
+      if (arg && arg.auto) run('checking', '', () => { u.phase = (S(ctx).upd++ % 2 === 0) ? 'latest' : 'found'; fill(); });
     },
   });
+
+  /* ---------------- offline-update / restarting / about ---------------- */
+  D.css('.dm-msel{position:absolute;top:6px;left:6px;z-index:3;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}.dm-msel.on{background:var(--dsh-tavern-accent,#cc785c)}.dm-pk-tile,.dm-tile{position:relative}');
+  D.registerModal({ id: 'offline-update', open(ctx) {
+    let mdl, file = null, phase = 'pick', pct = 0, timer;
+    const fi = h('input', '', { type: 'file', accept: '.zip,.tar.gz,.apk', hidden: true, onchange: () => { file = fi.files[0]; if (!file) return; phase = 'check'; pct = 0; fill(); clearInterval(timer); timer = setInterval(() => { pct += 8 + Math.random() * 12; if (pct >= 100) { clearInterval(timer); pct = 100; phase = 'done'; } fill(); }, 180); } });
+    function body(el) {
+      el.textContent = '';
+      if (phase === 'pick') el.append(h('p', 'dm-pts', null, '选择从发布页下载的离线安装包(.zip)'), h('div', '', { style: { margin: '12px 0' } }, btn('选择文件…', () => fi.click(), 'primary')), h('p', 'dm-pts', null, '当前版本 v3.7.0'));
+      else if (phase === 'check') el.append(h('div', '', { style: { fontSize: '13px', margin: '4px 0 8px' } }, '正在校验 ' + file.name + '…'), h('div', 'dm-pgbar', null, h('i', '', { style: { transform: 'scaleX(' + pct / 100 + ')' } })));
+      else el.append(h('div', '', { style: { padding: '12px', borderRadius: '10px', border: '1px solid var(--dsw-alias-border-l2,#8886)' } }, h('b', '', null, '校验完成'), h('div', 'dm-pts', { style: { marginTop: '4px' } }, file.name + ' · ' + (file.size / 1048576).toFixed(1) + ' MB'), h('div', 'dm-pts', { style: { marginTop: '4px' } }, '演示页面不会真的覆盖安装,正式版会在此处解压并提示重启。')));
+    }
+    function foot(f) { f.textContent = ''; f.append(btn(phase === 'done' ? '关闭' : '取消', () => mdl.close()), phase === 'done' ? btn('立即重启', () => { mdl.close(); ctx.openModal('restarting'); }, 'primary') : null); }
+    function fill() { body(mdl.body); foot(mdl.footer); }
+    mdl = ctx.modal({ title: '离线安装包', size: 'sm', body, footer: foot, onClose: () => clearInterval(timer) }); mdl.el.append(fi);
+  } });
+  D.registerModal({ id: 'restarting', open(ctx, arg) {
+    const o = Object.assign({ label: '正在重启 DSH Tavern…', done: '已重新连接' }, arg || {});
+    const m = ctx.modal({ title: '', size: 'sm', body: (el) => el.append(h('div', '', { style: { textAlign: 'center', padding: '20px 0' } }, h('div', 'dm-pgbar', null, h('i', '', { style: { transform: 'scaleX(.4)', transition: 'transform 1.4s' } })), h('p', 'dm-pts', { style: { marginTop: '12px' } }, o.label))) });
+    setTimeout(() => { const i = m.el.querySelector('.dm-pgbar>i'); if (i) i.style.transform = 'scaleX(1)'; }, 40);
+    setTimeout(() => { m.close(); ctx.toast(o.done); }, 1600);
+  } });
+  D.registerModal({ id: 'about', open(ctx) {
+    const items = [['DeepSeek Harness (DSH)', 'Upstream Runtime', '底层 Agent 与插件运行框架'], ['dsh-web-mobile', 'MIT · © 2026 mexiaosqwq', '移动端竖屏布局与触控体验适配插件'], ['dsh-agy-link', 'MIT', '可选 Antigravity (agy) 接入插件'], ['dsh-mnemon', 'MIT', 'DSH 生态记忆与检索侧插件依赖'], ['SillyTavern (Macros)', 'AGPL-3.0', '酒馆宏引擎语法与行为兼容改编来源'], ['ST-Prompt-Template', 'AGPL-3.0', 'EJS / 提示词模板引擎兼容改编来源'], ['MagVarUpdate', 'MIT · © 2025 MagicalAstrogy & StageDog', '状态变量更新机制与 JSON Patch 兼容参考来源'], ['Node.js & Termux Packages', 'MIT / Upstream Licenses', 'Node.js 运行时与 Android 内置运行时']];
+    ctx.modal({ title: '关于 DSH Tavern', size: 'md', body: (el) => el.append(
+      h('div', '', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '4px' } }, h('b', '', { style: { fontSize: '16px' } }, 'DSH Tavern'), h('span', 'dm-pts', null, 'v3.7.0 · DSH 0.2.2-rc.5 · 2100d08')),
+      h('p', 'dm-pts', null, '开源协议 GNU AGPL-3.0 · github.com/flizzywine/dsh-tavern'),
+      h('div', '', { style: { fontWeight: 600, margin: '12px 0 6px' } }, '项目引用'),
+      h('div', '', null, items.map(([n, l, d]) => h('div', '', { style: { padding: '8px 0', borderTop: '1px solid var(--dsw-alias-border-l1,#8883)' } }, h('div', '', { style: { fontSize: '13px', fontWeight: 600 } }, n, h('span', 'dm-pts', { style: { marginLeft: '8px', fontWeight: 400 } }, l)), h('div', 'dm-pts', null, d)))),
+      h('div', '', { style: { fontWeight: 600, margin: '12px 0 6px' } }, '免责声明'),
+      h('p', 'dm-pts', null, '本项目为社区开源作品,与上游项目及第三方模型服务无隶属关系。模型输出内容由所用服务产生,请自行判断并遵守当地法律与服务条款。完整许可文本见 THIRD_PARTY_NOTICES.md。')),
+      footer: (f) => { const m = ctx._modals[ctx._modals.length - 1]; f.append(btn('检查更新', () => { m.close(); ctx.openModal('update-check', { auto: true }); }), btn('关闭', () => m.close(), 'primary')); } });
+  } });
+  // result dialog with canned state: ctx.openModal('info', {title, rows:[[k,v]], note, actions:[[label,fn]]})
+  D.registerModal({ id: 'info', open(ctx, arg) {
+    const o = arg || {};
+    const m = ctx.modal({ title: o.title || '', size: o.size || 'sm', body: (el) => { (o.rows || []).forEach(([k, v]) => el.append(h('div', '', { style: { display: 'flex', justifyContent: 'space-between', gap: '12px', padding: '8px 0', borderBottom: '1px solid var(--dsw-alias-border-l1,#8883)', fontSize: '14px' } }, h('span', 'dm-pts', null, k), h('b', '', { style: { textAlign: 'right', wordBreak: 'break-all' } }, v)))); if (o.node) el.append(o.node); if (o.note) el.append(h('p', 'dm-pts', { style: { marginTop: '10px' } }, o.note)); },
+      footer: (f) => { (o.actions || []).forEach(([l, fn]) => f.append(btn(l, () => fn(m)))); f.append(btn('关闭', () => m.close(), 'primary')); } });
+  } });
 
   /* ---------------- error-center ---------------- */
   D.registerModal({
     id: 'error-center', title: 'DSH Tavern 错误记录',
     open(ctx, arg) {
-      const err = Object.assign({ source: '切换开场白', count: 2, time: '09:41', message: '切换开场白超时', moduleFailure: false, raw: '阶段:切换开场白\n原因:请求 12000ms 无响应\n会话:s1\n版本:v1.4.2' }, arg || {});
+      const err = Object.assign({ source: '切换开场白', count: 2, time: '09:41', message: '切换开场白超时', moduleFailure: false, raw: '阶段:切换开场白\n原因:请求 12000ms 无响应\n会话:s1\n版本:v3.7.0' }, arg || {});
       let copied = false, mdl;
       function body(el) {
         el.textContent = '';
         el.append(h('div', 'dsh-tavern-error-list', null, h('article', 'dsh-tavern-error-item', null,
           h('div', 'dsh-tavern-error-meta', null, h('span', '', null, err.source), err.count > 1 ? h('span', '', null, '重复 ' + err.count + ' 次') : null, h('time', '', null, err.time)),
           h('div', 'dsh-tavern-error-message', null, err.message),
-          h('div', 'dsh-tavern-error-actions', null, btn('刷新页面', () => ctx.stub('刷新页面'))),
+          h('div', 'dsh-tavern-error-actions', null, btn('刷新页面', () => { mdl.close(); ctx.openModal('restarting', { label: '正在刷新页面…', done: '页面已刷新' }); })),
           h('details', 'dsh-tavern-error-details', null, h('summary', '', null, '查看详情'), h('pre', 'dsh-tavern-error-raw', null, err.raw)))));
       }
-      function foot(f) { f.append(btn(copied ? '已复制' : '复制', () => { copied = true; ctx.stub('复制错误(剪贴板)'); mdl.footer.textContent = ''; foot(mdl.footer); }), btn('关闭', () => mdl.close(), 'primary')); }
+      function foot(f) { f.append(btn(copied ? '已复制' : '复制', () => { copied = true; DemoXfer.copy(err.source + ' · ' + err.message + '\n' + err.raw, ctx); mdl.footer.textContent = ''; foot(mdl.footer); }), btn('关闭', () => mdl.close(), 'primary')); }
       mdl = ctx.modal({ title: '最新错误', size: 'sm', body, footer: foot });
     },
   });
