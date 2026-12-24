@@ -843,7 +843,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 				.concat(script && !selectableResources.some(function (item) { return item.path === script.path; }) ? [{ value: script.path, label: script.title }] : [])
 				.concat([{ value: SCRIPT_IMPORT, label: (globalThis.__dshTavernT?.("cardLibrary.404add4d") ?? "导入新剧本…") }]);
 			const scriptField = h(InlineField, { key: "script", kind: "menu", label: (globalThis.__dshTavernT?.("common.16d62386") ?? "剧本"), value: script ? script.path : "", options: scriptOptions, disabled: scriptBusy, wide: true, hideEmpty: true,
-				help: h(HelpTip, { label: (globalThis.__dshTavernT?.("cardLibrary.e052ccea") ?? "剧本说明") }, (globalThis.__dshTavernT?.("cardLibrary.36232295") ?? "绑定后，新开的游玩按剧本分段推进；更换或解绑会影响用这张卡的剧本对话。")),
+				help: h(HelpTip, { label: (globalThis.__dshTavernT?.("cardLibrary.e052ccea") ?? "剧本说明"), kind: script ? "warn" : undefined }, (globalThis.__dshTavernT?.("cardLibrary.36232295") ?? "绑定后，新开的游玩按剧本分段推进；更换或解绑会影响用这张卡的剧本对话。")),
 				onCommit: function (value) {
 					if (value === SCRIPT_IMPORT) { if (scriptFileRef.current) scriptFileRef.current.click(); return; }
 					if (!value) return deleteScript();
@@ -996,7 +996,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 						h(InlineGrid, { label: (globalThis.__dshTavernT?.("common.b122f813") ?? "基本信息"), columns: 1, className: "dsh-card-fields" }, textFields),
 						scriptError ? h(ui.HintLine, { text: scriptError }) : null,
 						!styleField && styleReferenceError ? h(ui.HintLine, { text: styleReferenceError }) : null),
-					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.fb67f57f") ?? "世界书"), meta: boundWorldBooks.length, foldKey: "card-detail:worldbooks", help: (globalThis.__dshTavernT?.("cardLibrary.2430ba15") ?? "绑定多本时，书里设定互相矛盾，AI 可能会混淆。") }, worldBookPanel),
+					h(ui.StageSection, { title: (globalThis.__dshTavernT?.("common.fb67f57f") ?? "世界书"), meta: boundWorldBooks.length, foldKey: "card-detail:worldbooks", helpKind: boundWorldBooks.length > 1 ? "warn" : undefined, help: (globalThis.__dshTavernT?.("cardLibrary.2430ba15") ?? "绑定多本时，书里设定互相矛盾，AI 可能会混淆。") }, worldBookPanel),
 					storyGraphSection,
 					packSection,
 					styleSection,
