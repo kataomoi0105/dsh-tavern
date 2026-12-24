@@ -1674,8 +1674,7 @@ export function createTavernScriptHostAdapter(options = {}) {
     const id = str(sessionId), signal = chatCreatedSignals.get(id)
     if (!signal) return
     let chat
-    // Only the Chat id is compared: a header read keeps this per-claim check off the whole history.
-    try { chat = options.resolveChatIdentity ? await options.resolveChatIdentity(id) : await resolveChat(id) } catch (_) { chat = undefined }
+    try { chat = await resolveChat(id) } catch (_) { chat = undefined }
     if (!chat || str(chat.id) !== signal.chatId) {
       try { sd.cancel?.(id, signal.eventId) } catch (_) {}
       if (chatCreatedSignals.get(id) === signal) chatCreatedSignals.delete(id)
