@@ -302,3 +302,15 @@
 | 人物卡状态栏（MVU）、舞台内容 | 卡作者自定义 | 豁免，只提供容器与令牌 | 容器满宽，内部不干预 |
 
 标注：“人物卡状态栏（MVU）”和舞台内容属于豁免域（`ui-architecture.md` §2.2），本文规则只约束它们的容器边界。
+
+## 14. 组件的技术栈规则
+
+lee 已确认：成品沿用现有技术栈。
+
+1. **React，写成普通 JavaScript，直接调用 `React.createElement`，不用 JSX，不改成 TypeScript。** 酒馆自己的界面（`tavern-plugin/src/client`）就是这样写的，再由 `node bin/build-tavern-client.mjs` 打包成 `tavern-plugin/lib/client.js`。这样改动小，也方便合并上游更新。
+2. 新组件放在 `tavern-plugin/src/client/ui/`（原语库，通过 `ctx.tavernUi.components` 暴露）。这些源码片段与入口共用同一个工厂作用域，不是单独的 ES 模块；需要单独测试时，用 `@include-esm` 打包成独立作用域（见 `tavern-plugin/src/client/README.md`）。
+3. 样式写成 CSS，放进 `@layer dsh.primitives`（原语）或 `dsh.features`（业务功能），只用 `--dsh-ui-*` 等令牌；不新增变量前缀。
+4. 不直接改生成产物 `lib/client.js`。改完运行构建、`node bin/build-tavern-client.mjs --check` 和相关测试（`node bin/test-tavern.mjs tests/<相关>.test.mjs`），并跑 `ui-architecture-guard` 基线测试。
+5. `dsh-web-mobile` 插件的源码是 TypeScript，右栏底座 Better Sidebar 是外部的 React + TypeScript 插件，这两处按它们自己的写法，不在本规则范围内。
+6. 现有技术栈的各语言占比还没有统计，完整技术栈会写进技术报告。
+
