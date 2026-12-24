@@ -45,13 +45,17 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   const reset = () => page.evaluate(() => { window.__perf.frames.length = 0; window.__perf.longtasks.length = 0; window.__perf.events.length = 0 })
   const read = () => page.evaluate(() => ({ frames: window.__perf.frames.slice(1), longtasks: window.__perf.longtasks.slice(), events: window.__perf.events.slice() }))
   if (process.env.PERF_IDLE) {
+    await page.waitForTimeout(Number(process.env.PERF_WARMUP) || 0)
     // Responsiveness while idle: rAF frames and the lateness of a 10 ms timer over 5 s (no thread-time sums).
+    const refreshes = async () => { let hidden = 0, shown = 0; for (const f of page.frames()) { const r = await f.evaluate(() => ({ n: window.__n || 0, shown: !!(window.frameElement && window.frameElement.getClientRects().length) })).catch(() => null); if (r && r.n) { if (r.shown) shown += r.n; else hidden += r.n } } return { hidden, shown } }
+    const r0 = await refreshes()
     result.idle5s = await page.evaluate(() => new Promise(resolve => {
       const start = performance.now(); let frames = 0, ticks = 0, late = 0, expected = start + 10
       const tick = setInterval(() => { const now = performance.now(); late = Math.max(late, now - expected); expected = now + 10; ticks++ }, 10)
       const raf = () => { frames++; if (performance.now() - start < 5000) requestAnimationFrame(raf); else { clearInterval(tick); resolve({ rafFrames: frames, meanFrameMs: +(5000 / frames).toFixed(1), timerTicksOf500: ticks, worstTimerLateMs: Math.round(late), iframes: document.querySelectorAll('iframe').length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }) } }
       requestAnimationFrame(raf)
     }))
+    const r1 = await refreshes(); result.idle5s.cardRefreshes = { hiddenFrames: r1.hidden - r0.hidden, visibleFrames: r1.shown - r0.shown }
     console.log('PERF_IDLE ' + JSON.stringify(result.idle5s))
     if (process.env.PERF_ONLY_IDLE) return result
   }
