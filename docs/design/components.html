@@ -53,7 +53,7 @@ code{font-size:var(--fork-fs-meta);background:var(--fork-hover);padding:1px 5px;
 .ap-ui button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:0 14px;border:.5px solid var(--ap-border-strong);border-radius:15px;color:inherit;background:transparent;font:inherit;font-size:var(--fork-fs-body);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,transform 160ms var(--ease)}
 .ap-ui button:hover:not(:disabled){background:var(--fork-hover)}
 .ap-ui button:active:not(:disabled){transform:scale(.97)}
-.ap-ui button:disabled{filter:grayscale(1);opacity:.6;cursor:not-allowed}
+.ap-ui button:disabled{opacity:.45;pointer-events:none}
 .ap-ui button.ap-primary{padding:0 18px;border-color:transparent;background:var(--primary-fill);color:var(--primary-ink);font-weight:500}
 .ap-ui button.ap-primary:hover:not(:disabled){background:var(--primary-hover)}
 .dsh-tavern-btn{background:var(--fork-accent-soft);color:var(--fork-accent);border:1px solid transparent;border-radius:var(--dsh-tavern-radius-md);padding:6px 12px;cursor:pointer;font:500 13px var(--dsh-tavern-font-sans);transition:transform 160ms var(--ease),background 160ms var(--ease)}
@@ -109,7 +109,7 @@ table.sizes{width:100%;border-collapse:collapse;font-size:var(--fork-fs-body)}
 <body class="ap-ui">
 <main>
 <h1>DSH Tavern 组件清单</h1>
-<p class="lead">规则见根目录 <code>DESIGN.md</code>。本页用与应用相同的类名和令牌，跟随系统深浅色（也可加 <code>?theme=dark</code> 或 <code>?theme=light</code> 强制切换），可按 Tab 检查焦点。</p>
+<p class="lead">规则见根目录 <code>DESIGN.md</code>（补充篇），视觉语言见 <code>.stitch/DESIGN.md</code>。本页用与应用相同的类名和令牌，跟随系统深浅色（也可加 <code>?theme=dark</code> 或 <code>?theme=light</code> 强制切换），可按 Tab 检查焦点。</p>
 
 <h2>颜色</h2>
 <div class="swatches">
@@ -123,7 +123,7 @@ table.sizes{width:100%;border-collapse:collapse;font-size:var(--fork-fs-body)}
 </div>
 
 <h2>按钮</h2>
-<p class="note">主要按钮一屏一个。禁用用灰度，不只改透明度。</p>
+<p class="note">主要按钮一屏一个。禁用统一为 45% 透明度并禁用点击，旁边说明原因。</p>
 <div class="demo">
   <button class="ap-primary">开始游玩</button>
   <button>导入内容</button>
