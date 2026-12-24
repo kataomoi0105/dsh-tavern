@@ -29,7 +29,7 @@ function entryChannelField(page, entryRef) {
   const editor = page.nodes().find(node => node.tag === page.components.WorldBookEntryEditor && node.props.entry.ref === entryRef)
   assert.ok(editor, '缺少条目编辑器：' + entryRef)
   const walk = node => !node || typeof node !== 'object' ? []
-    : (node.tag === page.ui.InlineField && node.props.label === '注入位置' ? [node] : []).concat((node.children || []).flatMap(walk))
+    : ((node.tag === page.ui.InlineField || node.tag === page.ui.Segmented) && node.props.label === '注入位置' ? [node] : []).concat((node.children || []).flatMap(walk))
   return walk(editor)[0]
 }
 
@@ -56,7 +56,7 @@ test('整本注入位置仅改全局默认，跟随项自动联动、单独覆�
   await channelButton(page, '注入尾部').props.onClick()
   assert.equal(channelButton(page, '注入尾部').props['aria-pressed'], true)
   assert.equal(entryChannelField(page, 'a').props.value, '')
-  assert.equal(entryChannelField(page, 'a').props.options[0].label, '跟随当前世界书全局设置（注入尾部）')
+  assert.equal(entryChannelField(page, 'a').props.options[0][3], '跟随当前世界书全局设置（注入尾部）')
   assert.equal(entryChannelField(page, 'b').props.value, 'tail')
 
   const [method1, args1] = page.calls.at(-1)
@@ -68,7 +68,7 @@ test('整本注入位置仅改全局默认，跟随项自动联动、单独覆�
   // 再切回注入头部，跟随全局的条目实时显示跟随（注入头部），已单独覆盖的仍保留注入尾部。
   await channelButton(page, '注入头部').props.onClick()
   assert.equal(channelButton(page, '注入头部').props['aria-pressed'], true)
-  assert.equal(entryChannelField(page, 'a').props.options[0].label, '跟随当前世界书全局设置（注入头部）')
+  assert.equal(entryChannelField(page, 'a').props.options[0][3], '跟随当前世界书全局设置（注入头部）')
   assert.equal(entryChannelField(page, 'b').props.value, 'tail')
 })
 
@@ -81,13 +81,14 @@ test('条目下拉仅提供跟随当前世界书全局设置与注入头部/注�
 
   const inherited = entryChannelField(page, 'a')
   assert.equal(inherited.props.value, '')
-  assert.deepEqual(Array.from(inherited.props.options.map(option => option.label)), ['跟随当前世界书全局设置（注入头部）', '注入头部', '注入尾部'])
+  assert.deepEqual(Array.from(inherited.props.options.map(option => option[1])), ['跟随全书（头部）', '注入头部', '注入尾部'])
+  assert.equal(inherited.props.options[0][3], '跟随当前世界书全局设置（注入头部）')
 
   const explicit = entryChannelField(page, 'b')
   assert.equal(explicit.props.value, 'tail')
 
   // 清除覆盖 -> 发送 channel: null，本地恢复跟随整本全局设置。
-  await explicit.props.onCommit('')
+  await explicit.props.onChange('')
   const [, clearArgs] = page.calls.at(-1)
   assert.equal(clearArgs.lean, true)
   assert.equal(clearArgs.update.channel, undefined)
@@ -95,7 +96,7 @@ test('条目下拉仅提供跟随当前世界书全局设置与注入头部/注�
   assert.equal(entryChannelField(page, 'b').props.value, '')
 
   // 整本为头部时，将第 a 条显式设为注入头部 -> 保留显式覆盖，切换整本为尾部后 a 仍保持注入头部。
-  await entryChannelField(page, 'a').props.onCommit('prefix')
+  await entryChannelField(page, 'a').props.onChange('prefix')
   const [, explicitPrefixArgs] = page.calls.at(-1)
   assert.deepEqual(JSON.parse(JSON.stringify(explicitPrefixArgs.update.operations)), [{ op: 'update', ref: 'a', patch: { channel: 'prefix' } }])
   assert.equal(entryChannelField(page, 'a').props.value, 'prefix')
@@ -103,7 +104,7 @@ test('条目下拉仅提供跟随当前世界书全局设置与注入头部/注�
   await channelButton(page, '注入尾部').props.onClick()
   assert.equal(entryChannelField(page, 'a').props.value, 'prefix')
   assert.equal(entryChannelField(page, 'b').props.value, '')
-  assert.equal(entryChannelField(page, 'b').props.options[0].label, '跟随当前世界书全局设置（注入尾部）')
+  assert.equal(entryChannelField(page, 'b').props.options[0][3], '跟随当前世界书全局设置（注入尾部）')
 })
 
 test('真实浏览器中可切换整本与常驻条目注入位置，非常驻条目不显示该项，并持久化回读', async t => {
@@ -126,31 +127,30 @@ test('真实浏览器中可切换整本与常驻条目注入位置，非常驻�
   // 非常驻条目 Alice 不展示注入位置选择。
   await page.locator('button.dsh-wbd-entry-main[title="Alice"]').click()
   const aliceEntry = page.locator('.dsh-wbd-entry[data-open]').filter({ has: page.locator('button[title="Alice"]') })
-  assert.equal(await aliceEntry.locator('button.fork-inline-trigger[aria-label^="注入位置："]').count(), 0)
+  assert.equal(await aliceEntry.getByRole('radiogroup', { name: '注入位置' }).count(), 0)
 
   // 常驻条目「角色库开头」显示并跟随当前世界书全局设置（注入尾部）。
   await page.locator('button.dsh-wbd-entry-main[title="角色库开头"]').click()
   const entry = page.locator('.dsh-wbd-entry[data-open]').filter({ has: page.locator('button[title="角色库开头"]') })
   const editor = entry.locator(':scope > .dsh-wbd-editor')
   assert.equal(await editor.evaluate(el => getComputedStyle(el).borderLeftWidth), '0px', '展开详情只靠缩进分层，不在面板分隔线旁再画竖线')
-  const trigger = entry.locator('button.fork-inline-trigger[aria-label^="注入位置："]')
-  assert.equal(await trigger.locator('.fork-inline-text').innerText(), '跟随当前世界书全局设置（注入尾部）')
+  const position = entry.getByRole('radiogroup', { name: '注入位置' })
+  const checked = async () => (await position.getByRole('radio', { checked: true }).innerText())
+  assert.equal(await checked(), '跟随全书（尾部）')
 
-  await trigger.click()
-  await page.getByRole('menu', { name: '注入位置' }).getByRole('menuitemradio', { name: '注入头部' }).click()
-  assert.equal(await trigger.locator('.fork-inline-text').innerText(), '注入头部')
+  await position.getByRole('radio', { name: '注入头部', exact: true }).click()
+  assert.equal(await checked(), '注入头部')
 
   // 刷新页面重新读取真实服务端文档，验证整本全局与单条覆盖均已持久保存。
   await page.reload()
   await group.waitFor()
   assert.equal(await group.getByRole('button', { name: '注入尾部', exact: true }).getAttribute('aria-pressed'), 'true')
   await page.locator('button.dsh-wbd-entry-main[title="角色库开头"]').click()
-  assert.equal(await trigger.locator('.fork-inline-text').innerText(), '注入头部')
+  assert.equal(await checked(), '注入头部')
 
   // 选回「跟随当前世界书全局设置（注入尾部）」清除条目覆盖。
-  await trigger.click()
-  await page.getByRole('menu', { name: '注入位置' }).getByRole('menuitemradio', { name: '跟随当前世界书全局设置（注入尾部）' }).click()
-  assert.equal(await trigger.locator('.fork-inline-text').innerText(), '跟随当前世界书全局设置（注入尾部）')
+  await position.getByRole('radio', { name: '跟随全书（尾部）', exact: true }).click()
+  assert.equal(await checked(), '跟随全书（尾部）')
   // 条目详情不渲染「触发规则」和「兼容字段」两个区块。
   assert.equal(await entry.getByText('触发规则', { exact: true }).count(), 0)
   assert.equal(await entry.getByText('兼容字段', { exact: true }).count(), 0)

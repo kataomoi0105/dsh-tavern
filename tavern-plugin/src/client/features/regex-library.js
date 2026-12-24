@@ -662,12 +662,12 @@
                 const md = draft.markdownOnly === true, pr = draft.promptOnly === true;
                 const current = md && pr ? "split" : md ? "display" : pr ? "context" : "all";
                 const choices = [
-                    { key: "all", label: "永久替换", flags: { markdownOnly: false, promptOnly: false }, text: "显示和上下文都改。" },
+                    { key: "all", label: (globalThis.__dshTavernT?.("regexLibrary.acbb966b") ?? "永久替换"), flags: { markdownOnly: false, promptOnly: false }, text: (globalThis.__dshTavernT?.("regexLibrary.adaeabb6") ?? "显示和上下文都改。") },
                     { key: "display", label: (globalThis.__dshTavernT?.("regexLibrary.c223013e") ?? "仅显示层"), flags: { markdownOnly: true, promptOnly: false }, text: (globalThis.__dshTavernT?.("regexLibrary.40720b14") ?? "只改玩家看到的正文") },
                     { key: "context", label: (globalThis.__dshTavernT?.("regexLibrary.bbc1d0f2") ?? "仅上下文层"), flags: { markdownOnly: false, promptOnly: true }, text: (globalThis.__dshTavernT?.("regexLibrary.15ed137a") ?? "只改发给模型的历史") },
-                    { key: "split", label: "两层分别", flags: { markdownOnly: true, promptOnly: true }, text: "两层分别替换，原始输出仍留档。" }];
+                    { key: "split", label: (globalThis.__dshTavernT?.("regexLibrary.f382e905") ?? "两层分别"), flags: { markdownOnly: true, promptOnly: true }, text: (globalThis.__dshTavernT?.("regexLibrary.74541af5") ?? "两层分别替换，原始输出仍留档。") }];
                 return h("div", { className: "dsh-tavern-rx-layers" },
-                    h(packUi.Segmented, { className: "dsh-tavern-rx-layer-seg", label: (globalThis.__dshTavernT?.("regexLibrary.5bfbe824") ?? "作用层"), value: current, disabled: busy, items: choices.map(function (item) { return { key: item.key, label: item.label }; }),
+                    h(Segmented, { className: "dsh-tavern-rx-layer-seg", label: (globalThis.__dshTavernT?.("regexLibrary.5bfbe824") ?? "作用层"), value: current, disabled: busy, options: choices.map(function (item) { return [item.key, item.label]; }),
                         onChange: function (key) { patchDraft(entry, choices.find(function (item) { return item.key === key; }).flags); } }),
                     h("p", { className: "dsh-tavern-rx-hint" }, choices.find(function (item) { return item.key === current; }).text)
                 );

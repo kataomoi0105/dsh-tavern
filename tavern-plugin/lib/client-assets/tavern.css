@@ -6059,7 +6059,7 @@ body.dsh-tavern-shell-active [data-sidebar-drawer] [class*="_root"]:not([class*=
 .dsh-tavern-wblib-row.is-missing .ap-pack-name.is-missing { font-weight: 400; }
 /* 世界书库: the state is a segmented control on the row (全局 | 本卡 | 关闭) and the list has counted filter chips. */
 .ap-seg { display: inline-flex; flex: none; align-items: stretch; gap: 2px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--fork-ink) 8%, transparent); }
-:is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt { display: inline-flex; align-items: center; justify-content: center; flex: 1 0 auto; min-width: 2.6em; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--fork-ink-2, var(--fork-ink)); font-size: var(--fork-fs-meta); font-weight: 500; white-space: nowrap; cursor: pointer; }
+:is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt { display: inline-flex; align-items: center; justify-content: center; flex: 1 0 auto; min-width: 2.6em; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: var(--fork-ink-2); font-size: var(--fork-fs-meta); font-weight: 500; white-space: nowrap; cursor: pointer; }
 :is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt:hover:not(:disabled):not(.is-on) { background: color-mix(in srgb, var(--fork-ink) 10%, transparent); }
 :is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: -2px; }
 :is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt:disabled { cursor: default; opacity: .7; }
@@ -6068,7 +6068,7 @@ body.dsh-tavern-shell-active [data-sidebar-drawer] [class*="_root"]:not([class*=
 :is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt.is-on[data-state=card] { background: color-mix(in srgb, var(--ap-state-card) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-card) 78%, var(--fork-ink)); }
 .ap-seg > .fork-spinner { --fork-spinner-size: 12px; align-self: center; margin: 0 6px; }
 .ap-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
-:is(.ap-ui, .dsh-tavern-rx) .ap-chips > button.ap-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--ap-border, var(--fork-border)); border-radius: 16px; background: none; color: var(--fork-ink); font-size: var(--fork-fs-meta); cursor: pointer; }
+:is(.ap-ui, .dsh-tavern-rx) .ap-chips > button.ap-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--ap-border); border-radius: 16px; background: none; color: var(--fork-ink); font-size: var(--fork-fs-meta); cursor: pointer; }
 :is(.ap-ui, .dsh-tavern-rx) .ap-chips > button.ap-chip:hover:not(.is-on) { background: var(--fork-hover); }
 :is(.ap-ui, .dsh-tavern-rx) .ap-chips > button.ap-chip:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: 1px; }
 :is(.ap-ui, .dsh-tavern-rx) .ap-chips > button.ap-chip.is-on { border-color: var(--fork-accent); background: var(--fork-accent-soft); font-weight: 600; }
@@ -8578,10 +8578,6 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 .dsh-wbd-entry-row button.dsh-wbd-nudge:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: -2px; }
 .dsh-wbd-entry-row button.dsh-wbd-nudge:disabled { opacity: .28; cursor: not-allowed; }
 @media (pointer: coarse) { .dsh-wbd-entry-row button.dsh-wbd-nudge { width: 40px; height: 40px; } }
-.dsh-wbd-lamp-seg, .dsh-wbd-channel-seg { max-width: 100%; }
-.dsh-wbd-lamp-seg > .ap-seg-opt, .dsh-wbd-channel-seg > .ap-seg-opt { flex: 1 1 auto; }
-:is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt.is-on[data-state=constant] { background: color-mix(in srgb, var(--ap-state-global) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-global) 78%, var(--fork-ink)); }
-:is(.ap-ui, .dsh-tavern-rx) .ap-seg > button.ap-seg-opt.is-on[data-state=on] { background: color-mix(in srgb, var(--ap-state-card) 18%, var(--fork-surface)); color: color-mix(in srgb, var(--ap-state-card) 78%, var(--fork-ink)); }
 .dsh-wbd-tools .ap-chips { flex-basis: 100%; margin: 4px 0 0; }
 .dsh-wbd-tools { flex-wrap: wrap; }
 .dsh-wbd-tools > .ap-search { flex: 1 1 8em; }
@@ -8589,6 +8585,3 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 /* 正则库: the 试运行 headings wrap their hint instead of being cut off on a phone; 作用层 is one segmented choice. */
 .dsh-tavern-rx-chain > summary, .dsh-tavern-rx-test > summary, .dsh-tavern-rx-advanced > summary { flex-wrap: wrap; row-gap: 2px; }
 .dsh-tavern-rx-chain > summary .dsh-tavern-rx-hint, .dsh-tavern-rx-test > summary .dsh-tavern-rx-hint, .dsh-tavern-rx-advanced > summary .dsh-tavern-rx-hint { min-width: 0; white-space: normal; }
-.dsh-tavern-rx-layers .dsh-tavern-rx-layer-seg { width: 100%; }
-.dsh-tavern-rx-layers .dsh-tavern-rx-layer-seg > .ap-seg-opt { flex: 1 1 auto; }
-.dsh-tavern-rx { --ap-state-global: var(--fork-state-global); --ap-state-card: var(--fork-state-card); }

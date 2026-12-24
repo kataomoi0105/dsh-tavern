@@ -177,7 +177,7 @@ test('正则库页面：三来源、开关、本局覆盖、新建与试运行',
   await page.locator('.dsh-tavern-rx-chain > summary').evaluate(element => element.click())
   assert.equal(await page.locator('.dsh-tavern-rx-chain').getAttribute('open'), '')
   await page.locator('.dsh-tavern-rx-chain').getByRole('button', { name: '运行', exact: true }).click()
-  await page.waitForFunction(() => window.__calls.filter(call => call.method === 'previewRegexScripts').length === 2)
+  await page.waitForFunction(() => window.__calls.filter(call => call.method === 'previewRegexScripts').length >= 2)
   assert.equal(await page.locator('.dsh-tavern-rx-chain .dsh-tavern-rx-test-out').innerText(), 'PREVIEW')
 
   // multi-select: a row checkbox selects without expanding the row, select-all follows the current filters

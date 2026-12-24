@@ -106,12 +106,13 @@ test('世界书编辑 keeps the rejected error itself (code and path) for every 
     setError: value => errors.push(value)
   })
   const field = label => page.nodes().find(node => node.tag === page.ui.InlineField && node.props.label === label)
-  const lamp = page.nodes().find(node => node.tag === page.ui.LampMenu && node.props.named === true)
+  const segmented = label => page.nodes().find(node => node.tag === page.ui.Segmented && node.props.label === label)
+  const lamp = segmented('状态')
   const text = page.nodes().find(node => node.tag === page.components.WorldBookEntryText)
   const saves = [
     () => field('标题').props.onCommit('新标题'),
     () => lamp.props.onChange('keyword'),
-    () => field('注入位置').props.onCommit('tail'),
+    () => segmented('注入位置').props.onChange('tail'),
     () => text.props.onCommit('新内容')
   ]
   for (const save of saves) {

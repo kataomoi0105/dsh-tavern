@@ -558,7 +558,7 @@
 					h(packUi.IconButton, { icon: "layers", label: layoutBtnLabel, onClick: function () { setLayoutOpen(true); } }),
 					h(packUi.SortMenu, { sort: sortMode, onSort: changeSortMode, sorts: WORLD_BOOK_SORTS, reversed: sortReversed, onReverse: setSortReversed }),
 					h(packUi.IconButton, { icon: "download", label: (globalThis.__dshTavernT?.("common.0270837c") ?? "导入世界书"), disabled: busy, onClick: function () { importInput.current && importInput.current.click(); } })),
-				rows.length ? h(packUi.FilterChips, { label: (globalThis.__dshTavernT?.("common.4c7c6d03") ?? "按状态筛选"), value: activeFilter, onChange: setStateFilter,
+				rows.length ? h(packUi.FilterChips, { label: (globalThis.__dshTavernT?.("sidebar.fe317271") ?? "按状态筛选"), value: activeFilter, onChange: setStateFilter,
 					items: [["all", (globalThis.__dshTavernT?.("common.778fc8f9") ?? "全部")], ["global", (globalThis.__dshTavernT?.("common.a5644f4b") ?? "全局")], ["card", (globalThis.__dshTavernT?.("common.a03a7ec9") ?? "本卡")], ["off", (globalThis.__dshTavernT?.("common.6c14bd7f") ?? "关闭")]].filter(function (item) { return item[0] === "all" || item[0] !== "card" || (catalog && catalog.sessionCardPath); }).map(function (item) { return { key: item[0], label: item[1], count: stateCounts[item[0]] }; }) }) : null,
 				error ? h(packUi.HintLine, { text: error, action: (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"), onAction: refresh }) : null,
 				catalogWarning ? h(packUi.HintLine, { text: catalogWarning }) : null,

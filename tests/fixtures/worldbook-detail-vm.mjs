@@ -36,7 +36,7 @@ export function mountWorldBookDetail(view, { open = true, props: extra = {}, rpc
   }
   const page = vm.runInNewContext(code, {
     React, Set, Promise, JSON, setTimeout,
-    packUi, useListReorder, InlineGrid: named.InlineGrid, InlineRow: named.InlineRow, InlineField: named.InlineField, Switch: named.Switch,
+    packUi, useListReorder, InlineGrid: named.InlineGrid, InlineRow: named.InlineRow, InlineField: named.InlineField, Segmented: named.Segmented, Switch: named.Switch,
     EmptyState: named.EmptyState, PanelLoading: named.PanelLoading, WorldBookAddMenu: named.WorldBookAddMenu, HelpTip: named.HelpTip,
     useTavernConfirm: () => async () => true, usePersistentError: () => ['', setError || (() => {})], notifyTavernDataChanged() {},
     rpc: async (method, args) => { calls.push([method, args]); return rpc ? rpc(method, args) : {} }
