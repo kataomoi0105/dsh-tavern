@@ -1442,6 +1442,7 @@ function formatTavernReasoningText(text, options = {}) {
 // @include runtime/frame-document.js
 
 // @include modules/host-theme.js
+// @include modules/readability-guard.js
 
 // @include runtime/helper-facade.js
 
@@ -1874,6 +1875,7 @@ function clipReplayCore() {
             }, "dsh-tavern: view tab catalog");
             ctx.effect(function () { return installTavernHostSessionHeaderViewTabs({ slots: slots, ui: DshUi, reactDom: ReactDOM }); }, "dsh-tavern: host session header view tabs");
             ctx.effect(function () { return installTavernViewTabLayout({ document: document, slots: slots }); }, "dsh-tavern: view tab layout");
+            ctx.effect(function () { return installTavernReadabilityGuard({ window: window, document: document }); }, "dsh-tavern: readability guard");
 			const signals = ctx.tavernSessionSignals;
 			if (!signals || typeof signals.subscribe !== "function") throw new Error((globalThis.__dshTavernT?.("main.38b601a9") ?? "DSH Tavern Remote 状态流不可用"));
 			tavernSessionSignals = signals;
