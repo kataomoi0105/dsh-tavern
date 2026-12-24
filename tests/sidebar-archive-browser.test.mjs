@@ -150,8 +150,7 @@ async function mountSidebar(t, { initialHistory, archived, recentReplyFirst = fa
 }
 
 async function chooseHistoryStatus(page, manager, status) {
-  await manager.getByRole('button', { name: /^按状态筛选：/ }).click()
-  await page.getByRole('menu', { name: '按状态筛选' }).getByRole('menuitemradio', { name: status, exact: true }).click()
+  await manager.getByRole('group', { name: '按状态筛选' }).getByRole('button', { name: status, exact: true }).click()
 }
 
 async function chooseManagerAction(page, row, action) {

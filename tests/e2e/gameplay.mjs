@@ -35,6 +35,7 @@ import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
 import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
+import { dialogShotChecks } from './dialog-shots.mjs'
 import { skinReadabilityChecks } from './skin-readability.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
 import { compactedEditedLegacySession } from '../fixtures/compacted-legacy-session.mjs'
@@ -1307,6 +1308,8 @@ try {
     await incrementalMvuChecks({page,step,savedChat,output,report,restartServer})
   } else if (process.argv.includes('--background-lifecycle')) {
     await backgroundLifecycleChecks({page,step,savedChat,data,output,report,restartServer})
+  } else if (process.argv.includes('--dialog-shots')) {
+    await dialogShotChecks({page,step,output,report})
   } else if (process.argv.includes('--skin-readability')) {
     await skinReadabilityChecks({page,step,output,report})
   } else if (process.argv.includes('--mobile-sidebar')) {
