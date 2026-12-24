@@ -1299,10 +1299,10 @@ html.dsh-fork-phone-play [data-dsh-fork-session="play"] .fork-bubble .fork-bubbl
 .fork-inline-label > .fork-help-tip > .fork-help-tip-button, .ap-ui .fork-inline-label > .fork-help-tip > button.fork-help-tip-button { position: absolute; inset: -6px -4px; width: auto; height: auto; min-width: 0; min-height: 32px; margin: 0; padding: 0; border-radius: 6px; font-size: 0; color: transparent; cursor: help; }
 /* written-out help (mode 「全部展开」, or kind="warn"): one line of the row's grid, under the label and value. */
 .fork-inline-help { display: block; grid-column: 1 / -1; box-sizing: border-box; margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--fork-accent) 11%, var(--fork-surface-2, Canvas)); color: var(--fork-ink); font-size: var(--fork-fs-meta, 12.5px); line-height: 1.55; font-weight: 400; overflow-wrap: anywhere; }
-.fork-inline-help.is-warn { background: color-mix(in srgb, var(--fork-warn, #c9694a) 12%, var(--fork-surface-2, Canvas)); }
+.fork-inline-help.is-warn { background: color-mix(in srgb, var(--fork-warn) 12%, var(--fork-surface-2, Canvas)); }
 /* 「ⓘ 说明」: the labelled pill that writes out / folds all help text. */
 .fork-help-switch { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 2px 10px; border: 1px solid var(--fork-hairline); border-radius: 999px; background: var(--fork-surface-2, transparent); color: var(--fork-ink); font: inherit; font-size: var(--fork-fs-meta, 12.5px); cursor: pointer; }
-.fork-help-switch[aria-pressed=true] { background: var(--fork-accent); border-color: transparent; color: var(--fork-on-accent, #fff); }
+.fork-help-switch[aria-pressed=true] { background: var(--fork-accent); border-color: transparent; color: var(--fork-on-accent); }
 .fork-help-switch:focus-visible { outline: var(--fork-focus); outline-offset: 2px; }
 /* the pill sits on its own right-aligned line at the top of a page that has help texts. */
 .fork-help-bar { display: flex; justify-content: flex-end; margin: 0 0 6px; }
@@ -3669,7 +3669,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-pack-users > span:last-child { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ap-pack-row.is-new { border-bottom-color: var(--fork-accent); }
 .ap-ui .ap-new input.ap-new-input, .ap-ui input.ap-new-input { flex: 1; min-width: 0; height: 34px; font-size: var(--fork-fs-body); font-weight: 600; }
-.ap-ui button.ap-solid-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 0; height: 30px; padding: 0 14px; border: 0; border-radius: 15px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); font-size: var(--fork-fs-body); font-weight: 600; }
+.ap-ui button.ap-solid-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 0; height: 30px; padding: 0 14px; border: 0; border-radius: 15px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); font-size: var(--fork-fs-body); font-weight: 600; }
 .ap-ui button.ap-solid-pill:hover:not(:disabled), .ap-ui button.ap-solid-pill[aria-expanded=true] { background: var(--fork-accent-fill, var(--fork-accent)); opacity: .9; }
 .ap-ui button.ap-solid-pill:disabled { opacity: .45; }
 .ap-ui button.ap-solid-pill.is-large { height: 34px; padding: 0 16px 0 12px; font-size: var(--fork-fs-body); }
@@ -3742,7 +3742,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-pack-title > .ap-widget-pack { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--fork-ink-3); font-size: var(--fork-fs-meta); text-overflow: ellipsis; white-space: nowrap; }
 .ap-ui .ap-pack-row > button.ap-pack-check { display: grid; flex: none; place-items: center; width: 28px; height: 28px; min-height: 0; margin: 0 -2px 0 -4px; padding: 0; border: 0; border-radius: 50%; background: none; }
 .ap-ui .ap-pack-row > button.ap-pack-check:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: 0; }
-.ap-pack-check .ap-check-mark { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fork-ink) 38%, transparent); color: var(--fork-on-accent, #fff); }
+.ap-pack-check .ap-check-mark { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fork-ink) 38%, transparent); color: var(--fork-on-accent); }
 .ap-pack-check[aria-checked=true] .ap-check-mark { background: var(--fork-accent-fill, var(--fork-accent)); box-shadow: none; }
 .ap-pack-check:disabled .ap-check-mark { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fork-ink) 16%, transparent); }
 .ap-ui .ap-pack-section.is-picking .ap-pack-row:has(.ap-pack-check[aria-checked=false]) .ap-pack-name { color: var(--fork-ink-3); }
@@ -3929,7 +3929,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-ui button.ap-item-lamp[data-mode=off] { color: var(--fork-lamp-off); }
 .ap-lamp-pop .ap-lamp-opt[data-mode=on] .ap-lamp-dot { color: var(--ap-lamp-green); }
 @media (max-width: 720px) { .ap-ui button.ap-item-lamp { width: 36px; min-width: 36px; height: 36px; margin: -10px -10px -10px -6px; } }
-.ap-check-mark { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ap-border-strong); color: var(--fork-on-accent, #fff); }
+.ap-check-mark { display: grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ap-border-strong); color: var(--fork-on-accent); }
 .ap-item[data-checked] .ap-check-mark, .ap-check-row[aria-checked=true] .ap-check-mark { background: var(--fork-accent-fill, var(--fork-accent)); box-shadow: none; }
 .ap-check-mark .ap-glyph { width: 12px; height: 12px; stroke-width: 2; }
 /* an entry row looks the same in 多选 — its round check sits on the lead's
@@ -4086,12 +4086,12 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 }
 .ap-ui button.ap-play { display: grid; flex: none; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--fork-hover); color: var(--fork-ink); }
 .ap-ui button.ap-play:hover:not(:disabled) { background: var(--fork-accent-soft); color: var(--fork-accent); }
-.ap-ui button.ap-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); }
+.ap-ui button.ap-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); }
 .ap-play svg { width: 16px; height: 16px; }
 .ap-play .is-fill { fill: currentColor; stroke: none; }
 .ap-play .is-stroke { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .ap-play > .fork-spinner { --fork-spinner-size: 16px; }
-.ap-ui button.ap-play.is-big { width: 56px; height: 56px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); box-shadow: 0 4px 14px color-mix(in srgb, var(--fork-accent) 35%, transparent); }
+.ap-ui button.ap-play.is-big { width: 56px; height: 56px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); box-shadow: 0 4px 14px color-mix(in srgb, var(--fork-accent) 35%, transparent); }
 .ap-play.is-big svg { width: 24px; height: 24px; }
 .ap-detail-title { display: flex; align-items: center; gap: 12px; margin: 16px 0 8px; }
 /* the entry name is the heading, edited in place (the shared inline edit look). */
@@ -4455,7 +4455,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-map-panel { display: contents; }
 .ap-map-choices { display: flex; flex-wrap: wrap; gap: 5px; max-height: 128px; overflow: auto; }
 .ap-ui button.ap-map-choice { min-height: 0; height: 26px; padding: 0 10px; border-radius: 13px; font-size: var(--fork-fs-meta); }
-.ap-ui button.ap-map-choice[aria-checked=true] { border-color: transparent; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); }
+.ap-ui button.ap-map-choice[aria-checked=true] { border-color: transparent; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); }
 /* 立绘 are standing pictures — small 3:4 busts in the outfit tile's frame, an upload
    tile last; the 对白头像 is its own line (the current face circle, then 上传 / 裁切 / 清除 of equal height). */
 .ap-map-states { display: grid; grid-template-columns: repeat(auto-fill, 52px); gap: 10px 10px; max-height: 236px; overflow: auto; padding: 2px; }
@@ -4498,7 +4498,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-outfit-cell > .ap-slot-anchor { left: 0; right: 0; top: 0; aspect-ratio: 3 / 4; }
 .ap-emotion-cell > .ap-slot-anchor { left: 50%; top: 4px; width: 56px; height: 56px; margin-left: -28px; }
 .ap-slot-upload { position: absolute; z-index: 2; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; pointer-events: auto; cursor: pointer;
-  background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); box-shadow: 0 0 0 2px var(--fk-current-bgSolid, Canvas), 0 1px 4px #0000002e; transition: transform .15s; }
+  background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); box-shadow: 0 0 0 2px var(--fk-current-bgSolid, Canvas), 0 1px 4px #0000002e; transition: transform .15s; }
 .ap-outfit-cell > .ap-slot-anchor > .ap-slot-upload { right: 5px; bottom: 5px; }
 .ap-slot-upload .ap-glyph { width: 13px; height: 13px; stroke-width: 1.8; }
 .ap-slot-upload:hover { transform: scale(1.08); }
@@ -5371,7 +5371,7 @@ body { --fork-accent-fill: var(--fk-s-base-fill, var(--fork-accent)); --fork-on-
 .ap-cast-issue .ap-glyph { flex: none; width: 12px; height: 12px; }
 .ap-cast-badge { position: absolute; z-index: 1; right: 0; top: 2px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fk-current-bgSolid, Canvas); box-shadow: 0 0 0 1px var(--ap-border-strong); color: var(--fork-ink); }
 .ap-cast-badge .ap-glyph { width: 12px; height: 12px; }
-.ap-cast-badge.is-check { background: var(--fork-accent-fill, var(--fork-accent)); box-shadow: 0 0 0 2px var(--fk-current-bgSolid, Canvas); color: var(--fork-on-accent, #fff); }
+.ap-cast-badge.is-check { background: var(--fork-accent-fill, var(--fork-accent)); box-shadow: 0 0 0 2px var(--fk-current-bgSolid, Canvas); color: var(--fork-on-accent); }
 /* a cast tile is face + name; a problem is a small ⚠ on the face (its text is the tooltip). */
 .ap-cast-badge.is-warning { left: 0; right: auto; color: var(--fork-warn); box-shadow: 0 0 0 1px color-mix(in srgb, var(--fork-warn) 45%, transparent); }
 .ap-ui button.ap-cast-row.is-add .ap-cast-face { place-items: center; }
@@ -5454,7 +5454,7 @@ body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"][data-sideba
 .ap-ui button.ap-voice-pill > .ap-hint-mark { flex: none; margin-right: -2px; }
 .ap-voice-pill > .ap-hint-mark .ap-glyph { width: 14px; height: 14px; color: var(--ap-warn); }
 .ap-pick-pill > span.ap-voice-pill-muted { flex: none; padding: 0 6px; border-radius: 6px; background: var(--fork-hover); color: var(--fork-ink-2); font-size: var(--fork-fs-meta); line-height: 18px; }
-.ap-ui button.ap-voice-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); }
+.ap-ui button.ap-voice-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); }
 .ap-ui button.ap-voice-play[data-state=error] { color: var(--ap-warn); }
 
 .ap-voice-page { min-width: 0; padding-bottom: 8px; }
@@ -5497,7 +5497,7 @@ body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"][data-sideba
 .fork-inline-grid.ap-voice-props, .fork-inline-grid.ap-voice-tune-props { margin: 0; }
 .ap-voice-try { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ap-ui input.ap-voice-try-text { flex: 1; min-width: 0; height: 32px; }
-.ap-ui button.ap-voice-go { flex: none; gap: 6px; height: 32px; min-height: 0; padding: 0 18px 0 14px; border: 0; border-radius: 16px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); font-weight: 600; }
+.ap-ui button.ap-voice-go { flex: none; gap: 6px; height: 32px; min-height: 0; padding: 0 18px 0 14px; border: 0; border-radius: 16px; background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); font-weight: 600; }
 .ap-ui button.ap-voice-go:hover:not(:disabled) { background: var(--fork-accent-fill, var(--fork-accent)); box-shadow: 0 2px 10px color-mix(in srgb, var(--fork-accent) 32%, var(--fk-current-bgSolid, Canvas)); }
 .ap-voice-go .ap-glyph { width: 14px; height: 14px; }
 .ap-voice-go .fork-spinner { --fork-spinner-size: 14px; }
@@ -5636,7 +5636,7 @@ body.dsh-tavern-shell-active [data-sidebar-right-panel="fullscreen"][data-sideba
 .ap-clip { display: grid; grid-template-columns: 22px 32px minmax(0, 1fr) auto 104px 32px; align-items: center; gap: 8px; min-height: 48px; padding: 6px 0; border-bottom: 1px solid var(--ap-border); }
 .ap-clip-no { color: var(--fork-ink-2); font-size: var(--fork-fs-meta); font-variant-numeric: tabular-nums; text-align: right; }
 .ap-ui button.ap-clip-play { width: 32px; height: 32px; background: var(--fork-hover); color: var(--fork-ink); }
-.ap-ui button.ap-clip-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent, #fff); }
+.ap-ui button.ap-clip-play[aria-pressed=true] { background: var(--fork-accent-fill, var(--fork-accent)); color: var(--fork-on-accent); }
 .ap-clip-play .fork-spinner { --fork-spinner-size: 14px; }
 .ap-ui .ap-clip input.ap-clip-text { height: 32px; }
 .ap-ui .ap-clip-lang button.ap-voice-pick { height: 28px; font-size: var(--fork-fs-meta); }
