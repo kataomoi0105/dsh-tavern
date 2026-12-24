@@ -29,12 +29,13 @@ export async function perfProbe({ page, context, output, turns = Number(process.
     await page.waitForTimeout(1200)
     await page.waitForFunction(() => !/(^|\s)(停止|Stop)(\s|$)/.test([...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' ')), null, { timeout: 60000 })
     await page.waitForTimeout(1800)
-    console.log('PERF_TURN', i, Date.now() - turnStart, 'ms')
+    const live = await page.evaluate(() => ({ iframes: document.querySelectorAll('iframe').length, parked: document.querySelectorAll('[data-tavern-retained-frames] iframe').length, visible: [...document.querySelectorAll('iframe')].filter(f => f.getClientRects().length).length, nodes: document.querySelectorAll('*').length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }))
+    console.log('PERF_TURN', i, Date.now() - turnStart, 'ms', JSON.stringify(live))
   }
   result.dom.nodes = await page.evaluate(() => document.querySelectorAll('*').length)
   result.dom.iframes = await page.evaluate(() => document.querySelectorAll('iframe').length)
   if (!process.env.PERF_DESKTOP) await page.setViewportSize({ width: 390, height: 844 })
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000)
+  if (!process.env.PERF_NO_RELOAD) { await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000) }
   await page.addInitScript(FRAME_PROBE); await page.evaluate(FRAME_PROBE)
   const cdp = await context.newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu })
@@ -42,6 +43,13 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   result.dom.iframesPhone = await page.evaluate(() => document.querySelectorAll('iframe').length)
   const reset = () => page.evaluate(() => { window.__perf.frames.length = 0; window.__perf.longtasks.length = 0; window.__perf.events.length = 0 })
   const read = () => page.evaluate(() => ({ frames: window.__perf.frames.slice(1), longtasks: window.__perf.longtasks.slice(), events: window.__perf.events.slice() }))
+  if (process.env.PERF_IDLE) {
+    const m0 = await cdp.send('Performance.getMetrics'); await cdp.send('Performance.enable')
+    const g = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]))
+    const a = await g(); await page.waitForTimeout(5000); const b = await g()
+    result.idle5s = { taskSec: +(b.TaskDuration - a.TaskDuration).toFixed(2), scriptSec: +(b.ScriptDuration - a.ScriptDuration).toFixed(2), layoutSec: +(b.LayoutDuration - a.LayoutDuration).toFixed(2), jsHeapMB: Math.round(b.JSHeapUsedSize / 1e6), iframes: await page.evaluate(() => document.querySelectorAll('iframe').length) }
+    console.log('PERF_IDLE ' + JSON.stringify(result.idle5s))
+  }
   // 1 scroll: bottom -> top -> bottom, 40 px per frame
   await reset()
   const scrolled = await page.evaluate(async () => {
