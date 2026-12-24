@@ -498,10 +498,11 @@ function createConversationSettingsModule({
                 h(packUi.MenuItem, { key: "restore", onClick: () => { close(); void restoreDefaultTemplate(); } }, (globalThis.__dshTavernT?.("conversationSettings.ffc741d2") ?? "恢复默认模板"))] });
         return page(h(React.Fragment, null,
             h("div", { className: "dsh-session-bar" },
-                h("span", { className: "dsh-session-scope" }, (globalThis.__dshTavernT?.("conversationSettings.4a69040e") ?? "只影响这一局，改动自动保存"),
-                    help((globalThis.__dshTavernT?.("common.4b2eeef3") ?? "本局设置"), (globalThis.__dshTavernT?.("conversationSettings.2897704a") ?? "已有对话和变量都会保留。切换预设、模型、结算或联网搜索后，下一次请求要重建缓存，耗时和费用会增加。"))),
+                h("span", { className: "dsh-session-scope" }, (globalThis.__dshTavernT?.("conversationSettings.4a69040e") ?? "只影响这一局，改动自动保存")),
                 h("span", { className: "ap-save-state", role: "status", "data-state": saveState }, saveState === "saving" ? (globalThis.__dshTavernT?.("common.9ca32f98") ?? "正在保存…") : saveState === "saved" ? (globalThis.__dshTavernT?.("common.cdfab96f") ?? "已保存") : ""),
-                template),
+                h(HelpModeSwitch), template),
+            // the one consequence of this page (a rebuilt cache costs time and money) is a plain line, not a 「?」.
+            h("p", { className: "fork-inline-help is-warn", role: "note" }, h("span", { "aria-hidden": true }, "⚠ "), (globalThis.__dshTavernT?.("conversationSettings.2897704a") ?? "已有对话和变量都会保留。切换预设、模型、结算或联网搜索后，下一次请求要重建缓存，耗时和费用会增加。")),
             templateError ? problemLine((globalThis.__dshTavernT ? globalThis.__dshTavernT("conversationSettings.adf41aa3", { p0: templateError }) : ("操作失败：" + templateError)))
                 : templateNotice ? h("p", { role: "status", className: "ap-notice dsh-session-notice" }, templateNotice) : null,
             h(SessionConfigSections, { key: scopeKey, sessionId: owner })));

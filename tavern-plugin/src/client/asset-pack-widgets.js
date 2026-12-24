@@ -22,20 +22,22 @@ function stageMissing(key,active) { return [...STAGE_REQUIRES[key],key].filter(k
 // managing or exporting) unfolds it. The folded state is remembered per section (useStageFold).
 // `onFold(folded)` (optional) hears the heading's toggle; `focusToggle` focuses it on mount (a section that swaps its body
 // in when opened, 提示词, keeps the focus on its heading).
-function StageSection({title,meta,help,need,active,onEnable,children,className,action,aside,foldKey,reveal,level=1,defaultFolded=false,lead,onFold,focusToggle=false,anchor}) {
+function StageSection({title,meta,help,helpKind,need,active,onEnable,children,className,action,aside,foldKey,reveal,level=1,defaultFolded=false,lead,onFold,focusToggle=false,anchor}) {
   const missing=need?stageMissing(need,active):[],blocked=missing.length>0;
   const [folded,setFolded]=useStageFold(foldKey||title,defaultFolded),bodyId=React.useId(),toggleRef=React.useRef(null);
   React.useEffect(()=>{if(reveal&&folded)setFolded(false);},[reveal]);
   React.useEffect(()=>{if(focusToggle)toggleRef.current?.focus?.({preventScroll:true});},[]);
+  const helpEl=help&&h(Help,{text:help,kind:helpKind,label:(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.9f615526", { p0: title }) : (title+' 说明'))}),helpParts=globalThis.__dshUseHelpParts?globalThis.__dshUseHelpParts(helpEl):{tip:helpEl,note:null};
   return h('section',{id:anchor||undefined,className:'ap-section'+(className?' '+className:''),'data-blocked':blocked||undefined,'data-folded':folded||undefined,'data-level':level},
     // title → count → 「?」, the 「?」 always last.
     h('header',{className:'ap-section-head'},lead,h(level===2?'h4':'h3',null,
         h('button',{type:'button',className:'ap-section-toggle','aria-expanded':!folded,'aria-controls':bodyId,ref:toggleRef,onClick:()=>{setFolded(!folded);onFold?.(!folded);}},
           h('span',{className:'ap-section-title'},title),meta!==undefined&&!blocked&&h('span',{className:'ap-section-meta'},meta),
           h('span',{className:'ap-section-chevron','aria-hidden':true},h(Glyph,{name:'chevDown'}))),
-        help&&h(Help,{text:help,label:(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.9f615526", { p0: title }) : (title+' 说明'))})),
+        helpParts.tip),
       !blocked&&aside||null,
       blocked?h('span',{className:'ap-need'},(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.a538e7ae", { p0: STAGE_NAMES[need] }) : ('需要'+STAGE_NAMES[need])),' · ',h(Button,{className:'ap-inline-link',onClick:()=>onEnable(need)},(globalThis.__dshTavernT?.("common.13ec1708") ?? "去开启"))):action||null),
+    helpParts.note,
     // one section that fails to render shows its own ⚠ + 重试; the rest of the page keeps working.
     h('div',{className:'ap-section-body',id:bodyId,hidden:folded||undefined,inert:blocked||undefined},h(PanelBoundary,{name:foldKey||(typeof title==='string'?title:'section')},children)));
 }
@@ -47,8 +49,13 @@ function StageSection({title,meta,help,need,active,onEnable,children,className,a
 // it from anywhere but the switch — icon, name, empty space, ⚠; only the switch toggles (Space). The 「›」 is the keyboard
 // route (Enter) and its focus ring is drawn around the row. A row without a page keeps the whole-row <label> toggle.
 // `tag` (基础设置): a four-state text switch (StageSwitchTag) in place of the on/off switch; the row is then never a <label>.
-function SwitchRow({label,ariaLabel,icon,help,checked,disabled,onChange,status,onOpen,tag}) {
-  const name=h('span',{className:'ap-switch-name'},icon&&h(Glyph,{name:icon}),h('span',null,label),help&&h(Help,{text:help,label:(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.9f615526", { p0: label }) : (label+' 说明'))}));
+function SwitchRow(props) {
+  const helpEl=props.help&&h(Help,{text:props.help,kind:props.helpKind,label:(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.9f615526", { p0: props.label }) : (props.label+' 说明'))}),parts=globalThis.__dshUseHelpParts?globalThis.__dshUseHelpParts(helpEl):{tip:helpEl,note:null};
+  const row=SwitchRowBody({...props,helpTip:parts.tip});
+  return parts.note?h(React.Fragment,null,row,parts.note):row;
+}
+function SwitchRowBody({label,ariaLabel,icon,helpTip,checked,disabled,onChange,status,onOpen,tag}) {
+  const name=h('span',{className:'ap-switch-name'},icon&&h(Glyph,{name:icon}),h('span',null,label),helpTip);
   if(tag)return h('div',{className:'ap-switch-row has-tag'+(onOpen?' is-openable':''),'data-disabled':disabled||undefined,onClick:onOpen?switchRowClick(onOpen):undefined},
     h('div',{className:'ap-switch-main'},name,status||null,tag));
   // The switch comes first in the DOM (CSS order puts it on the right) so the label's control is the switch, not the 「?」.

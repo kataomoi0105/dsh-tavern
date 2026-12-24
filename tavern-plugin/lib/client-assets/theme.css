@@ -1291,6 +1291,22 @@ html.dsh-fork-phone-play [data-dsh-fork-session="play"] .fork-bubble .fork-bubbl
 .fork-help-tip-body > span { display: block; }
 .fork-help-tip-body > span + span { margin-top: 4px; }
 .fork-help-tip-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* In a row (InlineField / InlineRow) the label with a help text IS the control: a dotted underline marks it and the tip's button covers
+   the label, so no 「?」 glyph is drawn there. Touch targets stay ≥ 32px high via the button's own box. */
+.fork-inline-label:has(> .fork-help-tip) { position: relative; }
+.fork-inline-label:has(> .fork-help-tip) > .fork-inline-label-text { text-decoration: underline dotted 1.5px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--fork-accent) 70%, transparent); }
+.fork-inline-label > .fork-help-tip { position: static; }
+.fork-inline-label > .fork-help-tip > .fork-help-tip-button, .ap-ui .fork-inline-label > .fork-help-tip > button.fork-help-tip-button { position: absolute; inset: -6px -4px; width: auto; height: auto; min-width: 0; min-height: 32px; margin: 0; padding: 0; border-radius: 6px; font-size: 0; color: transparent; cursor: help; }
+/* written-out help (mode 「全部展开」, or kind="warn"): one line of the row's grid, under the label and value. */
+.fork-inline-help { display: block; grid-column: 1 / -1; box-sizing: border-box; margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--fork-accent) 11%, var(--fork-surface-2, Canvas)); color: var(--fork-ink); font-size: var(--fork-fs-meta, 12.5px); line-height: 1.55; font-weight: 400; overflow-wrap: anywhere; }
+.fork-inline-help.is-warn { background: color-mix(in srgb, var(--fork-warn, #c9694a) 12%, var(--fork-surface-2, Canvas)); }
+/* 「ⓘ 说明」: the labelled pill that writes out / folds all help text. */
+.fork-help-switch { display: inline-flex; align-items: center; gap: 2px; min-height: 28px; padding: 2px 10px; border: 1px solid var(--fork-hairline); border-radius: 999px; background: var(--fork-surface-2, transparent); color: var(--fork-ink); font: inherit; font-size: var(--fork-fs-meta, 12.5px); cursor: pointer; }
+.fork-help-switch[aria-pressed=true] { background: var(--fork-accent); border-color: transparent; color: var(--fork-on-accent, #fff); }
+.fork-help-switch:focus-visible { outline: var(--fork-focus); outline-offset: 2px; }
+/* the pill sits on its own right-aligned line at the top of a page that has help texts. */
+.fork-help-bar { display: flex; justify-content: flex-end; margin: 0 0 6px; }
+@media (pointer: coarse) { .fork-help-switch { min-height: 36px; } }
 /* Output format */
 .fork-bubble-preview pre { box-sizing: border-box; max-height: 260px; margin: 6px 0 0; padding: 8px 10px; overflow: auto; border-radius: 8px; background: var(--fork-hover); color: var(--fork-ink-2); font: 11.5px/1.6 var(--dsw-font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Injection preview (eye button) */

@@ -431,19 +431,22 @@ function InlineField(props) {
         const control = node.querySelector(kind === "chips" ? ".fork-inline-chip-add input" : ".fork-inline-value input, .fork-inline-value textarea, .fork-inline-value button");
         if (control && control.focus) control.focus();
     }, []);
+    const help = useHelpParts(p.help);
     return h("div", { ref: root, className: "fork-inline-field" + (p.className ? " " + p.className : ""), "data-kind": kind, "data-add-key": p.addKey, "data-multiline": p.multiline && kind === "text" || undefined, "data-wide": p.wide || undefined, "data-bare": p.hideLabel || undefined, "data-invalid": error ? true : undefined, "data-disabled": p.disabled || undefined, onClick: activate },
-        h("span", { className: "fork-inline-label" + (p.hideLabel ? " is-hidden" : "") }, h("span", { className: "fork-inline-label-text" }, p.label), p.help || null),
+        h("span", { className: "fork-inline-label" + (p.hideLabel ? " is-hidden" : "") }, h("span", { className: "fork-inline-label-text" }, p.label), help.tip),
         h("span", { className: "fork-inline-value" }, h(INLINE_KINDS[kind], { ...p, kind, name, error, errorId, report: setError }), p.trail || null),
-        error ? h("span", { className: "fork-inline-error", id: errorId, role: "alert" }, error) : null);
+        error ? h("span", { className: "fork-inline-error", id: errorId, role: "alert" }, error) : null,
+        help.note);
 }
 // <InlineRow label help? multiline? wide? className?>children</InlineRow>
 // — the same 「label value」 row for a value that is not a text / menu / colour (a switch, a slider, a segmented choice,
 // a multi-line text), so it lines up with the fields around it. `multiline` tops the label for a text area.
 function InlineRow(props) {
-    const h = React.createElement, p = props || {};
+    const h = React.createElement, p = props || {}, help = useHelpParts(p.help);
     return h("div", { className: "fork-inline-field" + (p.className ? " " + p.className : ""), "data-kind": p.multiline ? "multiline" : "custom", "data-wide": p.wide || undefined },
-        h("span", { className: "fork-inline-label" }, h("span", { className: "fork-inline-label-text" }, p.label), p.help || null),
-        h("span", { className: "fork-inline-value" }, p.children));
+        h("span", { className: "fork-inline-label" }, h("span", { className: "fork-inline-label-text" }, p.label), help.tip),
+        h("span", { className: "fork-inline-value" }, p.children),
+        help.note);
 }
 // a grid shows no empty rows. A field marked
 // `hideEmpty` whose value is empty ('' / null / [] / 0) leaves its row and becomes a small dashed 「＋ 名称」 chip; the chips

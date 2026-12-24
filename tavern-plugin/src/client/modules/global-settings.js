@@ -2,6 +2,12 @@
 function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernDefaultModelSetting, TavernModelSlotGroups, PromptTemplateSettingsEntry, ContextCompactionSettings, HeaderItemsSettings, TavernUserPluginsSettings, DebugSetting, SpineRuntimeEntry, ForkModManagerEntry, TavernSettingRow, InlineField, Switch, HelpTip }) {
     // explanations live in a 「?」 beside the name (ui-design R3), never as grey lines.
     const help = (label, text) => HelpTip && text ? React.createElement(HelpTip, { label: (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.b6f80951", { p0: label }) : (label + "说明")) }, text) : null;
+    // 「展开所有说明」: the same switch as the 「ⓘ 说明」 pill in panel headers (help-mode.js).
+    function HelpModeSetting() {
+        const h = React.createElement, mode = useHelpMode(), open = mode === "open";
+        return h(TavernSettingRow, { title: "展开所有说明", help: "打开后，每个设置项的说明直接写在它下面，不用再点；关闭时，点设置项的名称查看。" },
+            h(Switch, { label: "展开所有说明", checked: open, onChange: checked => helpMode.set(checked ? "open" : "tap") }));
+    }
     // 每个存档逐字节核对后才切换格式。
     function ConversationStorageConversion() {
         const h = React.createElement;
@@ -359,6 +365,7 @@ function createGlobalSettingsModule({ React, rpc, notifySettingsChanged, TavernD
             // one card per group; each entry (incl. the UI plugin's 界面大小 slot) is a row of it.
             group((globalThis.__dshTavernT?.("globalSettings.5b2a914d") ?? "显示与交互"), "",
                 card(sw("autoOpenStatusPanel", (globalThis.__dshTavernT?.("globalSettings.00f9c830") ?? "进入游戏时打开酒馆状态"), (globalThis.__dshTavernT?.("globalSettings.900d1223") ?? "进入或切换到一局游戏时，右侧面板自动展开并显示本局设置和酒馆状态。关闭后右侧面板保持你上次的样子。"), true),
+                    h(HelpModeSetting),
                     h(DebugSetting),
                     renderSlot("settings.tavern.appearance", {}),
                     h(HeaderItemsSettings))),
