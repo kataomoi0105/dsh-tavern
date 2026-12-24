@@ -35,6 +35,81 @@ export async function uiTour({ page, output, step }) {
     await page.locator('.dsh-tavern-start .dsh-tavern-start-card').filter({ hasText: new RegExp('^\\s*' + title + '\\s*$') }).filter({ visible: true }).first().click({ force: true })
   }
 
+  if (process.env.UI_TOUR_PART === '7') {
+    const { crc32, deflateSync } = await import('node:zlib')
+    const { writeZipEntries } = await import('../../tavern-plugin/lib/domain/zip-entries.js')
+    const png = ([r, g, b], width = 120, height = 200) => {
+      const chunk = (type, data) => { const body = Buffer.concat([Buffer.from(type), data]), out = Buffer.alloc(8 + data.length + 4); out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(crc32(body), 8 + data.length); return out }
+      const rows = []
+      for (let y = 0; y < height; y++) { const row = Buffer.alloc(1 + width * 4); for (let x = 0; x < width; x++) { const head = Math.hypot(x - width / 2, y - height * .18) < width * .2, body = y > height * .32 && Math.abs(x - width / 2) < width * (.18 + .3 * (y / height)); row.set(head || body ? [r, g, b, 255] : [0, 0, 0, 0], 1 + x * 4) } rows.push(row) }
+      const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header.set([8, 6, 0, 0, 0], 8)
+      return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', deflateSync(Buffer.concat(rows))), chunk('IEND', Buffer.alloc(0))])
+    }
+    await step('界面巡览：带素材的舞台', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('import-figures', async () => {
+        const pack = writeZipEntries([{ path: '店主/joy.png', content: png([214, 140, 92]) }, { path: '店主/neutral.png', content: png([150, 150, 170]) }, { path: 'notes.txt', content: 'x' }])
+        await openTab('舞台素材')
+        await page.getByRole('button', { name: '获取素材包' }).click({ force: true })
+        await shoot('stage-assets-get-menu', '舞台素材 › 获取素材包 菜单')
+        await page.locator('[role=dialog] button').first().click({ force: true }); await shoot('stage-assets-get-dialog-options', '获取素材包 › 选项')
+        index.push({ name: 'get-menu', labels: await page.locator('[role=dialog] button, [role=dialog] [role=menuitem], [role=menu] *').evaluateAll(l => l.map(b => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 40)).filter(Boolean)) })
+        const chooser = page.waitForEvent('filechooser', { timeout: 6000 })
+        chooser.catch(() => {})
+        await page.getByText(/ST 立绘包/).first().click({ force: true })
+        await (await chooser).setFiles({ name: 'pack.zip', mimeType: 'application/zip', buffer: pack })
+        await page.waitForTimeout(2500)
+        await shoot('stage-assets-with-figures', '舞台素材：导入立绘包之后')
+      })
+      await attempt('fullscreen-stage', async () => {
+        await page.getByRole('button', { name: '全屏舞台', exact: true }).click({ force: true, timeout: 4000 })
+        await shoot('fullscreen-stage', '全屏舞台（有立绘素材）', { wait: 2500 })
+        await page.keyboard.press('Escape')
+      })
+      await attempt('stage-button', async () => {
+        await page.getByRole('button', { name: '舞台', exact: true }).filter({ visible: true }).first().click({ force: true, timeout: 4000 })
+        await shoot('stage-button-play', '舞台按钮进入的游玩舞台', { wait: 2500 })
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
+  if (process.env.UI_TOUR_PART === '6') {
+    const { writeZipEntries } = await import('../../tavern-plugin/lib/domain/zip-entries.js')
+    const book = (title, text) => JSON.stringify({ name: title, entries: { 0: { uid: 0, key: [], keys: [], comment: title, content: text, constant: true, enabled: true, insertion_order: 0, position: 'before_char' } } })
+    const graph = { schemaVersion: 1, id: 'demo-graph', title: '雾庄疑云（演示）', entryNodeId: 's1', globalWorldbooks: ['worldbooks/global.json'], gateGuidance: '以正文中已经发生的明确行动为准。', nodes: [
+      { id: 's1', title: '阶段一：雨夜入庄', worldbook: 'worldbooks/s1.json', entry: { mode: 'all', conditions: [] }, next: ['s2a', 's2b'] },
+      { id: 's2a', title: '阶段二A：潜入书房', worldbook: 'worldbooks/s2a.json', entry: { mode: 'all', conditions: [{ id: 'c1', text: '玩家得知书房被锁' }, { id: 'c2', text: '玩家潜入书房' }] }, next: ['s3'] },
+      { id: 's2b', title: '阶段二B：管家坦白', worldbook: 'worldbooks/s2b.json', entry: { mode: 'any', conditions: [{ id: 'c1', text: '管家吐露真相' }] }, next: ['s3'] },
+      { id: 's3', title: '阶段三：密室对质', worldbook: 'worldbooks/s3.json', entry: { mode: 'any', conditions: [{ id: 'c1', text: '玩家拿证据对质' }] }, next: [] }] }
+    const P = 'assets/x_dsh_story_graph/'
+    const card = { spec: 'chara_card_v2', spec_version: '2.0', data: { name: '雾庄疑云', description: '剧情图演示卡', first_mes: '雨夜，你来到雾庄门前。', mes_example: '', scenario: '', personality: '', creator_notes: '', system_prompt: '', post_history_instructions: '', alternate_greetings: [], tags: [], creator: '', character_version: '1', extensions: {} } }
+    const zip = writeZipEntries([
+      { path: 'dsh.json', content: JSON.stringify({ format: 'dshcard', formatVersion: 1, card: { title: '雾庄疑云', version: '1', author: 'demo' }, storyGraph: { path: P + 'graph.json' } }) },
+      { path: 'card.json', content: JSON.stringify(card) },
+      { path: P + 'graph.json', content: JSON.stringify(graph) },
+      ...['global', 's1', 's2a', 's2b', 's3'].map(id => ({ path: P + `worldbooks/${id}.json`, content: book(id, '演示世界书 ' + id) }))])
+    await step('界面巡览：剧情图', async () => {
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await attempt('import-graph-card', async () => {
+        await openTab('人物卡库')
+        await page.locator('.dsh-tavern-card-library-actions button, [class*=head-actions] button, button[aria-label*=导入]').last().click({ force: true })
+        const chooser = page.waitForEvent('filechooser', { timeout: 6000 })
+        await page.getByRole('menuitem', { name: /选择本地文件/ }).first().click({ force: true })
+        await (await chooser).setFiles({ name: 'graph.dshcard', mimeType: 'application/zip', buffer: zip })
+        await page.waitForTimeout(3000)
+        await shoot('graph-card-imported', '导入带剧情图的 .dshcard 之后的人物卡库')
+      })
+      await attempt('tab-story-graph', async () => {
+        await openTab('剧情图'); await shoot('story-graph-filled', '剧情图（有内容）', { wait: 3000 })
+        index.push({ name: 'story-graph-text', text: (await page.locator('.fork-tab-scroll, [role=tabpanel]').last().innerText().catch(() => '')).slice(0, 1500) })
+      })
+    })
+    await writeFile(join(output, 'ui-tour.json'), JSON.stringify(index, null, 2))
+    return
+  }
+
   if (process.env.UI_TOUR_PART === '5') {
     await step('界面巡览：内置酒馆插件', async () => {
       await page.setViewportSize({ width: 1600, height: 1000 })
