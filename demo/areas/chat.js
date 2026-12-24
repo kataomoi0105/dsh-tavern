@@ -15,9 +15,10 @@
 .stg-keys{position:absolute;top:12px;right:12px;display:grid;grid-template-columns:auto auto;gap:6px 18px;padding:10px 12px;border:1px solid #fff8;border-radius:8px;background:#000a;font-size:12px}
 .stg-keys span{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .stg-keys kbd{font:600 12px inherit;border:1px solid #fffc;border-radius:8px;padding:1px 7px;min-width:12px;text-align:center}
-.stg-box{position:absolute;left:3%;right:3%;bottom:3%;min-height:18%;max-height:48%;box-sizing:border-box;border:1px solid #fff3;border-radius:6px;background:linear-gradient(#2a2640cc,#17132aee);padding:14px 38px 38px;display:flex;z-index:2;flex-direction:column;justify-content:flex-end}
+.stg-ov .stg-box{position:absolute;left:3%;right:3%;bottom:3%;min-height:18%;max-height:40%;box-sizing:border-box;border:1px solid #fff3;border-radius:6px;background:linear-gradient(#2a2640cc,#17132aee);padding:14px 38px 38px;display:flex;z-index:2;flex-direction:column;justify-content:flex-end}
 .stg-who{font-size:13px;opacity:.7;margin-bottom:4px}
-.stg-txt{overflow:auto;line-height:1.7;white-space:pre-wrap}
+.stg-txt{overflow:auto;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;min-height:5.1em;max-height:calc(40vh - 90px)}
+.stg-ov .stg-box>div:not([class]){min-height:0;flex:0 1 auto;display:flex;flex-direction:column;justify-content:flex-end}
 .stg-more{display:inline-block;margin-left:8px;font-size:11px;opacity:.7;animation:stgb 1s infinite}
 @keyframes stgb{50%{transform:translateY(3px)}}
 .stg-pg{position:absolute;left:38px;bottom:6px;z-index:1;font-size:11px;opacity:.7}
@@ -30,8 +31,8 @@
 .stg-card .r{padding:8px 0;border-bottom:1px solid #fff1;font-size:13px;line-height:1.5}.stg-card .r small{opacity:.6;display:block}
 .stg-card button.m{display:block;width:100%;text-align:left;background:#fff1;border:0;border-radius:8px;padding:12px;margin-top:6px}
 .stg-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;background:#000a;padding:4px 12px;border-radius:12px;z-index:4}
-@media (max-width:760px){.stg-keys{display:none}.stg-box{padding:10px 16px 34px;left:2%;right:2%}.stg-pg{left:16px}}
-@media (max-height:480px){.stg-box{min-height:30%;padding:8px 16px 36px}.stg-fig{bottom:30%;transform:translateX(-50%) scale(.55);transform-origin:bottom}}
+@media (max-width:760px){.stg-keys{display:none}.stg-ov .stg-box{padding:10px 16px 44px;left:2%;right:2%;max-height:45%}.stg-txt{max-height:calc(45vh - 110px)}.stg-pg{left:16px;bottom:14px}.stg-ic{bottom:5px;right:8px}.stg-ov .stg-box:after{content:'';position:absolute;left:12px;right:12px;bottom:40px;border-top:1px solid #fff1}}
+@media (max-height:480px){.stg-ov .stg-box{min-height:30%;max-height:52%;padding:8px 16px 36px}.stg-txt{min-height:3.4em;max-height:calc(52vh - 70px)}.stg-fig{bottom:30%;transform:translateX(-50%) scale(.55);transform-origin:bottom}}
 
 .dc{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;display:flex;flex-direction:column;height:100%;min-height:0;position:relative;background:${V('bg-base','#fff')};color:${V('label-primary','#222')};font-size:14px}
 .dc button{font:inherit;color:inherit;cursor:pointer}
@@ -171,6 +172,19 @@ body.demo-after .dc-tools button,body.demo-after .dc-tools select{min-height:36p
 body.demo-after .dc-tools .dc-send{flex:none;width:40px;height:40px}
 body.demo-after .dc-cand .list{flex-direction:row;flex-wrap:wrap;gap:6px}
 body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};border-radius:999px;padding:8px 14px}
+.dc-pop{display:none}
+@media(max-width:767px){
+body.demo-after .dc-comp{position:relative;display:flex;align-items:flex-end;gap:4px;padding:6px 8px;border-radius:24px}
+body.demo-after .dc-comp textarea{flex:1;min-width:0;min-height:36px;max-height:96px;padding:8px 4px;width:auto}
+body.demo-after .dc-comp .dc-tools{display:contents}
+body.demo-after .dc-comp .dc-tools .dc-plus{order:-1;flex:none;width:40px;height:40px;padding:0;font-size:20px}
+body.demo-after .dc-comp .dc-tools .dc-send{order:2;margin-bottom:0}
+body.demo-after .dc-comp .dc-inl,body.demo-after .dc-comp .dc-sp{display:none}
+body.demo-after .dc-pop{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;bottom:calc(100% + 8px);z-index:20;width:min(280px,88vw);padding:12px;border-radius:14px;background:${V('bg-layer-2','#fff')};border:1px solid ${V('border-l2','#ddd')};box-shadow:0 8px 28px #0004}
+body.demo-after .dc-pop label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:${V('label-secondary','#666')}}
+body.demo-after .dc-pop select{flex:1;max-width:none;min-height:40px;border:1px solid ${V('border-l2','#ddd')};color:${V('label-primary','#222')}}
+body.demo-after .dc-pop button{min-height:40px;text-align:left;color:${V('label-primary','#222')};border:1px solid ${V('border-l2','#ddd')};border-radius:8px;background:none;padding:0 10px}
+}
 @media(pointer:coarse){body.demo-after .dc-macts button,body.demo-after .dc-tools button{min-height:44px;min-width:44px}}
 `);
 
@@ -577,8 +591,9 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
     ta.addEventListener('input', () => { st.input = ta.value; send.disabled = !ta.value.trim() && !st.stream; });
     ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !(ctx.state.settings && ctx.state.settings.disableEnterSend)) { e.preventDefault(); submit(); } });
     const send = $('button', 'dc-send', { disabled: !st.input.trim() && !st.stream, title: st.stream ? '停止' : '发送', onclick: () => st.stream ? stop() : submit() }, st.stream ? '■' : '↑');
-    const sel = (opts, key) => $('select', null, { 'aria-label': key, onchange: e => { st[key] = e.target.value; } }, opts.map(o => $('option', null, { selected: st[key] === o }, o)));
+    const sel = (opts, key, cls) => $('select', cls || null, { 'aria-label': key, onchange: e => { st[key] = e.target.value; } }, opts.map(o => $('option', null, { selected: st[key] === o }, o)));
     if (!st.perm) st.perm = '完全权限';
+    if (!B && ctx.isAfter() && innerWidth < 768) ta.placeholder = '发消息…';
     if (B) {
       const pop = (key, items) => st.pop === key ? $('div', 'dcb-pop', null, items.map(([l, f]) => $('button', null, { onclick: () => { st.pop = null; f && f(); rr(); } }, l))) : null;
       const pillsRow = st.view === 'chat' && !st.stream ? $('div', 'dcb-pills', null,
@@ -598,10 +613,13 @@ body.demo-after .dv-tl .ms{margin-left:auto;color:${V('label-secondary','#666')}
       return;
     }
     el.append($('div', 'dc-foot', null, $('div', 'dc-comp', null, ta, $('div', 'dc-tools', null,
-      $('button', null, { title: '更多', onclick: () => ctx.stub('＋ 菜单') }, '＋'), $('button', null, { title: '附件', onclick: () => ctx.stub('添加附件') }, '📎'),
-      sel(['完全权限', '询问后执行', '只读'], 'perm'), $('span', 'dc-sp'),
-      sel([...new Set((ctx.data.cards || []).map(c => c.name))], 'card'),
-      send)),
+      $('button', 'dc-plus', { title: '更多', onclick: () => { if (ctx.isAfter() && innerWidth < 768) { st.pop = st.pop === 'plus' ? null : 'plus'; rr(); } else ctx.stub('＋ 菜单'); } }, '＋'), $('button', 'dc-inl', { title: '附件', onclick: () => ctx.stub('添加附件') }, '📎'),
+      sel(['完全权限', '询问后执行', '只读'], 'perm', 'dc-inl'), $('span', 'dc-sp'),
+      sel([...new Set((ctx.data.cards || []).map(c => c.name))], 'card', 'dc-inl'),
+      send), st.pop === 'plus' ? $('div', 'dc-pop', null,
+        $('label', null, null, '权限', sel(['完全权限', '询问后执行', '只读'], 'perm')),
+        $('label', null, null, '人物卡', sel([...new Set((ctx.data.cards || []).map(c => c.name))], 'card')),
+        $('button', null, { onclick: () => { st.pop = null; ctx.stub('添加附件'); rr(); } }, '📎 添加附件')) : null),
       $('div', 'dc-status', null, st.stream ? `${st.stream.round} 轮 ${st.stream.step} 步 · ${st.stream.tps} tok/s` : '2 轮 2 步 · 0 tok/s')));
     if (!st.perm) st.perm = '完全权限';
 
