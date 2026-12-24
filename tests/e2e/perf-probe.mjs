@@ -23,15 +23,17 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   const composer = () => page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ })
   const bubbles = page.locator('.dsh-tavern-user-bubble')
   for (let i = 0; i < turns; i++) {
+    const turnStart = Date.now()
     const before = await bubbles.count()
     await composer().fill('继续第' + i + '轮'); await composer().press('Enter')
     await page.waitForTimeout(1200)
     await page.waitForFunction(() => !/(^|\s)(停止|Stop)(\s|$)/.test([...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent).join(' ')), null, { timeout: 60000 })
     await page.waitForTimeout(1800)
+    console.log('PERF_TURN', i, Date.now() - turnStart, 'ms')
   }
   result.dom.nodes = await page.evaluate(() => document.querySelectorAll('*').length)
   result.dom.iframes = await page.evaluate(() => document.querySelectorAll('iframe').length)
-  await page.setViewportSize({ width: 390, height: 844 })
+  if (!process.env.PERF_DESKTOP) await page.setViewportSize({ width: 390, height: 844 })
   await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForTimeout(3000)
   await page.addInitScript(FRAME_PROBE); await page.evaluate(FRAME_PROBE)
   const cdp = await context.newCDPSession(page)
@@ -49,8 +51,8 @@ export async function perfProbe({ page, context, output, turns = Number(process.
     el.scrollTop = max
     await new Promise(r => setTimeout(r, 500))
     let steps = 0
-    await new Promise(res => { const up = () => { el.scrollTop = Math.max(0, el.scrollTop - 40); steps++; if (el.scrollTop > 0) requestAnimationFrame(up); else res() }; requestAnimationFrame(up) })
-    await new Promise(res => { const down = () => { el.scrollTop = Math.min(max, el.scrollTop + 40); steps++; if (el.scrollTop < max) requestAnimationFrame(down); else res() }; requestAnimationFrame(down) })
+    await new Promise(res => { const t0 = performance.now(); const up = () => { if (performance.now() - t0 > 15000) return res(); el.scrollTop = Math.max(0, el.scrollTop - 40); steps++; if (el.scrollTop > 0) requestAnimationFrame(up); else res() }; requestAnimationFrame(up) })
+    await new Promise(res => { const t1 = performance.now(); const down = () => { if (performance.now() - t1 > 15000) return res(); el.scrollTop = Math.min(max, el.scrollTop + 40); steps++; if (el.scrollTop < max) requestAnimationFrame(down); else res() }; requestAnimationFrame(down) })
     return { scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, steps }
   })
   let r = await read(); result.scroll = { ...scrolled, ...summarise(r.frames, r.longtasks) }
@@ -66,9 +68,13 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   await composer().fill('E2E_SLOW 流式测量'); await composer().press('Enter')
   await page.waitForTimeout(21000)
   r = await read(); result.streaming = summarise(r.frames, r.longtasks)
+  result.dom.frameNodes = (await Promise.all(page.frames().map(f => f.evaluate(() => document.querySelectorAll('*').length + ':' + (document.getElementById('heavy')?.children.length ?? '-') + ':' + '').catch(() => '0')))).filter(x => x !== '0')
   if (process.env.PERF_PROFILE) {
     const { profile } = await cdp.send('Profiler.stop'); const self = new Map(), byId = new Map(profile.nodes.map(n => [n.id, n]))
     const dt = profile.timeDeltas; profile.samples.forEach((id, i) => { const n = byId.get(id), f = n.callFrame, k = (f.functionName || '(anon)') + ' ' + f.url.split('/').slice(-2).join('/') + ':' + f.lineNumber; self.set(k, (self.get(k) || 0) + (dt[i] || 0) / 1000) })
+    const parent = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => parent.set(c, n.id)))
+    const heavy = profile.nodes.filter(n => /visitNode|getBoundingClientRect|clientHeight/.test(n.callFrame.functionName)).map(n => { const chain = []; for (let id = n.id, d = 0; id && d < 6; id = parent.get(id), d++) { const f = byId.get(id).callFrame; chain.push(f.functionName + '@' + f.url.slice(-50) + ':' + f.lineNumber) } return { hits: n.hitCount, chain } }).sort((a, b) => b.hits - a.hits).slice(0, 4)
+    result.heavyChains = heavy
     result.topSelfMs = [...self.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => [Math.round(v), k])
   }
   await writeFile(join(output, `perf-${label}.json`), JSON.stringify(result, null, 2))
