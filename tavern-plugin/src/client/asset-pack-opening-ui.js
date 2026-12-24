@@ -114,9 +114,11 @@ function OpeningSummary({ctx,value,scene}) {
 // v2: the wizard walks the greetings one by one — `pick` / `onPick` hold the shown greeting outside (the
 // same picker still switches it) and `onGreetings` hands it the card's greetings; the title counts where the walk is.
 function StageOpenings({ctx,embedded=false,pick:held,onPick,onGreetings}) {
+  // on the tabbed 舞台设置 page (ctx.tabbed) the section is the whole tab: always open, no fold heading (like the wizard's embedded form).
+  const flat=embedded||!!ctx.tabbed;
   const data=useLoad(ctx.binding,()=>ctx.binding.rpc('getCardOpeningScenes',{path:ctx.path}),[ctx.path,ctx.writer.revision]);
   // folded by default (the summary shows), remembered like every section.
-  const [folded,setFolded]=useStageFold((globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置"),true),open=embedded||!folded,setOpen=value=>setFolded(!value);
+  const [folded,setFolded]=useStageFold((globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置"),true),open=flat||!folded,setOpen=value=>setFolded(!value);
   const [own,setOwn]=React.useState(null),[drafts,setDrafts]=React.useState({}),bodyId=React.useId(),pick=onPick?held:own,setPick=onPick||setOwn;
   const value=data.value,staged=openingStaged(ctx),missing=stageMissing('stage',ctx.active),blocked=missing.length>0;
   const greetings=value?.greetings||[],index=Math.max(0,greetings.findIndex(g=>g.id===pick)),greeting=greetings[index];
@@ -134,13 +136,13 @@ function StageOpenings({ctx,embedded=false,pick:held,onPick,onGreetings}) {
   // route, and a click anywhere else on the head row (summary, empty space) folds too — but not on the 「?」 or 去开启.
   const headClick=e=>{if(e.currentTarget.contains(e.target)&&!e.target.closest('button,a,.ap-help-anchor,.fork-help-tip'))setOpen(!open);};
   return h('section',{className:'ap-section ap-opening-section','data-open':open||undefined},
-    h('header',{className:'ap-section-head ap-opening-head',onClick:embedded?undefined:headClick},
-      embedded?h('h3',{className:'ap-opening-title'},(globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置"),greetings.length>1&&h('span',{className:'ap-section-meta'},(index+1)+' / '+greetings.length)):h('h3',null,
+    h('header',{className:'ap-section-head ap-opening-head',onClick:flat?undefined:headClick},
+      flat?h('h3',{className:'ap-opening-title'},(globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置"),greetings.length>1&&h('span',{className:'ap-section-meta'},(index+1)+' / '+greetings.length)):h('h3',null,
         h('button',{type:'button',className:'ap-section-toggle','aria-expanded':open,'aria-controls':bodyId,onClick:()=>setOpen(!open)},
           h('span',{className:'ap-section-title ap-opening-title'},(globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置")),
           h('span',{className:'ap-section-chevron','aria-hidden':true},h(Glyph,{name:'chevDown'}))),
         h(Help,{text:(globalThis.__dshTavernT?.("assetPackOpeningUi.8c2cd019") ?? "新聊天开场时舞台的样子：开场角色、皮肤，以及每段开场白的背景、时段、CG、出场人物和 BGM。未设置的开场白使用主题渐变且不放人物。"),label:(globalThis.__dshTavernT?.("assetPackOpeningUi.6078393a") ?? "开场设置 说明")})),
-      !embedded&&!open&&value&&h(OpeningSummary,{ctx,value,scene:greetings[0]&&sceneOf(greetings[0])}),
+      !flat&&!open&&value&&h(OpeningSummary,{ctx,value,scene:greetings[0]&&sceneOf(greetings[0])}),
       open&&blocked&&h('span',{className:'ap-need'},(globalThis.__dshTavernT ? globalThis.__dshTavernT("common.a538e7ae", { p0: STAGE_NAMES.stage }) : ('需要'+STAGE_NAMES.stage)),' · ',h(Button,{className:'ap-inline-link',onClick:()=>ctx.enable('stage')},(globalThis.__dshTavernT?.("common.13ec1708") ?? "去开启")))),
     open&&h('div',{className:'ap-section-body',id:bodyId},
       !value?(data.error?h(ErrorBox,{error:data.error,reload:data.reload}):h(Loading,{shape:'fields'})):h(React.Fragment,null,

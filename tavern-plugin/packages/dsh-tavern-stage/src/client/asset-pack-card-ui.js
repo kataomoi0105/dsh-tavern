@@ -251,7 +251,7 @@ function StagePage({binding,ready,sessionId,path,cardName,nav,prompts,onEngine,t
   React.useEffect(()=>{void writer.ensureDetails().catch(()=>{});});
   const [confirm,setConfirm]=React.useState(null),[layer,setLayer]=React.useState(null),[packModal,setPackModal]=React.useState(null),[modPage,setModPage]=React.useState(null),[voicePage,setVoicePage]=React.useState(false),[autoCastPage,setAutoCastPage]=React.useState(false),[dialoguePage,setDialoguePage]=React.useState(false);
   // 设置向导 is a sub-page of this page (‹ / Esc back).
-  const [wizard,setWizard]=React.useState(false),wizardReturn=React.useRef(null),[setupComplete,setSetupComplete]=React.useState(0),pageRef=React.useRef(null);
+  const [wizard,setWizard]=React.useState(false),[group,setGroup]=React.useState('basics'),wizardReturn=React.useRef(null),[setupComplete,setSetupComplete]=React.useState(0),pageRef=React.useRef(null);
   // 人物's ＋ opens the 新人物 page as a sub-page (‹ / Esc back to the ＋).
   const [newFigure,setNewFigure]=React.useState(false),newFigureReturn=React.useRef(null);
   React.useEffect(()=>{if(!wizard && setupComplete){const section=pageRef.current?.querySelector(':scope > .ap-stage-basic');section?.scrollIntoView?.({block:'start'});section?.querySelector('.ap-section-toggle')?.focus?.({preventScroll:true});}},[wizard,setupComplete]);
@@ -271,7 +271,7 @@ function StagePage({binding,ready,sessionId,path,cardName,nav,prompts,onEngine,t
   const status=writer.status;
   const saveState=h('span',{className:'ap-save-state',role:'status','data-state':typeof status==='object'?'error':status},status==='saving'?(globalThis.__dshTavernT?.("common.9ca32f98") ?? "正在保存…"):status==='saved'?(globalThis.__dshTavernT?.("common.cdfab96f") ?? "已保存"):'');
   const wizardButton=!cardMissing&&stageSetupReady(binding)&&h('button',{type:'button',className:'ap-manage ap-wizard-open',ref:wizardReturn,onClick:()=>setWizard(true)},(globalThis.__dshTavernT?.("assetPackSetupUi.b2a70890") ?? "设置向导"));
-  const ctx={binding,path,sessionId,cardName,setupComplete,cardId:writer.card?.cardId,cardMissing,onEngine,takeEngineFocus,onJudge,onCommands,headTools:h('span',{className:'ap-stage-head-tools'},saveState,wizardButton),writer,ext,prefs,active,packs,engine,ttsState,nav,enable,setConfirm,openLayer:render=>setLayer(()=>render),
+  const ctx={binding,path,sessionId,cardName,setupComplete,tabbed:!cardMissing,promptsAvailable:!!prompts?.usePrompts,cardId:writer.card?.cardId,cardMissing,onEngine,takeEngineFocus,onJudge,onCommands,headTools:h('span',{className:'ap-stage-head-tools'},saveState,wizardButton),writer,ext,prefs,active,packs,engine,ttsState,nav,enable,setConfirm,openLayer:render=>setLayer(()=>render),
     // tab (optional): 'gen' opens the figure on 生图, 'voice' on its 声音 page (设置向导 › 配角色).
     openPack:(packId,kind,figureId,tab)=>setPackModal({packId,kind,figureId,tab,at:Date.now()}),
     openNewFigure:stageSetupReady(binding)?()=>{newFigureReturn.current=typeof document==='undefined'?null:document.activeElement;setNewFigure(true);}:undefined,
@@ -288,7 +288,7 @@ function StagePage({binding,ready,sessionId,path,cardName,nav,prompts,onEngine,t
   return h(React.Fragment,null,!cardMissing&&newFigure&&!wizard?h('div',{className:'ap-card ap-stage-page'},
     h(NewFigurePage,{ctx,parent:(globalThis.__dshTavernT?.("common.cdac55c5") ?? "舞台设置"),ensurePack:()=>stageSetupCardPack(ctx),onBack:closeNewFigure,onCreated:closeNewFigure})):
     !cardMissing&&wizard?h('div',{className:'ap-card ap-stage-page'},
-    h(StageSetupWizard,{ctx,onComplete:()=>{setWizard(false);setSetupComplete(value=>value+1);},onClose:()=>{setWizard(false);setTimeout(()=>wizardReturn.current?.focus?.(),0);}})):
+    h(StageSetupWizard,{ctx,onComplete:()=>{setWizard(false);setGroup('basics');setSetupComplete(value=>value+1);},onClose:()=>{setWizard(false);setTimeout(()=>wizardReturn.current?.focus?.(),0);}})):
     voicePage?h('div',{className:'ap-card ap-stage-page'},
     h(StageVoicePage,{ctx,onBack:()=>{voiceReturn.current=true;setVoicePage(false);}})):
     dialoguePage?h('div',{className:'ap-card ap-stage-page'},
@@ -308,18 +308,32 @@ function StagePage({binding,ready,sessionId,path,cardName,nav,prompts,onEngine,t
     // no 全局设置 section. the
     // 「舞台模式 ›」 row opens the 舞台模式 page (the former 舞台引擎 page); there is no separate engine row.
     // 模组 sits directly below 基础设置, above 素材包.
-    h(StageSwitches,{ctx}),
-    h(StageModSection,{ctx,cardId:ctx.cardId}),
-    !cardMissing&&h(React.Fragment,null,
-      h(StagePackSection,{ctx,ready,state}),
-      ready&&h(StageCastEntry,{ctx}),
-      h(StageOpenings,{ctx}),
-      h(StagePrompts,{ctx,prompts}))),
+    // one group at a time (tabs, StageGroupTabs): switches + mods / packs / characters / opening / prompts. A deleted card has only
+    // the first group, so no tabs.
+    !cardMissing&&h(StageGroupTabs,{group,onGroup:setGroup,ctx,ready}),
+    h(StageTabbedContext.Provider,{value:!cardMissing},
+      h('div',{className:'ap-stage-group',role:cardMissing?undefined:'tabpanel',id:'ap-stage-group-panel','aria-labelledby':cardMissing?undefined:'ap-stage-group-'+group},
+        (cardMissing||group==='basics')&&h(React.Fragment,null,h(StageSwitches,{ctx}),h(StageModSection,{ctx,cardId:ctx.cardId})),
+        !cardMissing&&group==='packs'&&h(StagePackSection,{ctx,ready,state}),
+        !cardMissing&&group==='cast'&&(ready?h(StageCastEntry,{ctx}):h(HintLine,{text:(globalThis.__dshTavernT?.("assetPackUi.15c73d81") ?? "素材插件不可用")})),
+        !cardMissing&&group==='opening'&&h(StageOpenings,{ctx}),
+        !cardMissing&&group==='prompts'&&h(StagePrompts,{ctx,prompts})))),
     // packs-v3: the pack modal and other layers sit under the shared confirmation, so it always shows on top.
     packModal&&ready&&h(StagePackModal,{key:packModal.packId+':'+packModal.at,ctx,packId:packModal.packId,kind:packModal.kind,figureId:packModal.figureId,tab:packModal.tab,onClose:()=>setPackModal(null)}),
     // The layer gets the live ctx as well, so a layer that stays open across saves renders the newest state.
     layer&&layer(()=>setLayer(null),ctx),
     confirm&&h(ConfirmDialog,{...confirm,onClose:()=>setConfirm(null)}));
+}
+
+// 舞台设置's groups, one at a time: a tab strip (the same line as the pack page's kind tabs, taller on a phone) that stays at the top
+// of the page's scroll. 提示词 is left out of the strip when the host has no prompt adapter (its section would be empty).
+function StageGroupTabs({group,onGroup,ctx,ready}) {
+  const groups=[['basics',(globalThis.__dshTavernT?.("stageAssetPackCardUi.35ff7705") ?? "基础设置")],['packs',(globalThis.__dshTavernT?.("common.c0a5e799") ?? "素材包")],
+    ...(ready?[['cast',(globalThis.__dshTavernT?.("common.b755b683") ?? "人物")]]:[]),['opening',(globalThis.__dshTavernT?.("assetPackOpeningUi.516a0d13") ?? "开场设置")],
+    ...(ctx.promptsAvailable?[['prompts',(globalThis.__dshTavernT?.("common.2f0bb123") ?? "提示词")]]:[])];
+  const keys=e=>{const at=groups.findIndex(([id])=>id===group),next={ArrowRight:at+1,ArrowLeft:at-1,Home:0,End:groups.length-1}[e.key];if(next===undefined)return;e.preventDefault();const to=groups[(next+groups.length)%groups.length][0];onGroup(to);setTimeout(()=>document.getElementById('ap-stage-group-'+to)?.focus(),0);};
+  return h('div',{className:'ap-stage-tabs',role:'tablist','aria-label':(globalThis.__dshTavernT?.("common.cdac55c5") ?? "舞台设置"),onKeyDown:keys},
+    groups.map(([id,label])=>h('button',{key:id,type:'button',role:'tab',id:'ap-stage-group-'+id,'aria-selected':id===group,'aria-controls':'ap-stage-group-panel',tabIndex:id===group?0:-1,onClick:()=>onGroup(id)},h('span',null,label))));
 }
 
 // 默认舞台皮肤 is the CONFIG skin select in the panel's paint — the trigger shows the
@@ -2249,7 +2263,7 @@ function StagePrompts({ctx,prompts}) {
   const [folded,setFolded]=useStageFold(STAGE_PROMPTS_TITLE,true),opened=React.useRef(false);
   if(!prompts?.usePrompts)return null;
   const onFold=value=>{opened.current=!value;setFolded(value);};
-  if(folded)return h(StageSection,{title:STAGE_PROMPTS_TITLE,className:'ap-prompt-section',help:STAGE_PROMPTS_HELP,defaultFolded:true,onFold});
+  if(folded&&!ctx.tabbed)return h(StageSection,{title:STAGE_PROMPTS_TITLE,className:'ap-prompt-section',help:STAGE_PROMPTS_HELP,defaultFolded:true,onFold});
   return h(StagePromptsView,{ctx,prompts,onFold,focusToggle:opened.current});
 }
 const STAGE_PROMPTS_TITLE=(globalThis.__dshTavernT?.("common.2f0bb123") ?? "提示词"),STAGE_PROMPTS_HELP=(globalThis.__dshTavernT?.("stageAssetPackCardUi.03067900") ?? "按发送顺序原样列出舞台设置加进去的内容，带铅笔的可以修改。");

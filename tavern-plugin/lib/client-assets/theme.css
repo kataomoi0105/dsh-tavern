@@ -2620,6 +2620,16 @@ body[data-dsh-pocket-layout="mobile"] .ap-modal-scrim > .ap-modal[role="dialog"]
 .ap-ui.ap-stage { container-type: normal; }
 .ap-stage .ap-head { position: relative; align-items: center; min-height: 28px; }
 .ap-stage-page { position: relative; container-type: inline-size; }
+/* 舞台设置 groups: one at a time (StageGroupTabs). The strip sticks to the top of the page's scroll; a section inside a tab has nothing to fold. */
+.ap-stage-tabs { position: sticky; top: 0; z-index: 4; display: flex; gap: 2px; margin: 0 0 6px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ap-border); background: color-mix(in srgb, var(--dsw-alias-bg-base, Canvas) 94%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ap-stage-tabs::-webkit-scrollbar { display: none; }
+.ap-ui .ap-stage-tabs > button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--fork-ink); font-size: var(--fork-fs-body); white-space: nowrap; }
+.ap-ui .ap-stage-tabs > button:hover:not(:disabled) { background: none; color: var(--fork-accent); }
+.ap-ui .ap-stage-tabs > button[aria-selected=true] { color: var(--fork-accent); font-weight: 600; box-shadow: inset 0 -2px 0 var(--fork-accent); }
+.ap-ui .ap-stage-tabs > button:focus-visible { outline: 2px solid var(--fork-accent); outline-offset: -2px; border-radius: 6px; }
+@media (pointer: coarse), (max-width: 700px) { .ap-ui .ap-stage-tabs > button { min-height: 44px; padding: 0 14px; } .ap-stage-page .ap-switch-main { min-height: 44px; } }
+.ap-section-static { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.ap-stage-group > .ap-section:first-child { padding-top: 2px; }
 .ap-save-state { position: absolute; top: -12px; right: 0; margin: 0; min-height: 18px; color: var(--ap-ink-3); font-size: var(--fork-fs-meta); font-variant-numeric: tabular-nums; }
 .ap-save-state[data-state=error] { color: var(--ap-error); }
 /* a draft page's 「有未保存的修改」 is the same save state, in its sticky save bar (CG, 引擎设置, 演出风格). */

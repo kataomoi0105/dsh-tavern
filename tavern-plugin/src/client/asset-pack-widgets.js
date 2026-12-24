@@ -22,14 +22,19 @@ function stageMissing(key,active) { return [...STAGE_REQUIRES[key],key].filter(k
 // managing or exporting) unfolds it. The folded state is remembered per section (useStageFold).
 // `onFold(folded)` (optional) hears the heading's toggle; `focusToggle` focuses it on mount (a section that swaps its body
 // in when opened, 提示词, keeps the focus on its heading).
+// 舞台设置 shows one group of sections at a time (tabs): inside it a section has nothing to fold, so it stays open and its title is a
+// plain heading. Provided by StagePage (asset-pack-card-ui.js).
+const StageTabbedContext=React.createContext(false);
 function StageSection({title,meta,help,need,active,onEnable,children,className,action,aside,foldKey,reveal,level=1,defaultFolded=false,lead,onFold,focusToggle=false}) {
   const missing=need?stageMissing(need,active):[],blocked=missing.length>0;
-  const [folded,setFolded]=useStageFold(foldKey||title,defaultFolded),bodyId=React.useId(),toggleRef=React.useRef(null);
+  const tabbed=React.useContext(StageTabbedContext)&&level===1;
+  const [foldedState,setFolded]=useStageFold(foldKey||title,defaultFolded),bodyId=React.useId(),toggleRef=React.useRef(null),folded=foldedState&&!tabbed;
   React.useEffect(()=>{if(reveal&&folded)setFolded(false);},[reveal]);
   React.useEffect(()=>{if(focusToggle)toggleRef.current?.focus?.({preventScroll:true});},[]);
   return h('section',{className:'ap-section'+(className?' '+className:''),'data-blocked':blocked||undefined,'data-folded':folded||undefined,'data-level':level},
     // title → count → 「?」, the 「?」 always last.
     h('header',{className:'ap-section-head'},lead,h(level===2?'h4':'h3',null,
+        tabbed?h('span',{className:'ap-section-toggle ap-section-static'},h('span',{className:'ap-section-title'},title),meta!==undefined&&!blocked&&h('span',{className:'ap-section-meta'},meta)):
         h('button',{type:'button',className:'ap-section-toggle','aria-expanded':!folded,'aria-controls':bodyId,ref:toggleRef,onClick:()=>{setFolded(!folded);onFold?.(!folded);}},
           h('span',{className:'ap-section-title'},title),meta!==undefined&&!blocked&&h('span',{className:'ap-section-meta'},meta),
           h('span',{className:'ap-section-chevron','aria-hidden':true},h(Glyph,{name:'chevDown'}))),
