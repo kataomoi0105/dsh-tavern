@@ -59,7 +59,7 @@
     const s = ctx.state.status = ctx.state.status || {
       guides: [{ id: 1, text: '多写环境声音,少写心理描写。' }], draft: '', settle: 'done', updateShown: true,
       mvu: JSON.parse(JSON.stringify(ctx.data.variables)), mvuOpen: false, mvuTab: 'fields', mvuJson: '', folded: {}, scriptCursor: 3, ledgerOpen: false, designOpen: false,
-      tasks: [{ key: 't1', name: '整理人物设计档案' }, { key: 't2', name: '重新生成状态栏' }],
+      tasks: [{ key: 't1', name: '整理变量快照' }, { key: 't2', name: '重新生成状态栏' }],
     };
     return s;
   }
@@ -133,18 +133,6 @@
     body.append(section(ctx, 'tasks', '后台任务', settleDot, h('div', 'dm-pad', null,
       s.tasks.map(t => h('div', 'dm-row', null, h('span', null, t.name), h('button', { type: 'button', class: 'dsh-tavern-btn', disabled: busy, onclick: () => runSettle(ctx, t.key === 't1' ? 'ok' : 'ok') }, busy ? '运行中…' : '运行'))),
       h('div', 'dm-row', null, h('span', null, '变量结算(每轮自动)'), h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => { s.settle = 'error'; ctx.toast('已模拟一次结算失败'); ctx.rerender(); } }, '模拟失败')))));
-    // character design archive
-    body.append(section(ctx, 'design', '人物设计档案', h('span', 'fork-status-count', null, '2 位'),
-      h('div', 'dm-pad', null, [['委托人', '二十出头,湿发贴在额前;右手指节有旧茧;说话先停顿再开口。'], ['老板娘', '五十岁上下,总在擦同一只杯子;口头禅「先喝茶」。']].map(([n, t], i) =>
-        h('div', 'dsh-tavern-character-design-head', { style: { display: 'block', padding: '6px 0' } }, h('strong', null, n), h('div', { style: { opacity: .8, fontSize: '13px' } }, t))))));
-    // ledger
-    body.append(section(ctx, 'ledger', '游玩台账', h('button', { type: 'button', class: 'dsh-ledger-toggle', onclick: e => { e.stopPropagation(); s.ledgerOpen = !s.ledgerOpen; ctx.rerender(); } }, s.ledgerOpen ? '收起' : '查看'),
-      s.ledgerOpen ? h('div', 'dm-pad', null, [['第 1 轮', '委托人带着皮箱来访'], ['第 2 轮', '收下委托,约定明早再谈'], ['第 3 轮', '发现皮箱里的旧卷宗']].map(([a, b]) => h('div', 'dm-row', null, h('span', { style: { opacity: .7 } }, a), h('span', null, b)))) : h('div', 'dsh-tavern-status-empty', null, '点「查看」展开每一轮的要点。')));
-    // pose
-    const poses = ['站立', '坐姿', '倚门', '低头'];
-    s.pose = s.pose || '站立';
-    body.append(section(ctx, 'pose', '人物姿势', h('span', 'fork-status-count', null, '委托人'),
-      h('div', 'dm-pad', null, h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, poses.map(p => h('button', { type: 'button', class: 'dsh-tavern-btn' + (s.pose === p ? ' primary' : ''), 'aria-pressed': s.pose === p, onclick: () => { s.pose = p; ctx.toast('下一轮立绘将使用「' + p + '」'); ctx.rerender(); } }, p))))));
     // MVU variables editor
     body.append(mvuSection(ctx));
     // foot

@@ -8,7 +8,7 @@ before 依据:status-panel.js、modules/conversation-settings.js、modules/mvu-v
 - after:各区块改成可折叠卡片,标题加粗,触控 ≥44px,输入框 16px,按下缩放 .97 — 原版全是平铺小字。
 - after:Guide 输入行吸底,手机上不用滚到底才能添加。
 - 可用:Guide 增删、MVU 字段/JSON 编辑并保存到状态栏、脚本上一段/下一段、人物姿势切换、台账展开、后台任务运行→结算中→已结算、"模拟失败"后"重试结算"、打开人物卡/世界书/剧情图/Guide 库跳转。
-- 未实现/假的:人物设计档案、游玩台账、人物姿势、后台任务的文案和内容是示例(这些来自 features/*,源码里无固定样例);脚本进度的文案为示例;调整文风、交给调试 Agent、保存到 Guide 库为 stub/toast;MVU 状态栏是按 ctx.data.variables 画的示例,不是卡片真实渲染。
+- 未实现/假的:后台任务的文案和内容是示例(人物设计档案、游玩台账、人物姿势已从酒馆状态移除,2026-12-24 按 lee 指正删去);脚本进度的文案为示例;调整文风、交给调试 Agent、保存到 Guide 库为 stub/toast;MVU 状态栏是按 ctx.data.variables 画的示例,不是卡片真实渲染。
 
 ## 本局设置 (tab: conversation-settings)
 - before:ap-section 折叠区(基础/模型/舞台/玩法/功能/前台工具/写作 Skill/本局模板命令),"跟随全局/跟随前台/跟随后台"下拉,保存状态,模板菜单。
