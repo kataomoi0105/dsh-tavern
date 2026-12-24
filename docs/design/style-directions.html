@@ -3,224 +3,259 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DSH Tavern 设计风格对比</title>
-<meta name="claude:search" content="DSH Tavern 酒馆应用的界面风格对比。按应用真实的三栏结构(左侧栏、对话区、右侧面板)还原现状,再把四种风格套在同一结构上:Telegram 式、纸书、Material 色块、毛玻璃。可切换明暗、八种屏幕尺寸和界面部位名称。">
+<title>DSH Tavern 皮肤基底与可读性</title>
+<meta name="claude:search" content="DSH Tavern 酒馆应用的皮肤基底预览。用应用自带换肤插件的真实 36 套配色加纸感皮肤,并排对比现在的界面和加上统一基底与可读性保护后的界面,可换壁纸、屏幕尺寸,并演示手机上的快速换肤面板。">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#e6e7eb;color:#15171a}
-.bar{position:sticky;top:0;z-index:50;background:#fffffff2;border-bottom:1px solid #0001;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#dfe0e4;color:#15171a}
+.bar{position:sticky;top:0;z-index:60;background:#fffffff5;border-bottom:1px solid #0001;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .bar b{font-size:12px;color:#555}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid #0003;border-radius:9px;overflow:hidden;background:#fff}
 .seg button{border:0;background:#fff;color:#15171a;padding:6px 10px;font:inherit;min-height:34px;cursor:pointer}
 .seg button[aria-pressed=true]{background:#15171a;color:#fff}
-.desc{padding:10px 14px;max-width:960px;margin:auto;color:#333;font-size:13px}
-.desc h2{margin:0 0 2px;font-size:16px}
-.stage{padding:6px 10px 40px;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start}
-.cap{font-weight:600;margin:0 0 4px;font-size:13px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.dots button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004;cursor:pointer;padding:0;position:relative;overflow:hidden}
+.dots button[aria-pressed=true]{box-shadow:0 0 0 2.5px #15171a}
+.dots button i{position:absolute;inset:0;display:block}
+.rep{max-width:1000px;margin:8px auto 0;padding:0 12px;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px}
+.rep .k{color:#444;margin-right:2px}
+.m{padding:2px 9px;border-radius:99px;font-weight:600;white-space:nowrap}
+.m.ok{background:#d9f2e1;color:#0c5a2a}.m.no{background:#fde0dc;color:#8a1c10}
+.stage{padding:10px 10px 40px;display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
+.cap{margin:0 0 5px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.cap em{font-style:normal;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px}
+.cap .a{background:#fde0dc;color:#8a1c10}.cap .b{background:#d9f2e1;color:#0c5a2a}
 .slotwrap{overflow:hidden}.slot{transform-origin:top left}
 
-/* ============ 被预览的 app:结构与真实界面一致 ============ */
-.app{position:relative;width:100%;height:100%;display:flex;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--ink);font:13px/1.5 var(--font);border:1px solid #0003;isolation:isolate}
+/* ======== 被预览的 app(结构同真实界面) ======== */
+.app{position:relative;width:100%;height:100%;display:flex;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;border:1px solid #0003;isolation:isolate}
 .app *{box-sizing:border-box;min-width:0}
 .app button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
-.ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:var(--rs);color:var(--ink2);font-size:16px;flex:none}
-.sb{position:relative;width:260px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px}
+.wp{position:absolute;inset:0;z-index:-1}
+.ic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:6px;color:var(--ink2);font-size:16px;flex:none}
+.sb{position:relative;width:260px;flex:none;background:color-mix(in srgb,var(--l1) var(--sbA),transparent);border-right:1px solid var(--ln);display:flex;flex-direction:column;padding:12px}
 .brand{display:flex;align-items:center;gap:8px;padding:2px 4px 10px}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
-.brand b{font-size:17px;letter-spacing:-.2px;line-height:1.1}.brand small{display:block;color:var(--accent-t);font-size:12px;font-weight:600}
-.modes{display:flex;background:var(--sel);border-radius:var(--rb);padding:3px;margin-bottom:8px}
-.modes button{flex:1;padding:6px 0;border-radius:calc(var(--rb) - 2px);color:var(--ink2);min-height:32px}
-.modes button.on{background:var(--surface);color:var(--accent-t);font-weight:600;box-shadow:var(--shadow)}
-.newbtn{border:1px solid var(--line-s)!important;border-radius:var(--rb);background:var(--surface)!important;padding:9px 8px!important;font-weight:500;margin-bottom:12px;min-height:40px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accF);color:var(--onF);display:grid;place-items:center;font-weight:700}
+.brand b{font-size:17px;line-height:1.1}.brand small{display:block;color:var(--accT);font-size:12px;font-weight:600}
+.modes{display:flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:8px;padding:3px;margin-bottom:8px}
+.modes button{flex:1;padding:6px 0;border-radius:6px;color:var(--ink2);min-height:32px}
+.modes button.on{background:var(--l2);color:var(--accT);font-weight:600}
+.newbtn{border:1px solid var(--ln)!important;border-radius:8px;background:var(--l2)!important;padding:9px 8px!important;font-weight:500;margin-bottom:12px;min-height:40px}
 .sec{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;padding:4px 6px}
-.grp{display:flex;justify-content:space-between;padding:7px 8px;font-weight:600;font-size:13px}
+.grp{display:flex;justify-content:space-between;padding:7px 8px;font-weight:600}
 .grp span{color:var(--ink2);font-weight:400}
-.row{margin:2px 0;padding:7px 10px;border-radius:var(--rb);cursor:pointer;min-height:44px}
-.row.on{background:var(--sel)}
-.row b{display:block;font-weight:500;font-size:13px}.row small{color:var(--ink2);font-size:11.5px}
-.sbfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.row{margin:2px 0;padding:7px 10px;border-radius:8px;min-height:44px}
+.row.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.row b{display:block;font-weight:500}.row small{color:var(--ink2);font-size:11.5px}
+.sbfoot{margin-top:auto;border-top:1px solid var(--ln);padding-top:8px;display:flex;flex-direction:column;gap:4px}
 .ver{display:flex;justify-content:space-between;align-items:center;color:var(--ink2);font-size:11.5px;padding:0 4px}
-.ver button{border:1px solid var(--line-s)!important;border-radius:var(--rs);padding:3px 8px!important;min-height:28px}
-.mn{flex:1;display:flex;flex-direction:column;background:var(--bg);position:relative}
+.ver button{border:1px solid var(--ln)!important;border-radius:6px;padding:3px 8px!important}
+.mn{flex:1;display:flex;flex-direction:column;position:relative;background:color-mix(in srgb,var(--bg) var(--cvA),transparent)}
 .hd{display:flex;align-items:center;gap:6px;padding:10px 14px 0;min-height:52px}
 .hd .ttl{font-weight:600;font-size:15px;white-space:nowrap}.hd .ttl i{font-style:normal;font-weight:400;color:var(--ink2);margin-left:6px;font-size:12.5px}
 .hd .sp{flex:1}
-.pill{display:inline-flex;align-items:center;gap:5px;padding:0 13px!important;min-height:36px;border-radius:var(--rb);background:var(--soft)!important;color:var(--softink);font-weight:500}
-.pill.o{background:var(--surface)!important;border:1px solid var(--line-s);color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:0 13px!important;min-height:32px;border-radius:8px;background:color-mix(in srgb,var(--accT) 14%,transparent)!important;color:var(--accT);font-weight:500}
+.pill.o{background:var(--l2)!important;border:1px solid var(--ln)!important;color:var(--ink)}
 .menu{display:none}
-.vt{display:flex;gap:18px;padding:0 14px;border-bottom:1px solid var(--line);margin-top:2px}
-.vt button{padding:10px 0 9px;color:var(--ink2);border-bottom:2px solid transparent;min-height:40px;white-space:nowrap}
-.vt button.on{color:var(--accent-t);border-color:var(--accent-t);font-weight:600}
-[data-tabs=pill] .vt{gap:6px;padding:8px 14px;border:0}
-[data-tabs=pill] .vt button{padding:0 14px;border:0;border-radius:99px;min-height:34px}
-[data-tabs=pill] .vt button.on{background:var(--soft);color:var(--softink)}
+.vt{display:flex;gap:18px;padding:0 14px;border-bottom:1px solid var(--ln);margin-top:2px}
+.vt button{padding:8px 0 8px;color:var(--ink2);border-bottom:2px solid transparent;min-height:36px;white-space:nowrap}
+.vt button.on{color:var(--accT);border-color:var(--accT);font-weight:600}
 .story{flex:1;overflow:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px}
-.um{align-self:flex-end;background:var(--um);color:var(--um-ink);border-radius:var(--r);padding:8px 14px;max-width:80%}
-.prose{max-width:720px;width:100%;margin:0 auto;font:var(--read);font-family:var(--font-r);line-height:var(--lh)}
+.um{align-self:flex-end;background:var(--l1);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;max-width:80%}
+.prose{max-width:720px;width:100%;margin:0 auto;font-size:16px;line-height:1.85}
 .prose h3{margin:6px 0 10px;font-size:1.2em;font-weight:600}
 .prose p{margin:0 0 .85em}
-.prose .q{color:var(--q);font-weight:500}
+.prose .q{color:var(--accT);font-weight:500}
 .rcpt{max-width:720px;width:100%;margin:0 auto;color:var(--ink2);font-size:12px}
 .rcpt:before{content:"●";color:#2e9d5b;margin-right:6px;font-size:9px}
 .acts{display:flex;gap:8px;justify-content:center;padding:8px;flex-wrap:wrap}
-.acts button{border:1px solid var(--line-s)!important;border-radius:var(--rs);padding:0 12px!important;min-height:34px;background:var(--surface)!important;font-size:12.5px}
-.cand{margin:0 14px 8px;padding:10px 14px;border:1px solid var(--line-s);border-radius:var(--r);background:var(--surface);display:flex;gap:8px;align-items:center}
-.cand b{font-size:14px}.cand span{color:var(--ink2);font-size:12px}
-.comp{margin:0 14px;padding:10px 12px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--field);box-shadow:var(--shadow-c)}
+.acts button{border:1px solid var(--ln)!important;border-radius:6px;padding:0 12px!important;min-height:32px;background:var(--l2)!important;font-size:12.5px}
+.cand{margin:0 14px 8px;padding:10px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--l2);display:flex;gap:8px;align-items:center}
+.cand span{color:var(--ink2);font-size:12px}
+.comp{margin:0 14px;padding:10px 12px 8px;border:1px solid var(--ln);border-radius:10px;background:var(--l2)}
 .comp .ph{color:var(--ink2);padding:2px 2px 10px}
 .comp .rw{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:12.5px}
-.send{width:36px;height:36px;border-radius:var(--r-send);background:var(--send);color:var(--on-send);display:grid;place-items:center;margin-left:6px}
-.stat{text-align:center;color:var(--ink2);font-size:11.5px;padding:6px 0 8px}
-.rp{width:380px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;position:relative}
-.ptabs{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12.5px;overflow:hidden}
-.ptabs .t{padding:0 10px;min-height:34px;display:inline-flex;align-items:center;border-radius:var(--rs);color:var(--ink2);white-space:nowrap}
-.ptabs .t.on{background:var(--sel);color:var(--ink);font-weight:600}
+.send{width:36px;height:36px;border-radius:50%;background:var(--accF);color:var(--onF);display:grid;place-items:center;margin-left:6px}
+.stat{text-align:center;color:var(--ink3);font-size:11.5px;padding:6px 0 8px}
+.rp{width:380px;flex:none;background:color-mix(in srgb,var(--l1) var(--sbA),transparent);border-left:1px solid var(--ln);display:flex;flex-direction:column}
+.ptabs{display:flex;align-items:center;gap:4px;padding:8px 10px;border-bottom:1px solid var(--ln);font-size:12.5px}
+.ptabs .t{padding:0 10px;min-height:32px;display:inline-flex;align-items:center;border-radius:6px;color:var(--ink2)}
+.ptabs .t.on{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font-weight:600}
+.ptabs .back{display:none}
 .pbody{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-.pbody h2{margin:0;font-size:18px;font-weight:600}
-.lnk{color:var(--accent-t);font-size:12.5px}
-.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:var(--sel);color:var(--ink2);font-size:11.5px;padding:1px 8px;border-radius:99px}
-.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;box-shadow:var(--shadow)}
+.pbody h2{margin:0;font-size:18px}
+.lnk{color:var(--accT);font-size:12.5px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink2);font-size:11.5px;padding:1px 8px;border-radius:99px}
+.card{border:1px solid var(--ln);border-radius:10px;background:var(--l2);padding:12px 14px}
 .card h4{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}.card h4 span{font-weight:400;color:var(--ink2);font-size:12px}
 .card p{margin:0;color:var(--ink2);font-size:12.5px}
-.prog{height:3px;background:var(--line);border-radius:2px}.prog i{display:block;height:100%;width:60%;background:var(--accent);border-radius:2px}
-.ent{display:flex;gap:10px;font-size:12.5px;padding:8px 8px;border-radius:var(--rs)}.ent.cur{background:var(--soft);border-left:3px solid var(--accent)}.ent em{color:var(--ink2);font-style:normal}
-.tool{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.fld{flex:1;min-height:38px;border:1px solid var(--line-s);border-radius:var(--rb);background:var(--field);color:var(--ink2);padding:8px 12px;font-size:13px}
-.btn{min-height:38px;padding:0 14px!important;border:1px solid var(--line-s)!important;border-radius:var(--rb);background:var(--surface)!important;font-size:13px}
-.btn.p{background:var(--accent)!important;color:var(--on-accent)!important;border-color:transparent!important}
-.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.cv{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
-.cv .im{aspect-ratio:3/4;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:700}
-.cv .nm{padding:6px 8px 8px;font-size:12.5px;font-weight:500}.cv .nm small{display:block;color:var(--ink2);font-weight:400;font-size:11px}
-.li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);min-height:52px}
-.li .g{flex:1}.li b{font-weight:600}.li small{display:block;color:var(--ink2);font-size:11.5px}
-.chip{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--softink);font-weight:600;white-space:nowrap}
-.sw{width:38px;height:22px;border-radius:99px;background:var(--line-s);position:relative;flex:none}.sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.on{background:var(--accent)}.sw.on:after{left:19px}
-.sub{display:flex;gap:4px;flex-wrap:wrap}.sub span{padding:5px 12px;border-radius:99px;font-size:12.5px;color:var(--ink2);min-height:32px;display:inline-flex;align-items:center}.sub .on{background:var(--soft);color:var(--softink);font-weight:600}
-.lab{font-size:12px;color:var(--ink2);margin-bottom:3px}
-.av{width:44px;height:44px;border-radius:var(--rb);display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
-.modal{position:absolute;inset:0;z-index:20;background:#0008;display:flex;align-items:center;justify-content:center;padding:4%}
-.mbox{width:min(900px,100%);max-height:100%;background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--r) + 4px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #0006}
-.mbox .mh{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
-.mbox .mh span{flex:1}.mbox .mb{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:12px}
-.mbox .covers{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-/* 窄于 1024:与真实应用一致,侧栏变抽屉,右栏占满 */
-.app.nar .sb{position:absolute;z-index:15;top:0;bottom:0;left:0;width:min(300px,86%);transform:translateX(-102%);box-shadow:0 0 40px #0006}
-.app.nar.drawer .sb{transform:none}
-.app.nar.drawer:after{content:"";position:absolute;inset:0;z-index:14;background:#0006;left:min(300px,86%)}
-.app.nar .rp{position:absolute;inset:0;width:auto;z-index:10;border:0}
+.prog{height:3px;background:var(--ln);border-radius:2px}.prog i{display:block;height:100%;width:60%;background:var(--accF);border-radius:2px}
+.ent{display:flex;gap:10px;font-size:12.5px;padding:8px;border-radius:6px}.ent.cur{background:color-mix(in srgb,var(--accT) 13%,transparent);border-left:3px solid var(--accF)}.ent em{color:var(--ink2);font-style:normal}
+.chip{font-size:11px;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--accT) 16%,transparent);color:var(--accT);font-weight:600}
+/* 设置页(现在) / 快速面板(改后) */
+.sheetwrap{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;background:#0006}
+.sheet{width:100%;max-height:88%;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;border:1px solid var(--ln);padding:8px 16px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -10px 40px #0005}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:var(--ln);align-self:center;margin:4px 0}
+.sheet h4{margin:0;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.sheet h4 a{color:var(--accT);font-weight:500;font-size:13px}
+.sg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;padding:3px}
+.sg button{flex:1;min-height:40px;border-radius:10px;color:var(--ink2)}.sg button.on{background:var(--l2);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0003}
+.sw6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.swc{aspect-ratio:1;border-radius:50%;border:2px solid var(--ln);position:relative;overflow:hidden;min-height:44px}
+.swc.on{outline:3px solid var(--accT);outline-offset:2px}
+.swc i{position:absolute;inset:0}
+.recent{display:flex;gap:8px;flex-wrap:wrap}
+.recent span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:99px;padding:0 12px 0 6px;min-height:40px;background:var(--l2)}
+.recent b{width:24px;height:24px;border-radius:50%;display:inline-block;overflow:hidden;position:relative}
+.wps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.wps div{aspect-ratio:4/3;border-radius:10px;border:2px solid var(--ln);display:grid;place-items:end start;font-size:10.5px;padding:3px 5px;color:#fff;text-shadow:0 1px 2px #000a}
+.wps .on{border-color:var(--accT)}
+.set{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.set .sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln);font-weight:600;min-height:52px}
+.set .sb2{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.set .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.set .gc{border:1px solid var(--ln);border-radius:8px;overflow:hidden;background:var(--l2);font-size:11.5px}
+.set .gc div{height:34px;position:relative}.set .gc div i{position:absolute;inset:0}.set .gc span{display:block;padding:3px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set .gc.on{outline:2px solid var(--accT)}
+.set .hint{color:var(--ink2);font-size:12px}
+/* 窄屏(<1024):侧栏抽屉、右栏占满,与真实应用一致 */
+.app.nar .sb{display:none}
+.app.nar .rp{position:absolute;inset:0;width:auto;z-index:10;border:0;background:var(--bg)}
 .app.nar .menu{display:inline-grid}
 .app.nar .hd .ttl i,.app.nar .pill .lb,.app.nar .hd .xo{display:none}
-.app.nar .modal{padding:0;align-items:flex-end}
-.app.nar .mbox{width:100%;max-height:88%;border-radius:18px 18px 0 0}
 .app.nar .ptabs .t:not(.on){display:none}.app.nar .ptabs .back{display:inline-grid}
-.ptabs .back{display:none}
 .app.nar .story{padding:12px}
-.app.wide .rp.hide{display:none}
-/* 名称标注 */
-.app.names [data-n]{outline:1.5px dashed #e11d48;outline-offset:-2px;position:relative}
-.app.names [data-n]:before{content:attr(data-n);position:absolute;z-index:40;top:0;left:0;background:#e11d48;color:#fff;font:600 10px/1 sans-serif;padding:2px 4px;border-radius:0 0 4px 0;pointer-events:none;white-space:nowrap}
+/* ======== 加基底之后:同一套 app,只换这些规则 ======== */
+.app.new{--r1:6px;--r2:10px;--r3:14px}
+.app.new .ic{width:44px;height:44px;border-radius:12px}
+.app.new .hd{min-height:56px;gap:8px}
+.app.new .pill{min-height:40px;border-radius:12px}
+.app.new .vt button{min-height:44px}
+.app.new .acts button{min-height:40px;border-radius:12px}
+.app.new .newbtn,.app.new .modes button{border-radius:12px}.app.new .modes{border-radius:14px}
+.app.new .row{border-radius:12px;min-height:48px}
+.app.new .card,.app.new .cand,.app.new .comp,.app.new .um{border-radius:14px}
+.app.new .comp{padding:12px 14px 10px}
+.app.new .send{width:44px;height:44px}
+.app.new .ptabs .t{min-height:40px;border-radius:12px}
+.app.new .prose{font-size:17px;line-height:1.9;max-width:680px}
+.app.new .plate{background:color-mix(in srgb,var(--bg) var(--plA),transparent);border-radius:16px;padding:16px 18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.app.new button:active,.app.new .row:active{transform:scale(.97);transition:transform .12s}
+.app.new :focus-visible{outline:2px solid var(--accT);outline-offset:2px}
+.app.new .rcpt,.app.new .stat{color:var(--ink2)}
+.plate{display:contents}.app.new .plate{display:block;max-width:720px;width:100%;margin:0 auto}
+.app.new .plate .prose{max-width:none}
 </style>
 </head>
 <body>
 <div class="bar">
-  <b>风格</b><span class="seg" id="cStyle"></span>
+  <b>皮肤</b><span class="dots" id="cSkin"></span>
   <b>明暗</b><span class="seg" id="cMode"></span>
+  <b>壁纸</b><span class="seg" id="cWp"></span>
   <b>屏幕</b><span class="seg" id="cSize"></span>
   <b>页面</b><span class="seg" id="cScreen"></span>
-  <b>显示</b><span class="seg" id="cView"></span>
 </div>
-<div class="desc" id="desc"></div>
+<div class="rep" id="rep"></div>
 <div class="stage" id="stage"></div>
-<style id="skins"></style>
 <script>
-/* ---------- 风格令牌 ---------- */
-const S={
-base:{n:'现状(基准)',d:'按仓库源码与 README 截图还原的现在的样子:米白底、橙红强调、正文无气泡、橙色对白。其余四种都是在这个结构上换皮,布局一个像素都不改。深色版为按令牌推演,真实深色以应用为准。',
- f:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',fr:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',tabs:'line',
- r:'10px',rb:'8px',rs:'6px',rsend:'50%',sh:'none',shc:'0 2px 10px #0000000d',
- L:{bg:'#ffffff',side:'#faf8f5',panel:'#ffffff',surface:'#ffffff',field:'#ffffff',ink:'#1f1d1a',ink2:'#6b655d',line:'#ebe6df',lines:'#d8d1c7',sel:'#ece8e2',accent:'#c4553a',onaccent:'#ffffff',at:'#a4432a',soft:'#fae3da',softink:'#9c3f27',q:'#b94a30',um:'#f3efe9',umink:'#1f1d1a',send:'#4d6bd6',onsend:'#fff'},
- D:{bg:'#1a1917',side:'#201e1c',panel:'#1a1917',surface:'#242220',field:'#242220',ink:'#f1ede6',ink2:'#b3aca1',line:'#ffffff1a',lines:'#ffffff40',sel:'#2e2b28',accent:'#e8805f',onaccent:'#2b140c',at:'#f09a7e',soft:'#4a2b21',softink:'#f6c3b2',q:'#f0937a',um:'#2a2724',umink:'#f1ede6',send:'#8aa4f5',onsend:'#0e1634'}},
-tg:{n:'A · Telegram 式',d:'白底扁平、圆形感、蓝色强调,选中行是整条浅蓝块,标签用药丸。对话仍是正文不是气泡(这是故事不是聊天),但玩家输入像发出的消息。最干净,学习成本最低。',
- f:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',fr:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',tabs:'pill',
- r:'14px',rb:'12px',rs:'10px',rsend:'50%',sh:'none',shc:'none',
- L:{bg:'#ffffff',side:'#ffffff',panel:'#ffffff',surface:'#ffffff',field:'#f1f3f5',ink:'#0f1115',ink2:'#5b6570',line:'#0000001a',lines:'#0000003d',sel:'#e6f0fa',accent:'#1f6fb2',onaccent:'#fff',at:'#17568a',soft:'#e1eefa',softink:'#14507f',q:'#1a5f9c',um:'#d4f2c2',umink:'#0f2a0a',send:'#1f6fb2',onsend:'#fff'},
- D:{bg:'#0e1621',side:'#17212b',panel:'#17212b',surface:'#1c2733',field:'#242f3d',ink:'#f5f7fa',ink2:'#a7b4c2',line:'#ffffff1a',lines:'#ffffff40',sel:'#2b5278',accent:'#5eb5f7',onaccent:'#06182a',at:'#8cccff',soft:'#24405c',softink:'#b6dcfb',q:'#8cccff',um:'#2b5278',umink:'#fff',send:'#5eb5f7',onsend:'#06182a'}},
-paper:{n:'B · 纸书',d:'暖纸底、衬线正文、行距更大,像读一本书。侧栏和面板只是更深一点的纸色,不加阴影,用细线分隔。故事阅读体验最好,和官网一致。',
- f:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',fr:'"Iowan Old Style","Songti SC","Noto Serif CJK SC",Georgia,serif',tabs:'line',
- r:'6px',rb:'6px',rs:'5px',rsend:'8px',sh:'none',shc:'none',lh:'1.95',
- L:{bg:'#faf9f5',side:'#f2efe6',panel:'#f7f5ee',surface:'#fffdf8',field:'#fffdf8',ink:'#1d1c19',ink2:'#625f57',line:'#e3dccf',lines:'#bdb4a2',sel:'#e8e2d3',accent:'#a9482e',onaccent:'#fff',at:'#8e3f27',soft:'#f0ddd2',softink:'#7d3520',q:'#8e3f27',um:'#efe9dc',umink:'#1d1c19',send:'#a9482e',onsend:'#fff'},
- D:{bg:'#1f1e1b',side:'#252420',panel:'#22211e',surface:'#2a2824',field:'#2a2824',ink:'#f1ede4',ink2:'#b9b3a6',line:'#ffffff1a',lines:'#ffffff40',sel:'#34322c',accent:'#e39a80',onaccent:'#2a140b',at:'#f0b9a3',soft:'#4a3026',softink:'#f3c9b8',q:'#f0b9a3',um:'#33312b',umink:'#f1ede4',send:'#e39a80',onsend:'#2a140b'}},
-md:{n:'C · Material 色块',d:'大圆角、色块分层(侧栏与面板是淡紫色块)、选中是药丸。点击目标最大,手机上最顺手;小说氛围一般。',
- f:'Roboto,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',fr:'Roboto,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',tabs:'pill',
- r:'20px',rb:'18px',rs:'14px',rsend:'50%',sh:'none',shc:'none',
- L:{bg:'#fef7ff',side:'#f3edf7',panel:'#f3edf7',surface:'#ece6f0',field:'#ece6f0',ink:'#1d1b20',ink2:'#49454f',line:'#0000000f',lines:'#79747e',sel:'#e8def8',accent:'#6750a4',onaccent:'#fff',at:'#4f378b',soft:'#e8def8',softink:'#1d192b',q:'#6750a4',um:'#e8def8',umink:'#1d192b',send:'#6750a4',onsend:'#fff'},
- D:{bg:'#141218',side:'#211f26',panel:'#211f26',surface:'#2b2930',field:'#2b2930',ink:'#e6e0e9',ink2:'#cac4d0',line:'#ffffff10',lines:'#938f99',sel:'#4a4458',accent:'#d0bcff',onaccent:'#381e72',at:'#d0bcff',soft:'#4a4458',softink:'#e8def8',q:'#d0bcff',um:'#4a4458',umink:'#e8def8',send:'#d0bcff',onsend:'#381e72'}},
-glass:{n:'D · 毛玻璃',d:'半透明面板叠在渐变氛围背景上,最有氛围;面板底色刻意压到高不透明度(≈80%),保证字清楚。性能和对比度风险最高,浅色最难做好。',
- f:'-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif',fr:'-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif',tabs:'pill',
- r:'18px',rb:'12px',rs:'10px',rsend:'50%',sh:'0 4px 16px #0000001a',shc:'0 4px 16px #0000001a',glass:1,
- L:{bg:'linear-gradient(135deg,#c9d8ff,#f0d4ff 55%,#ffd9c7)',side:'#ffffffc4',panel:'#ffffffc4',surface:'#ffffffd6',field:'#ffffffe0',ink:'#111318',ink2:'#414855',line:'#ffffff99',lines:'#00000040',sel:'#ffffffb0',accent:'#3a4fe0',onaccent:'#fff',at:'#2638b8',soft:'#dfe4ff',softink:'#1f2fa0',q:'#2638b8',um:'#3a4fe0',umink:'#fff',send:'#3a4fe0',onsend:'#fff'},
- D:{bg:'linear-gradient(135deg,#1b2347,#2a1b47 55%,#3d2230)',side:'#12141ccf',panel:'#12141ccf',surface:'#1b1f2ce0',field:'#1d2130e8',ink:'#f4f6fb',ink2:'#b7bfce',line:'#ffffff24',lines:'#ffffff55',sel:'#ffffff1f',accent:'#8f9dff',onaccent:'#0d1240',at:'#b5bfff',soft:'#343c80',softink:'#dfe3ff',q:'#b5bfff',um:'#8f9dff',umink:'#0d1240',send:'#8f9dff',onsend:'#0d1240'}}};
+const THEMES=[{"id":"tavern-terracotta","n":"酒馆 · 暖陶土","s":"light","f":"tavern-terracotta","bg":"#faf9f5","l1":"#f5f0e8","l2":"#fffdf8","ink":"#141413","i2":"#6c6a64","i3":"#827d75","ac":"#cc785c","on":"#ffffff","ln":"#e6dfd8"},{"id":"tavern-terracotta-dark","n":"暖陶土 · 深色","s":"dark","f":"tavern-terracotta","bg":"#181715","l1":"#252320","l2":"#302c28","ink":"#faf9f5","i2":"#a09d96","i3":"#8c8880","ac":"#d4896c","on":"#181715","ln":"#464039"},{"id":"tavern-flexoki","n":"Flexoki · 浅色","s":"light","f":"tavern-flexoki","bg":"#fffcf0","l1":"#f2f0e5","l2":"#e6e4d9","ink":"#100f0f","i2":"#575653","i3":"#575653","ac":"#1c6c66","on":"#fffcf0","ln":"#dad8ce"},{"id":"tavern-nord","n":"Nord · 浅色","s":"light","f":"tavern-nord","bg":"#ffffff","l1":"#eceff4","l2":"#e5e9f0","ink":"#2e3440","i2":"#4c566a","i3":"#58647b","ac":"#425c7c","on":"#ffffff","ln":"#bbcadc"},{"id":"tavern-nord-dark","n":"Nord · 深色","s":"dark","f":"tavern-nord","bg":"#2e3440","l1":"#3b4252","l2":"#434c5e","ink":"#d8dee9","i2":"#b4c3dc","i3":"#aebdd2","ac":"#88c0d0","on":"#2e3440","ln":"#58647b"},{"id":"tavern-everforest-dark","n":"Everforest · 深色","s":"dark","f":"tavern-everforest-dark","bg":"#2d3735","l1":"#343f3b","l2":"#3d484d","ink":"#d3c6aa","i2":"#b4bdb2","i3":"#b4bdb2","ac":"#a7c080","on":"#232a2e","ln":"#56635f"},{"id":"tavern-bloom-cinnabar","n":"朱砂","s":"light","f":"tavern-bloom-cinnabar","bg":"oklch(97% 0.005 25)","l1":"oklch(95% 0.005 25)","l2":"oklch(92% 0.005 25)","ink":"oklch(25% 0.02 25)","i2":"color-mix(in oklch, oklch(25% 0.02 25), oklch(97% 0.005 25) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 25), oklch(97% 0.005 25) 32%)","ac":"oklch(55% 0.18 25)","on":"oklch(97% 0.005 25)","ln":"rgba(215, 75, 75, 0.28)"},{"id":"tavern-bloom-cinnabar-dark","n":"朱砂 · 深色","s":"dark","f":"tavern-bloom-cinnabar","bg":"oklch(28% 0.02 25)","l1":"oklch(34% 0.02 25)","l2":"oklch(40% 0.02 25)","ink":"oklch(96% 0.01 25)","i2":"color-mix(in oklch, oklch(96% 0.01 25), oklch(28% 0.02 25) 25%)","i3":"color-mix(in oklch, oklch(96% 0.01 25), oklch(28% 0.02 25) 32%)","ac":"oklch(72% 0.12 25)","on":"oklch(28% 0.02 25)","ln":"rgba(215, 75, 75, 0.3)"},{"id":"tavern-bloom-osmanthus","n":"轻黄","s":"light","f":"tavern-bloom-osmanthus","bg":"oklch(97.8% 0.006 95)","l1":"oklch(95.8% 0.008 95)","l2":"oklch(93% 0.01 95)","ink":"oklch(24% 0.014 95)","i2":"color-mix(in oklch, oklch(24% 0.014 95), oklch(97.8% 0.006 95) 25%)","i3":"color-mix(in oklch, oklch(24% 0.014 95), oklch(97.8% 0.006 95) 32%)","ac":"oklch(50% 0.12 98)","on":"oklch(97.8% 0.006 95)","ln":"rgba(214, 186, 92, 0.28)"},{"id":"tavern-bloom-osmanthus-dark","n":"轻黄 · 深色","s":"dark","f":"tavern-bloom-osmanthus","bg":"oklch(24% 0.008 95)","l1":"oklch(30% 0.012 95)","l2":"oklch(36% 0.015 95)","ink":"oklch(96% 0.008 95)","i2":"color-mix(in oklch, oklch(96% 0.008 95), oklch(24% 0.008 95) 25%)","i3":"color-mix(in oklch, oklch(96% 0.008 95), oklch(24% 0.008 95) 32%)","ac":"oklch(86% 0.14 98)","on":"oklch(24% 0.008 95)","ln":"rgba(214, 186, 92, 0.3)"},{"id":"tavern-bloom-sage","n":"竹青","s":"light","f":"tavern-bloom-sage","bg":"oklch(97% 0.011 112)","l1":"oklch(94.9% 0.009 113)","l2":"oklch(91.9% 0.009 113)","ink":"oklch(25% 0.02 116)","i2":"color-mix(in oklch, oklch(25% 0.02 116), oklch(97% 0.011 112) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 116), oklch(97% 0.011 112) 32%)","ac":"oklch(54.1% 0.111 115)","on":"oklch(97% 0.011 112)","ln":"rgba(138, 154, 91, 0.28)"},{"id":"tavern-bloom-sage-dark","n":"竹青 · 深色","s":"dark","f":"tavern-bloom-sage","bg":"oklch(20% 0.019 113)","l1":"oklch(27.9% 0.02 116)","l2":"oklch(34% 0.03 116)","ink":"oklch(96% 0.011 118)","i2":"color-mix(in oklch, oklch(96% 0.011 118), oklch(20% 0.019 113) 25%)","i3":"color-mix(in oklch, oklch(96% 0.011 118), oklch(20% 0.019 113) 32%)","ac":"oklch(71.9% 0.120 115)","on":"oklch(20% 0.019 113)","ln":"rgba(138, 154, 91, 0.3)"},{"id":"tavern-bloom-ripple","n":"天青","s":"light","f":"tavern-bloom-ripple","bg":"oklch(96% 0.01 195)","l1":"oklch(94% 0.01 195)","l2":"oklch(92% 0.01 195)","ink":"oklch(25% 0.02 195)","i2":"color-mix(in oklch, oklch(25% 0.02 195), oklch(96% 0.01 195) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 195), oklch(96% 0.01 195) 32%)","ac":"oklch(51% 0.12 195)","on":"oklch(96% 0.01 195)","ln":"rgba(95, 168, 178, 0.28)"},{"id":"tavern-bloom-ripple-dark","n":"天青 · 深色","s":"dark","f":"tavern-bloom-ripple","bg":"oklch(20% 0.02 195)","l1":"oklch(28% 0.02 195)","l2":"oklch(38% 0.02 195)","ink":"oklch(96% 0.01 195)","i2":"color-mix(in oklch, oklch(96% 0.01 195), oklch(20% 0.02 195) 25%)","i3":"color-mix(in oklch, oklch(96% 0.01 195), oklch(20% 0.02 195) 32%)","ac":"oklch(75% 0.12 195)","on":"oklch(20% 0.02 195)","ln":"rgba(95, 168, 178, 0.3)"},{"id":"tavern-bloom-mist","n":"黛蓝","s":"light","f":"tavern-bloom-mist","bg":"oklch(96% 0.01 240)","l1":"oklch(94% 0.01 240)","l2":"oklch(91% 0.01 240)","ink":"oklch(25% 0.02 240)","i2":"color-mix(in oklch, oklch(25% 0.02 240), oklch(96% 0.01 240) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 240), oklch(96% 0.01 240) 32%)","ac":"oklch(50% 0.08 240)","on":"oklch(96% 0.01 240)","ln":"rgba(146, 168, 179, 0.28)"},{"id":"tavern-bloom-mist-dark","n":"黛蓝 · 深色","s":"dark","f":"tavern-bloom-mist","bg":"oklch(28% 0.02 240)","l1":"oklch(34% 0.02 240)","l2":"oklch(40% 0.02 240)","ink":"oklch(96% 0.01 240)","i2":"color-mix(in oklch, oklch(96% 0.01 240), oklch(28% 0.02 240) 25%)","i3":"color-mix(in oklch, oklch(96% 0.01 240), oklch(28% 0.02 240) 32%)","ac":"oklch(72% 0.12 240)","on":"oklch(28% 0.02 240)","ln":"rgba(146, 168, 179, 0.3)"},{"id":"tavern-bloom-lavender","n":"青莲","s":"light","f":"tavern-bloom-lavender","bg":"oklch(97% 0.012 295)","l1":"oklch(95% 0.014 295)","l2":"oklch(92.5% 0.016 295)","ink":"oklch(25% 0.02 295)","i2":"color-mix(in oklch, oklch(25% 0.02 295), oklch(97% 0.012 295) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 295), oklch(97% 0.012 295) 32%)","ac":"oklch(52% 0.11 295)","on":"oklch(97% 0.012 295)","ln":"rgba(164, 148, 190, 0.28)"},{"id":"tavern-bloom-lavender-dark","n":"青莲 · 深色","s":"dark","f":"tavern-bloom-lavender","bg":"oklch(26% 0.02 295)","l1":"oklch(32% 0.022 295)","l2":"oklch(38% 0.024 295)","ink":"oklch(96% 0.012 295)","i2":"color-mix(in oklch, oklch(96% 0.012 295), oklch(26% 0.02 295) 25%)","i3":"color-mix(in oklch, oklch(96% 0.012 295), oklch(26% 0.02 295) 32%)","ac":"oklch(75% 0.11 295)","on":"oklch(26% 0.02 295)","ln":"rgba(164, 148, 190, 0.3)"},{"id":"tavern-bloom-dawn","n":"粉霞","s":"light","f":"tavern-bloom-dawn","bg":"oklch(98% 0.006 8)","l1":"oklch(95.8% 0.009 8)","l2":"oklch(93% 0.011 8)","ink":"oklch(24% 0.013 8)","i2":"color-mix(in oklch, oklch(24% 0.013 8), oklch(98% 0.006 8) 25%)","i3":"color-mix(in oklch, oklch(24% 0.013 8), oklch(98% 0.006 8) 32%)","ac":"oklch(51% 0.15 8)","on":"oklch(98% 0.006 8)","ln":"rgba(219, 147, 151, 0.28)"},{"id":"tavern-bloom-dawn-dark","n":"粉霞 · 深色","s":"dark","f":"tavern-bloom-dawn","bg":"oklch(24% 0.012 8)","l1":"oklch(30% 0.017 8)","l2":"oklch(36% 0.021 8)","ink":"oklch(96% 0.007 8)","i2":"color-mix(in oklch, oklch(96% 0.007 8), oklch(24% 0.012 8) 25%)","i3":"color-mix(in oklch, oklch(96% 0.007 8), oklch(24% 0.012 8) 32%)","ac":"oklch(78% 0.13 8)","on":"oklch(24% 0.012 8)","ln":"rgba(219, 147, 151, 0.3)"},{"id":"tavern-bloom-tangerine","n":"橙黄","s":"light","f":"tavern-bloom-tangerine","bg":"oklch(97.8% 0.005 60)","l1":"oklch(95.8% 0.006 60)","l2":"oklch(93% 0.008 58)","ink":"oklch(24% 0.014 50)","i2":"color-mix(in oklch, oklch(24% 0.014 50), oklch(97.8% 0.005 60) 25%)","i3":"color-mix(in oklch, oklch(24% 0.014 50), oklch(97.8% 0.005 60) 32%)","ac":"oklch(55% 0.16 47)","on":"oklch(97.8% 0.005 60)","ln":"rgba(226, 128, 64, 0.28)"},{"id":"tavern-bloom-tangerine-dark","n":"橙黄 · 深色","s":"dark","f":"tavern-bloom-tangerine","bg":"oklch(24% 0.01 50)","l1":"oklch(30% 0.012 50)","l2":"oklch(36% 0.015 50)","ink":"oklch(96% 0.006 60)","i2":"color-mix(in oklch, oklch(96% 0.006 60), oklch(24% 0.01 50) 25%)","i3":"color-mix(in oklch, oklch(96% 0.006 60), oklch(24% 0.01 50) 32%)","ac":"oklch(73% 0.17 50)","on":"oklch(24% 0.01 50)","ln":"rgba(226, 128, 64, 0.3)"},{"id":"tavern-bloom-aurora","n":"落霞","s":"light","f":"tavern-bloom-aurora","bg":"oklch(98% 0.004 72)","l1":"oklch(96.2% 0.005 72)","l2":"oklch(93.4% 0.007 72)","ink":"oklch(24% 0.012 72)","i2":"color-mix(in oklch, oklch(24% 0.012 72), oklch(98% 0.004 72) 25%)","i3":"color-mix(in oklch, oklch(24% 0.012 72), oklch(98% 0.004 72) 32%)","ac":"oklch(55% 0.145 72)","on":"oklch(98% 0.004 72)","ln":"rgba(218, 158, 72, 0.28)"},{"id":"tavern-bloom-aurora-dark","n":"落霞 · 深色","s":"dark","f":"tavern-bloom-aurora","bg":"oklch(24.5% 0.008 70)","l1":"oklch(30.5% 0.01 70)","l2":"oklch(36.5% 0.012 70)","ink":"oklch(95% 0.005 72)","i2":"color-mix(in oklch, oklch(95% 0.005 72), oklch(24.5% 0.008 70) 25%)","i3":"color-mix(in oklch, oklch(95% 0.005 72), oklch(24.5% 0.008 70) 32%)","ac":"oklch(80% 0.13 72)","on":"oklch(24.5% 0.008 70)","ln":"rgba(218, 158, 72, 0.3)"},{"id":"tavern-bloom-stone","n":"赭石","s":"light","f":"tavern-bloom-stone","bg":"oklch(95.9% 0.01 25)","l1":"oklch(94.1% 0.01 33)","l2":"oklch(91% 0.01 33)","ink":"oklch(25% 0.02 29)","i2":"color-mix(in oklch, oklch(25% 0.02 29), oklch(95.9% 0.01 25) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 29), oklch(95.9% 0.01 25) 32%)","ac":"oklch(49.9% 0.06 29)","on":"oklch(95.9% 0.01 25)","ln":"rgba(180, 160, 155, 0.28)"},{"id":"tavern-bloom-stone-dark","n":"赭石 · 深色","s":"dark","f":"tavern-bloom-stone","bg":"oklch(20.1% 0.019 30)","l1":"oklch(27.9% 0.02 28)","l2":"oklch(33.9% 0.03 28)","ink":"oklch(95.9% 0.01 25)","i2":"color-mix(in oklch, oklch(95.9% 0.01 25), oklch(20.1% 0.019 30) 25%)","i3":"color-mix(in oklch, oklch(95.9% 0.01 25), oklch(20.1% 0.019 30) 32%)","ac":"oklch(75% 0.12 30)","on":"oklch(20.1% 0.019 30)","ln":"rgba(180, 160, 155, 0.3)"},{"id":"tavern-bloom-amber","n":"琥珀","s":"light","f":"tavern-bloom-amber","bg":"oklch(97.5% 0.008 74)","l1":"oklch(95.6% 0.01 82)","l2":"oklch(93% 0.014 78)","ink":"oklch(24% 0.02 74)","i2":"color-mix(in oklch, oklch(24% 0.02 74), oklch(97.5% 0.008 74) 25%)","i3":"color-mix(in oklch, oklch(24% 0.02 74), oklch(97.5% 0.008 74) 32%)","ac":"oklch(55.5% 0.12 70)","on":"oklch(97.5% 0.008 74)","ln":"rgba(159, 100, 1, 0.28)"},{"id":"tavern-bloom-amber-dark","n":"琥珀 · 深色","s":"dark","f":"tavern-bloom-amber","bg":"oklch(26% 0.018 60)","l1":"oklch(32% 0.020 60)","l2":"oklch(38% 0.022 60)","ink":"oklch(95% 0.008 70)","i2":"color-mix(in oklch, oklch(95% 0.008 70), oklch(26% 0.018 60) 25%)","i3":"color-mix(in oklch, oklch(95% 0.008 70), oklch(26% 0.018 60) 32%)","ac":"oklch(78% 0.11 70)","on":"oklch(26% 0.018 60)","ln":"rgba(159, 100, 1, 0.3)"},{"id":"tavern-bloom-mint","n":"草色","s":"light","f":"tavern-bloom-mint","bg":"oklch(97.6% 0.006 160)","l1":"oklch(95.6% 0.008 160)","l2":"oklch(92.8% 0.01 160)","ink":"oklch(24% 0.015 165)","i2":"color-mix(in oklch, oklch(24% 0.015 165), oklch(97.6% 0.006 160) 25%)","i3":"color-mix(in oklch, oklch(24% 0.015 165), oklch(97.6% 0.006 160) 32%)","ac":"oklch(51% 0.10 160)","on":"oklch(97.6% 0.006 160)","ln":"rgba(128, 196, 166, 0.28)"},{"id":"tavern-bloom-mint-dark","n":"草色 · 深色","s":"dark","f":"tavern-bloom-mint","bg":"oklch(24% 0.012 165)","l1":"oklch(30% 0.015 165)","l2":"oklch(36% 0.018 165)","ink":"oklch(96% 0.008 160)","i2":"color-mix(in oklch, oklch(96% 0.008 160), oklch(24% 0.012 165) 25%)","i3":"color-mix(in oklch, oklch(96% 0.008 160), oklch(24% 0.012 165) 32%)","ac":"oklch(82% 0.12 160)","on":"oklch(24% 0.012 165)","ln":"rgba(128, 196, 166, 0.3)"},{"id":"tavern-bloom-lapis","n":"青金","s":"light","f":"tavern-bloom-lapis","bg":"oklch(97.4% 0.006 240)","l1":"oklch(95.6% 0.008 242)","l2":"oklch(92.4% 0.013 244)","ink":"oklch(23% 0.02 249)","i2":"color-mix(in oklch, oklch(23% 0.02 249), oklch(97.4% 0.006 240) 25%)","i3":"color-mix(in oklch, oklch(23% 0.02 249), oklch(97.4% 0.006 240) 32%)","ac":"oklch(50% 0.13 258)","on":"oklch(97.4% 0.006 240)","ln":"rgba(47, 98, 172, 0.28)"},{"id":"tavern-bloom-lapis-dark","n":"青金 · 深色","s":"dark","f":"tavern-bloom-lapis","bg":"oklch(23.1% 0.019 249)","l1":"oklch(30.1% 0.022 251)","l2":"oklch(35.9% 0.025 251)","ink":"oklch(96.1% 0.008 237)","i2":"color-mix(in oklch, oklch(96.1% 0.008 237), oklch(23.1% 0.019 249) 25%)","i3":"color-mix(in oklch, oklch(96.1% 0.008 237), oklch(23.1% 0.019 249) 32%)","ac":"oklch(74% 0.10 255)","on":"oklch(23.1% 0.019 249)","ln":"rgba(47, 98, 172, 0.3)"},{"id":"tavern-bloom-silverrose","n":"银红","s":"light","f":"tavern-bloom-silverrose","bg":"oklch(97.5% 0.004 320)","l1":"oklch(95.3% 0.006 320)","l2":"oklch(92% 0.008 320)","ink":"oklch(24% 0.012 320)","i2":"color-mix(in oklch, oklch(24% 0.012 320), oklch(97.5% 0.004 320) 25%)","i3":"color-mix(in oklch, oklch(24% 0.012 320), oklch(97.5% 0.004 320) 32%)","ac":"oklch(50% 0.10 320)","on":"oklch(97.5% 0.004 320)","ln":"rgba(168, 145, 170, 0.28)"},{"id":"tavern-bloom-silverrose-dark","n":"银红 · 深色","s":"dark","f":"tavern-bloom-silverrose","bg":"oklch(23% 0.010 320)","l1":"oklch(30% 0.015 320)","l2":"oklch(36% 0.018 320)","ink":"oklch(96% 0.006 320)","i2":"color-mix(in oklch, oklch(96% 0.006 320), oklch(23% 0.010 320) 25%)","i3":"color-mix(in oklch, oklch(96% 0.006 320), oklch(23% 0.010 320) 32%)","ac":"oklch(78% 0.10 320)","on":"oklch(23% 0.010 320)","ln":"rgba(168, 145, 170, 0.3)"},{"id":"tavern-bloom-petal","n":"桃夭","s":"light","f":"tavern-bloom-petal","bg":"oklch(98% 0.01 350)","l1":"oklch(96% 0.015 350)","l2":"oklch(94% 0.015 350)","ink":"oklch(25% 0.02 354)","i2":"color-mix(in oklch, oklch(25% 0.02 354), oklch(98% 0.01 350) 25%)","i3":"color-mix(in oklch, oklch(25% 0.02 354), oklch(98% 0.01 350) 32%)","ac":"oklch(58% 0.22 350)","on":"oklch(98% 0.01 350)","ln":"rgba(232, 133, 155, 0.28)"},{"id":"tavern-bloom-petal-dark","n":"桃夭 · 深色","s":"dark","f":"tavern-bloom-petal","bg":"oklch(28% 0.02 350)","l1":"oklch(34% 0.02 350)","l2":"oklch(40% 0.02 350)","ink":"oklch(98% 0.01 350)","i2":"color-mix(in oklch, oklch(98% 0.01 350), oklch(28% 0.02 350) 25%)","i3":"color-mix(in oklch, oklch(98% 0.01 350), oklch(28% 0.02 350) 32%)","ac":"oklch(75% 0.18 350)","on":"oklch(28% 0.02 350)","ln":"rgba(232, 133, 155, 0.3)"},{"id":"paper","n":"纸感","s":"light","f":"paper","bg":"#FAF9F5","l1":"#F5F0E8","l2":"#FFFDF8","ink":"#2E2921","i2":"#6F6759","i3":"#A79D8C","ac":"#CC785C","on":"#FFF9F2","ln":"#e6dfd8"}];
+const FAM=[];THEMES.forEach(t=>{let f=FAM.find(x=>x.id==t.f);if(!f){f={id:t.f,n:t.n.replace(/ · (浅色|深色)$/,'').replace(/ · 深色$/,'').replace(/^酒馆 · /,'').replace(/ · 浅色/,''),L:null,D:null};FAM.push(f)}(t.s=='light'?f.L=t:f.D=t)});
+FAM.forEach(f=>{if(f.id=='tavern-terracotta')f.n='暖陶土'});
+/* ---- 颜色数学(oklch,与浏览器 color-mix 一致) ---- */
+const dl=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};
+function o2r(L,C,h){const a=C*Math.cos(h*Math.PI/180),b=C*Math.sin(h*Math.PI/180);const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]}
+function r2o(r,g,b){const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);const L=.2104542553*l+.793617785*m-.0040720468*s,a=1.9779984951*l-2.428592205*m+.4505937099*s,bb=.0259040371*l+.7827717662*m-.808675766*s;return[L,Math.hypot(a,bb),(Math.atan2(bb,a)*180/Math.PI+360)%360]}
+function col(s){s=s.trim();let m;if(s[0]=='#'){let h=s.slice(1);if(h.length==3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>dl(parseInt(h.substr(i,2),16)))}
+ if(m=s.match(/^oklch\(([\d.]+)%\s+([\d.]+)\s+([\d.]+)\)$/))return o2r(+m[1]/100,+m[2],+m[3]);
+ if(m=s.match(/^color-mix\(in oklch,\s*(oklch\([^)]*\)),\s*(oklch\([^)]*\))\s+([\d.]+)%\)$/)){const A=m[1].match(/[\d.]+/g).map(Number),B=m[2].match(/[\d.]+/g).map(Number),t=+m[3]/100;let dh=B[2]-A[2];if(dh>180)dh-=360;if(dh<-180)dh+=360;return o2r(A[0]/100*(1-t)+B[0]/100*t,A[1]*(1-t)+B[1]*t,A[2]+dh*t)}
+ return[.5,.5,.5]}
+const cl=v=>Math.min(1,Math.max(0,v));const lum=c=>.2126*cl(c[0])+.7152*cl(c[1])+.0722*cl(c[2]);
+const cr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mix=(a,b,t)=>{const A=r2o(...a.map(cl)),B=r2o(...b.map(cl));let dh=B[2]-A[2];if(dh>180)dh-=360;if(dh<-180)dh+=360;return o2r(A[0]*(1-t)+B[0]*t,A[1]*(1-t)+B[1]*t,A[2]+dh*t)};
+const over=(f,a,b)=>f.map((v,i)=>v*a+b[i]*(1-a));
+/* ---- 壁纸(示意图,不是真图):给出最亮/最暗处,用来算最坏情况 ---- */
+const WPS={none:{n:'无',css:'transparent',ext:[]},
+ bright:{n:'明亮照片',css:'radial-gradient(circle at 20% 15%,#fff 0,transparent 30%),radial-gradient(circle at 80% 60%,#fff7c8 0,transparent 35%),linear-gradient(160deg,#9fd2ff,#e9f6ff 50%,#ffd9a8)',ext:['#ffffff','#7fb8f2']},
+ dark:{n:'夜景照片',css:'radial-gradient(circle at 25% 30%,#ffb35c 0,transparent 16%),radial-gradient(circle at 70% 70%,#ff6b8a 0,transparent 18%),linear-gradient(160deg,#06080f,#141c35 60%,#0a0710)',ext:['#000000','#ffb35c']},
+ busy:{n:'花哨图案',css:'repeating-linear-gradient(45deg,#fff 0 14px,#111 14px 28px),#888',ext:['#ffffff','#000000']}};
+/* ---- 皮肤 -> 变量;「现在」直接用主题原值,「加基底」自动校正 ---- */
+const st={fam:'tavern-terracotta',mode:'light',wp:'bright',size:3,screen:'chat'};
 const SIZES=[['S1','320×568',320,568],['S2','360×800',360,800],['S3','375×667',375,667],['S4','390×844',390,844],['S5','430×932',430,932],['S6','768×1024',768,1024],['S7','1024×768',1024,768],['S8','1440×900',1440,900]];
-const SCREENS=[['chat','对话'],['status','酒馆状态'],['picker','选卡弹窗'],['cards','人物卡库'],['wb','世界书库'],['stage','舞台设置'],['engine','舞台引擎'],['drawer','侧栏抽屉']];
-const st={style:'base',mode:'light',size:3,screen:'chat',view:'one'};
-const $=s=>document.querySelector(s);
-/* 令牌 -> CSS */
-$('#skins').textContent=Object.entries(S).map(([k,s])=>['L','D'].map(m=>{const t=s[m];const mm=m=='L'?'light':'dark';return `[data-style=${k}][data-mode=${mm}]{--bg:${t.bg};--side:${t.side};--panel:${t.panel};--hdr:${t.bg};--surface:${t.surface};--field:${t.field};--ink:${t.ink};--ink2:${t.ink2};--line:${t.line};--line-s:${t.lines};--sel:${t.sel};--accent:${t.accent};--on-accent:${t.onaccent};--accent-t:${t.at};--soft:${t.soft};--softink:${t.softink};--q:${t.q};--um:${t.um};--um-ink:${t.umink};--send:${t.send};--on-send:${t.onsend};--font:${s.f};--font-r:${s.fr};--read:400 16px/1;--lh:${s.lh||1.85};--r:${s.r};--rb:${s.rb};--rs:${s.rs};--r-send:${s.rsend};--shadow:${s.sh};--shadow-c:${s.shc}}`}).join('')+(s.glass?`[data-style=${k}] .sb,[data-style=${k}] .rp,[data-style=${k}] .card,[data-style=${k}] .comp,[data-style=${k}] .li,[data-style=${k}] .cv,[data-style=${k}] .cand{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}[data-style=${k}] .mn{background:transparent}[data-style=${k}] .ptabs{background:transparent}`:'')).join('\n');
-function seg(el,items,key){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',String(st[key])===String(v));b.onclick=()=>{st[key]=v;render()};el.appendChild(b)})}
-const cards=[['灯','灯塔小镇 · 雨夜来信','#b4553a'],['艾','艾琳·夜莺','#2c6e8f'],['月','月见占卜屋','#7b4aa8'],['灰','灰烬佣兵团','#5d6b3a'],['诺','诺娃的工坊','#a8643a'],['墨','墨川说书人','#3a5d5d']];
-const cv=(c,i)=>`<div class="cv" ${i==0?'data-n="人物卡封面"':''}><div class="im" style="background:${c[2]}">${c[0]}</div><div class="nm">${c[1]}<small>${i%2?'故事':'剧本'} · ${3+i} 局</small></div></div>`;
-const tab=(on,ptabs)=>`<div class="ptabs" data-n="面板标签栏"><button class="ic back" aria-label="返回">‹</button>${ptabs.map(([t,x])=>`<span class="t ${t==on?'on':''}">${t}${x||''}</span>`).join('')}<span class="ic" style="margin-left:auto" aria-label="分栏">▯</span><span class="ic" aria-label="全屏">⛶</span><span class="ic" aria-label="收起右栏">▕</span></div>`;
-const TABS=[['本局设置'],['酒馆状态',' ×']];
-function panel(screen){
- const T=(n,tb)=>tab(n,tb||TABS);
- if(screen=='status')return `${T('酒馆状态')}<div class="pbody"><h2>灯塔小镇 · 雨夜来信</h2><div class="tool"><span class="lnk">打开人物卡 ↗</span><span class="lnk">打开世界书 ↗</span></div><div class="tags"><span>公开样例</span><span>日常</span><span>轻悬疑</span><span>MVU</span></div><div class="lab">● 后台结算已完成</div>
- <div class="card" data-n="剧本进度"><h4>剧本进度<span>第 2 / 3 块</span></h4><div class="prog"><i></i></div><div class="ent" style="margin-top:8px"><em>01</em>雨夜来信 · 三幕剧情大纲</div><div class="ent cur"><em>02</em><div><span class="chip">当前</span><br>地址簿里夹着一张灯塔开放日的旧照片;照片背面写着「等灯亮起来,一起回家」。</div></div><div class="ent"><em>03</em>结尾尊重玩家此前的选择,不强制感伤或团圆。</div></div>
- <div class="card" data-n="Guide 卡"><h4>Guide<span>0 条</span></h4><p>Guide 是本局持续生效的要求,会同时注入前台(正文)和后台(候选、变量结算),可用来引导剧情走向、文风和数值尺度。</p></div></div>`;
- if(screen=='cards')return `${T('人物卡库')}`.replace('</div><div','</div><div')+`<div class="pbody"><div class="tool" data-n="工具条"><div class="fld">搜索人物卡</div><button class="btn">排序</button><button class="btn">导入 ⤓</button></div><div class="covers" data-n="封面墙">${cards.map(cv).join('')}</div></div>`;
- if(screen=='wb')return `${T('世界书库',[['本局设置'],['世界书库',' ×']])}<div class="pbody"><h2>世界书库</h2><div class="tool"><div class="fld">搜索世界书或人物卡</div><button class="btn">排序</button><button class="btn">导入</button></div>
- ${[['灯塔镇设定集','24 条 · 已绑定 灯塔小镇',1,'主书'],['雨夜来信 · 剧情线索','11 条 · 已绑定 灯塔小镇',1,''],['通用道具表','38 条',0,'全局生效']].map((w,i)=>`<div class="li" ${i==0?'data-n="世界书条目行"':''}><div class="g"><b>${w[0]}</b><small>${w[1]}</small></div>${w[3]?`<span class="chip">${w[3]}</span>`:''}<span class="ic">›</span></div>`).join('')}
- <div class="card" data-n="世界书详情"><h4>灯塔镇设定集<span>整本注入位置:前</span></h4>${[['林澄','关键词:林澄, 灯塔管理员',1,'注入头部'],['旧花店','关键词:花店, 鸢尾花',1,'注入尾部'],['开放日','常驻 · 无触发词',0,'']].map(e=>`<div class="ent"><div style="flex:1"><b>${e[0]}</b> ${e[3]?`<span class="chip">${e[3]}</span>`:''}<br><em>${e[1]}</em></div><span class="sw ${e[2]?'on':''}"></span></div>`).join('')}</div></div>`;
- if(screen=='stage')return `${T('舞台设置',[['舞台设置',' ×'],['舞台引擎']])}<div class="pbody"><div><div class="lab">素材包名称</div><div class="fld" style="color:var(--ink)">灯塔镇人物与场景</div></div><div class="sub" data-n="素材包分页"><span class="on">人物</span><span>背景</span><span>声音</span><span>画风</span><span>开场设置</span></div>
- ${[['林','林澄','林澄, 小澄','通用声音 · 温和女声'],['周','周姨','周姨, 面包房老人','不配音']].map((p,i)=>`<div class="card" ${i==0?'data-n="人物行"':''}><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${i?'#a8643a':'#2c6e8f'}">${p[0]}</div><div style="flex:1"><b>${p[1]}</b><div class="lab" style="margin:0">触发词:${p[2]}</div></div><span class="ic">⋯</span></div><div class="tool" style="margin-top:10px"><div class="fld">${p[3]}</div><button class="btn">试听</button><button class="btn">添加变体</button></div></div>`).join('')}<button class="btn p">＋ 添加人物</button></div>`;
- if(screen=='engine')return `${T('舞台引擎',[['舞台设置'],['舞台引擎',' ×']])}<div class="pbody"><h2>舞台引擎</h2>
- <div class="card" data-n="模型"><h4>模型</h4>${[['剧情演出','自动选择'],['配音','浏览器朗读'],['语音识别','未启用']].map(r=>`<div class="ent" style="justify-content:space-between"><span>${r[0]}</span><span class="pill o" style="min-height:30px">${r[1]} ▾</span></div>`).join('')}</div>
- <div class="card" data-n="模组"><h4>模组<span>2 个</span></h4>${[['Spine 动画运行库',1],['模组管理',0]].map(r=>`<div class="ent" style="justify-content:space-between;align-items:center"><span>${r[0]}</span><span class="sw ${r[1]?'on':''}"></span></div>`).join('')}</div>
- <div class="card"><h4>运行库</h4><p>舞台引擎已就绪 · 版本 2.5.0</p></div><div class="card"><h4>说明</h4><p>舞台引擎控制全局的演出与配音能力;每张卡的人物、背景、声音在「舞台设置」里配置。</p></div></div>`;
- return '';
+function theme(){const f=FAM.find(x=>x.id==st.fam);return(st.mode=='dark'?f.D:f.L)||f.L||f.D}
+function fixFg(fg,bg,ink,min){if(cr(fg,bg)>=min)return[fg,0];for(let p=.05;p<=1.001;p+=.05){const m=mix(fg,ink,p);if(cr(m,bg)>=min)return[m,p]}return[ink,1]}
+function fixFill(fill,on,ink,min){if(cr(on,fill)>=min)return[fill,0];for(let p=.05;p<=1.001;p+=.05){const m=mix(fill,ink,p);if(cr(on,m)>=min)return[m,p]}return[fill,0]}
+const css=c=>`rgb(${c.map(v=>Math.round(cl(lin2s(v))*255)).join(',')})`;
+function lin2s(v){v=cl(v);return v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055}
+function calc(t,wp,fixed){
+ const P=k=>col(t[k]);const bg=P('bg'),ink=P('ink'),i2=P('i2'),i3=t.i3?P('i3'):i2,ac=P('ac'),on=P('on');
+ const W=WPS[wp].ext.map(col);const CV=wp=='none'?1:.35;
+ // 正文下方实际背景:主区半透明底盖在壁纸上,取壁纸最亮/最暗两端的最坏情况
+ const grounds=W.length?W.map(w=>over(bg,CV,w)):[bg];
+ const worst=(fg)=>Math.min(...grounds.map(g=>cr(fg,g)));
+ let plate=0,pl=null;
+ if(fixed&&W.length){for(plate=.35;plate<.97;plate+=.05){const gs=W.map(w=>over(bg,plate,w));if(Math.min(...gs.map(g=>Math.min(cr(ink,g),cr(i2,g))))>=4.5)break}pl=plate}
+ const gnd=fixed&&pl?W.map(w=>over(bg,pl,w)):grounds;
+ const gworst=fg=>Math.min(...gnd.map(g=>cr(fg,g)));
+ let accT=ac,i2f=i2,i3f=i3,accF=ac;
+ const base=W.length?(fixed?W.map(w=>over(bg,pl,w)):grounds):[bg];
+ if(fixed){const worstBg=base.reduce((a,b)=>lum(a)>lum(b)?(cr(ac,a)<cr(ac,b)?a:b):(cr(ac,a)<cr(ac,b)?a:b));
+   // 以最坏背景为准做校正
+   const pick=(fg)=>{let out=fg;for(let p=0;p<=1.001;p+=.05){const m=p?mix(fg,ink,p):fg;if(Math.min(...base.map(b=>cr(m,b)))>=4.5){out=m;break}out=m}return out};
+   accT=pick(ac);i2f=pick(i2);i3f=pick(i3);accF=fixFill(ac,on,ink,4.5)[0]}
+ const onF=on;
+ return{vars:{'--bg':css(bg),'--l1':css(P('l1')),'--l2':css(t.l2?P('l2'):P('l1')),'--ink':css(ink),'--ink2':css(i2f),'--ink3':css(i3f),'--ln':css(P('ln')),'--accT':css(accT),'--accF':css(accF),'--onF':css(onF),'--cvA':(CV*100)+'%','--sbA':(wp=='none'?100:55)+'%','--plA':Math.round((pl||0)*100)+'%'},
+  m:{i2:worst(i2),i3:worst(i3),acT:worst(ac),btn:cr(on,ac),
+     i2n:gworst(i2f),acTn:gworst(accT),btnn:cr(onF,accF)},pl}
 }
-function side(){return `<aside class="sb" data-n="左侧栏"><div class="brand" data-n="品牌区"><div class="logo">D</div><div class="grow" style="flex:1"><b>DSH Tavern</b><small>酒馆</small></div><span class="ic">▯</span></div>
- <div class="modes" data-n="模式切换"><button class="on">游玩</button><button>卡片</button></div><button class="newbtn" data-n="新开游玩按钮">＋ 选择人物卡 · 新开游玩</button>
- <div class="sec"><span>游玩历史</span><span>管理</span></div><div data-n="游玩历史列表"><div class="grp">▾ 灯塔小镇 · 雨夜来信 <span>2</span></div><div class="row on"><b>花店留下的地址</b><small>剧本 10/10 20:04</small></div><div class="row"><b>雨夜来信</b><small>故事 10/10 19:55</small></div><div class="grp">▸ 艾琳·夜莺 <span>5</span></div><div class="grp">▸ 月见占卜屋 <span>1</span></div></div>
- <div class="sbfoot"><div class="ver"><span>DSH Tavern v2.5.0</span><button>检查更新</button></div><button class="row" style="text-align:left">⚙ 设置</button></div></aside>`}
-function center(){return `<main class="mn"><header class="hd" data-n="对话标题栏"><button class="ic menu" aria-label="打开侧栏">☰</button><span class="ttl">雨夜来信<i>/ 1 个子代理 ▾</i></span><span class="ic xo">⛶</span><span class="sp"></span><button class="pill" data-n="酒馆状态按钮">⚙<span class="lb"> 酒馆状态</span></button><button class="pill o xo" aria-label="导出">⤓ 导出</button></header>
- <nav class="vt" data-n="视图标签"><button class="on">对话</button><button>轨迹</button><button>完整上下文</button><button>画廊</button></nav>
- <div class="story" data-n="正文区"><div class="um">我把信收进防水邮袋,和林澄一起去石板路尽头的旧花店看看。</div><div class="prose"><h3>第二章 · 石板路上的灯</h3><p>你把旧地址簿摊在柜台上,一页页往后翻。纸页受了潮,边角微微卷起,墨迹却还清楚。翻到<span class="q">“花”</span>字那一栏时,一张照片从夹页里滑了出来。</p><p>是灯塔开放日的合影。照片里的林澄比现在年轻几岁,站在灯塔门口;她身旁的中年女人围着帆布围裙。</p><p><span class="q">“是周姨。”</span>林澄俯身看了一眼,声音轻了下来,<span class="q">“她以前在石板路尽头开花店。每年开放日,灯塔门口的花都是她送的。”</span></p></div><div class="rcpt" data-n="变量更新回执">变量已更新 · 4 项</div></div>
- <div class="acts" data-n="回合操作条"><button>重新生成候选项</button><button>重新生成正文</button><button>更多 ▾</button></div>
- <div class="cand" data-n="候选行动卡"><b>接下来的行动</b><span>5 个</span><span style="margin-left:auto">⌄</span></div>
- <div class="comp" data-n="输入区"><div class="ph">发消息或创建任务,/ 调用指令,@ 文件或对话</div><div class="rw"><span class="ic">＋</span><span class="ic">⎘</span><span>◐ 完全权限 ▾</span><span style="margin-left:auto">灯塔样例 ▾</span><button class="send" aria-label="发送">↑</button></div></div>
- <div class="stat" data-n="轮次状态行">2 轮 2 步 · 0 tok/s</div></main>`}
-function picker(){return `<div class="modal"><div class="mbox" data-n="选卡弹窗"><div class="mh"><span>选择人物卡 · 开始游玩</span><span class="chip" style="flex:none">12</span><button class="btn">导入 ⤓</button><button class="ic" aria-label="关闭">✕</button></div><div class="mb"><div class="tool"><div class="fld">搜索人物卡</div><button class="btn">排序</button></div><div class="covers">${[...cards,...cards].map(cv).join('')}</div></div></div></div>`}
-function app(style,w,h){
- const narrow=w<1024,sc=st.screen;
- const panelS=['status','cards','wb','stage','engine'].includes(sc)||(sc=='chat'&&!narrow);
- const names=st.view=='names';
- const showPanel=panelS&&(narrow?true:true);
- const cls=['app',narrow?'nar':'wide',(narrow&&sc=='drawer')?'drawer':'',names?'names':''].join(' ');
- const rp=showPanel?`<section class="rp" data-n="右侧面板">${sc=='cards'?tab('人物卡库',[['本局设置'],['人物卡库',' ×']]):''}${sc=='cards'?'<div class="pbody"><div class="tool"><div class="fld">搜索人物卡</div><button class="btn">排序</button><button class="btn">导入 ⤓</button></div><div class="covers" data-n="封面墙">'+cards.map(cv).join('')+'</div></div>':panel(sc=='chat'?'status':sc)}</section>`:'';
- return `<div class="${cls}" data-style="${style}" data-mode="${st.mode}" data-tabs="${S[style].tabs}">${side()}${center()}${rp}${sc=='picker'?picker():''}</div>`}
-function slot(style,w,h,label){
+const $=s=>document.querySelector(s);
+function seg(el,items,key){el.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',String(st[key])===String(v));b.onclick=()=>{st[key]=v;render()};el.appendChild(b)})}
+const swatch=f=>{const t=f.L||f.D;return `<i style="background:linear-gradient(135deg,${t.bg} 0 50%,${t.ac} 50% 100%)"></i>`};
+function sheetHTML(){const t=theme();
+ return `<div class="sheetwrap"><div class="sheet"><div class="grab"></div><h4>外观</h4>
+ <div class="sg"><button class="${st.mode=='light'?'on':''}" data-mode="light">浅色</button><button class="${st.mode=='dark'?'on':''}" data-mode="dark">深色</button></div>
+ <div><h4 style="margin-bottom:8px">最近用过</h4><div class="recent"><span><b>${swatch(FAM[0])}</b>暖陶土</span><span><b>${swatch(FAM[6])}</b>${FAM[6].n}</span><span><b>${swatch(FAM[2])}</b>${FAM[2].n}</span></div></div>
+ <div><h4 style="margin-bottom:8px">配色</h4><div class="sw6">${FAM.slice(0,18).map(f=>`<button class="swc ${f.id==st.fam?'on':''}" data-fam="${f.id}" aria-label="${f.n}" title="${f.n}">${swatch(f)}</button>`).join('')}</div></div>
+ <div><h4 style="margin-bottom:8px">壁纸 <a>更多设置 ›</a></h4><div class="wps">${Object.entries(WPS).map(([k,w])=>`<div class="${k==st.wp?'on':''}" data-wp="${k}" style="background:${k=='none'?'var(--l1)':w.css};${k=='none'?'color:var(--ink2);text-shadow:none':''}">${w.n}</div>`).join('')}<div style="background:var(--l1);color:var(--ink2);text-shadow:none;place-items:center">＋</div></div></div>
+ </div></div>`}
+function settingsHTML(){
+ const all=[...FAM.map(f=>f.L||f.D),...FAM.filter(f=>f.L&&f.D).map(f=>f.D)];
+ return `<div class="set"><div class="sh"><button class="ic" aria-label="返回">‹</button>设置</div><div class="sb2"><b style="font-size:15px">皮肤</b><div class="gr">${[{id:'default',n:'跟随系统',bg:'#fff',ac:'#888'},...all.map(t=>({id:t.id,n:t.n,bg:t.bg,ac:t.ac}))].map(t=>`<div class="gc ${t.id==theme().id?'on':''}"><div><i style="background:linear-gradient(135deg,${t.bg.startsWith('oklch')||t.bg.startsWith('color')?t.bg:t.bg} 0 50%,${t.ac} 50% 100%)"></i></div><span>${t.n}</span></div>`).join('')}</div><div style="display:flex;gap:8px"><button class="pill o">导入皮肤…</button></div><div class="hint">选一套皮肤,立即生效;导入别人分享的 .css 皮肤文件后也会出现在这里。皮肤只改外观,不影响数据。</div></div></div>`}
+function app(w,h,fixed){
+ const narrow=w<1024,sc=st.screen,t=theme(),c=calc(t,st.wp,fixed);
+ const style=Object.entries(c.vars).map(([k,v])=>k+':'+v).join(';');
+ const side=`<aside class="sb"><div class="brand"><div class="logo">D</div><div style="flex:1"><b>DSH Tavern</b><small>酒馆</small></div><span class="ic">▯</span></div><div class="modes"><button class="on">游玩</button><button>卡片</button></div><button class="newbtn">＋ 选择人物卡 · 新开游玩</button><div class="sec"><span>游玩历史</span><span>管理</span></div><div><div class="grp">▾ 灯塔小镇 · 雨夜来信 <span>2</span></div><div class="row on"><b>花店留下的地址</b><small>剧本 10/10 20:04</small></div><div class="row"><b>雨夜来信</b><small>故事 10/10 19:55</small></div><div class="grp">▸ 艾琳·夜莺 <span>5</span></div></div><div class="sbfoot"><div class="ver"><span>DSH Tavern v2.5.0</span><button>检查更新</button></div><button class="row" style="text-align:left">⚙ 设置</button></div></aside>`;
+ const prose=`<div class="prose"><h3>第二章 · 石板路上的灯</h3><p>你把旧地址簿摊在柜台上,一页页往后翻。纸页受了潮,边角微微卷起,墨迹却还清楚。翻到<span class="q">“花”</span>字那一栏时,一张照片从夹页里滑了出来。</p><p><span class="q">“是周姨。”</span>林澄俯身看了一眼,声音轻了下来,<span class="q">“她以前在石板路尽头开花店。每年开放日,灯塔门口的花都是她送的。”</span></p><div class="rcpt">变量已更新 · 4 项</div></div>`;
+ const center=`<main class="mn"><header class="hd"><button class="ic menu" aria-label="打开侧栏">☰</button><span class="ttl">雨夜来信<i>/ 1 个子代理 ▾</i></span><span class="sp"></span>${fixed?'<button class="ic" aria-label="换肤" data-open="skin">🎨</button>':''}<button class="pill" data-open="status">⚙<span class="lb"> 酒馆状态</span></button><button class="pill o xo">⤓ 导出</button></header>
+ <nav class="vt"><button class="on">对话</button><button>轨迹</button><button>完整上下文</button><button>画廊</button></nav>
+ <div class="story"><div class="um">我把信收进防水邮袋,和林澄一起去石板路尽头的旧花店看看。</div>${fixed?`<div class="plate">${prose}</div>`:prose}</div>
+ <div class="acts"><button>重新生成候选项</button><button>重新生成正文</button><button>更多 ▾</button></div>
+ <div class="cand"><b>接下来的行动</b><span>5 个</span><span style="margin-left:auto">⌄</span></div>
+ <div class="comp"><div class="ph">发消息或创建任务,/ 调用指令,@ 文件或对话</div><div class="rw"><span class="ic">＋</span><span>◐ 完全权限 ▾</span><span style="margin-left:auto">灯塔样例 ▾</span><button class="send" aria-label="发送">↑</button></div></div>
+ <div class="stat">2 轮 2 步 · 0 tok/s</div></main>`;
+ const statusP=`<section class="rp"><div class="ptabs"><button class="ic back" data-open="chat" aria-label="返回">‹</button><span class="t">本局设置</span><span class="t on">酒馆状态 ×</span><span class="ic" style="margin-left:auto">⛶</span></div><div class="pbody"><h2>灯塔小镇 · 雨夜来信</h2><div style="display:flex;gap:12px"><span class="lnk">打开人物卡 ↗</span><span class="lnk">打开世界书 ↗</span></div><div class="tags"><span>公开样例</span><span>日常</span><span>轻悬疑</span></div><div class="card"><h4>剧本进度<span>第 2 / 3 块</span></h4><div class="prog"><i></i></div><div class="ent" style="margin-top:8px"><em>01</em>雨夜来信 · 三幕剧情大纲</div><div class="ent cur"><em>02</em><div><span class="chip">当前</span><br>地址簿里夹着一张灯塔开放日的旧照片。</div></div></div><div class="card"><h4>Guide<span>0 条</span></h4><p>Guide 是本局持续生效的要求,会同时注入前台和后台,可用来引导剧情走向、文风和数值尺度。</p></div></div></section>`;
+ const showStatus=sc=='status'||(sc!='skin'&&!narrow&&sc=='chat');
+ let over='';if(sc=='skin')over=fixed?sheetHTML():settingsHTML();
+ const cls=['app',narrow?'nar':'wide',fixed?'new':'cur'].join(' ');
+ return `<div class="${cls}" style="${style}"><div class="wp" style="background:${WPS[st.wp].css}"></div>${side}${center}${showStatus?statusP:''}${over}</div>`}
+function slot(w,h,fixed){
  const el=document.createElement('div');const avail=document.documentElement.clientWidth-20;const sc=Math.min(1,avail/w);
- el.innerHTML=(label?`<p class="cap">${label}</p>`:'')+`<div class="slotwrap" style="width:${w*sc}px;height:${h*sc}px"><div class="slot" style="width:${w}px;height:${h}px;transform:scale(${sc})">${app(style,w,h)}</div></div>`;return el}
+ el.innerHTML=`<p class="cap">${fixed?'加基底 + 可读性保护':'现在'}<em class="${fixed?'b':'a'}">${fixed?'改后':'现状'}</em></p><div class="slotwrap" style="width:${w*sc}px;height:${h*sc}px"><div class="slot" style="width:${w}px;height:${h}px;transform:scale(${sc})">${app(w,h,fixed)}</div></div>`;
+ el.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;render()});
+ el.querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>{st.fam=b.dataset.fam;render()});
+ el.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{st.wp=b.dataset.wp;render()});
+ el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{st.screen=b.dataset.open;render()});
+ return el}
+function chip(label,v,okAt,fmt){const ok=v>=okAt;return `<span class="m ${ok?'ok':'no'}">${label} ${v.toFixed(1)}${ok?' ✓':' ✕'}</span>`}
 function render(){
- seg($('#cStyle'),Object.entries(S).map(([k,v])=>[k,v.n]),'style');
+ const f=FAM.find(x=>x.id==st.fam);if(st.mode=='dark'&&!f.D)st.mode='light';if(st.mode=='light'&&!f.L)st.mode='dark';
+ const dots=$('#cSkin');dots.innerHTML='';FAM.forEach(x=>{const b=document.createElement('button');b.title=x.n;b.setAttribute('aria-label',x.n);b.setAttribute('aria-pressed',String(x.id==st.fam));b.innerHTML=swatch(x);b.onclick=()=>{st.fam=x.id;render()};dots.appendChild(b)});
  seg($('#cMode'),[['light','浅色'],['dark','深色']],'mode');
+ seg($('#cWp'),Object.entries(WPS).map(([k,v])=>[k,v.n]),'wp');
  seg($('#cSize'),SIZES.map((s,i)=>[i,s[0]+' '+s[1]]),'size');
- seg($('#cScreen'),SCREENS,'screen');
- seg($('#cView'),[['one','单个风格'],['all','五种并排'],['names','标注名称']],'view');
- const [,,w,h]=SIZES[st.size];const stage=$('#stage');stage.innerHTML='';
- if(st.view=='all'){$('#desc').innerHTML='<h2>现状 + 四种风格(同一屏、同一结构)</h2>第一个是现状基准,后四个只换皮。屏幕、明暗、页面都在上面切换。';Object.entries(S).forEach(([k,v])=>stage.appendChild(slot(k,w,h,v.n)))}
- else{$('#desc').innerHTML=`<h2>${S[st.style].n}</h2>${S[st.style].d}`;stage.appendChild(slot(st.style,w,h,''))}
+ seg($('#cScreen'),[['chat','对话'],['status','酒馆状态'],['skin','换肤']],'screen');
+ const t=theme(),a=calc(t,st.wp,false),b=calc(t,st.wp,true);
+ $('#rep').innerHTML=`<span class="k">「${f.n}」${st.mode=='dark'?'深色':'浅色'} · 壁纸「${WPS[st.wp].n}」最坏处的对比度(≥4.5 才算读得清)　现在:</span>${chip('次要文字',a.m.i2,4.5)}${chip('强调字',a.m.acT,4.5)}${chip('按钮字',a.m.btn,4.5)}<span class="k">改后:</span>${chip('次要文字',b.m.i2n,4.5)}${chip('强调字',b.m.acTn,4.5)}${chip('按钮字',b.m.btnn,4.5)}`;
+ const[,,w,h]=SIZES[st.size];const stg=$('#stage');stg.innerHTML='';stg.appendChild(slot(w,h,false));stg.appendChild(slot(w,h,true));
 }
 addEventListener('resize',render);
 render();
