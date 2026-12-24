@@ -33,6 +33,7 @@ import { cardVariableUpdateChecks } from './card-variable-update.mjs'
 import { cardUpdateChecks } from './card-update.mjs'
 import { sidebarUpgrade } from './sidebar-upgrade.mjs'
 import { pinPanelChecks } from './pin-panel.mjs'
+import { uiShots } from './ui-shots.mjs'
 import { popupSwitchChecks, popupReturnChecks } from './popup-switch.mjs'
 import { mobileSidebarChecks } from './mobile-sidebar.mjs'
 import { presetHubChecks } from './preset-hub.mjs'
@@ -1309,6 +1310,8 @@ try {
     await mobileSidebarChecks({page,step,output,report})
   } else if (process.argv.includes('--preset-hub')) {
     await presetHubChecks({page,step,output,report})
+  } else if (process.argv.includes('--ui-shots')) {
+    await uiShots({page,step,output})
   } else if (popupScenario) {
     await popupSwitchChecks({page,step,output,report})
     await popupReturnChecks({page,step,output})
