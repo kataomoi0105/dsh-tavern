@@ -6,11 +6,13 @@ import {Script} from 'node:vm'
 import {createChatJournalStore} from '../../tavern-plugin/lib/domain/chat-journal-store.js'
 
 const fencedDocument='<html>\n\n<body><noscript><p>fallback</p></noscript><div id="e2e-display-fenced" style="height:120px;background:#def">正文美化加载中</div>\n<script>\nwindow.displayReady=false;\n\n    (()=>{document.getElementById("e2e-display-fenced").textContent="正文美化正常";window.displayReady=true})();\n</script></body></html>'
+const lateRaiser=`window.__lateRaise=()=>{const host=window.parent.document;const node=host.createElement('div');node.id='e2e-late-popup';node.textContent='late';node.style.cssText='position:fixed;left:20px;top:120px;width:200px;height:80px;background:#0cf;color:#000;pointer-events:none;z-index:2147483000';host.body.appendChild(node)};`
 const rawDocument='<html>\n\n<body><% setMessageVar("displayProbeCount",(getMessageVar("displayProbeCount") || 0)+1) %><div id="e2e-display-raw" data-value="<%- 3 %>" style="height:100px;background:#fed">EJS 加载中</div>\n<script>\nwindow.displayReady=false;\n\n    (()=>{document.getElementById("e2e-display-raw").textContent="EJS 正常："+document.getElementById("e2e-display-raw").dataset.value;window.displayReady=true})();\n</script></body></html>'
-export function displayRegressionRules() {
+export function displayRegressionRules(options={}) {
+  const fenced=options.lateRaiser?fencedDocument.replace('window.displayReady=false;','window.displayReady=false;'+lateRaiser):fencedDocument
   return [
     {id:'e2e-raw-display',scriptName:'裸 HTML EJS',findRegex:'/(你获得了十枚金币。)/g',replaceString:'$1\n'+rawDocument,placement:[2],markdownOnly:true,disabled:false},
-    {id:'e2e-fenced-display',scriptName:'正文美化',findRegex:'/(你获得了十枚金币。)/g',replaceString:'<scene_time>\n朝\n</scene_time>\n```\n'+fencedDocument+'\n```\n$1',placement:[2],markdownOnly:true,disabled:false}
+    {id:'e2e-fenced-display',scriptName:'正文美化',findRegex:'/(你获得了十枚金币。)/g',replaceString:'<scene_time>\n朝\n</scene_time>\n```\n'+fenced+'\n```\n$1',placement:[2],markdownOnly:true,disabled:false}
   ]
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
