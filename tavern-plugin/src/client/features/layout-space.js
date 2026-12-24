@@ -3,7 +3,7 @@
 //   窄屏下由 tavern.css 把它改成靠底的抽屉，这里给它补一条顶部把手：手指拖到哪里就跟到哪里，
 //   松手吸附到三档高度之一；拖到最低会收起；双击把手回到默认高度。
 // - 高度按屏幕比例记在本设备 localStorage，下次打开沿用。
-// - 把手是面板自己的 ::before，不往宿主的界面树里插节点。
+// - 把手是面板自己的 ::before，不往宿主的界面树里插节点；键盘用 Alt+↑/↓ 换档（焦点在抽屉里时）。
 // - 桌面宽度不受影响（宿主自己的拖宽、分栏、全屏照旧）。
 const TAVERN_SHEET_STORAGE_KEY = "dsh-tavern:sheet-height";
 const TAVERN_SHEET_SNAPS = Object.freeze([0.34, 0.6, 0.92]);
@@ -88,12 +88,27 @@ function installTavernSheet(ctx) {
 	function onPointerCancel(event) { finish(event, true); }
 	function onDoubleClick(event) { if (handleTarget(event)) settle(TAVERN_SHEET_DEFAULT); }
 
+	// 键盘：焦点在抽屉里时，Alt+↑ 升一档，Alt+↓ 降一档，已在最低档再按 Alt+↓ 收起。
+	function onKeyDown(event) {
+		if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+		const target = event.target;
+		if (!target || target.nodeType !== 1 || typeof target.closest !== "function" || !target.closest('[data-sidebar-right-panel="fullscreen"]')) return;
+		if (!window.matchMedia("(max-width: 767px)").matches) return;
+		event.preventDefault();
+		const index = TAVERN_SHEET_SNAPS.indexOf(ratio);
+		if (event.key === "ArrowUp") settle(TAVERN_SHEET_SNAPS[Math.min(TAVERN_SHEET_SNAPS.length - 1, index + 1)]);
+		else if (index <= 0) closePanel();
+		else settle(TAVERN_SHEET_SNAPS[index - 1]);
+	}
+
+	document.addEventListener("keydown", onKeyDown, true);
 	document.addEventListener("pointerdown", onPointerDown, true);
 	document.addEventListener("pointermove", onPointerMove, true);
 	document.addEventListener("pointerup", onPointerUp, true);
 	document.addEventListener("pointercancel", onPointerCancel, true);
 	document.addEventListener("dblclick", onDoubleClick, true);
 	return function () {
+		document.removeEventListener("keydown", onKeyDown, true);
 		document.removeEventListener("pointerdown", onPointerDown, true);
 		document.removeEventListener("pointermove", onPointerMove, true);
 		document.removeEventListener("pointerup", onPointerUp, true);
@@ -121,7 +136,7 @@ function resetTavernLayout() {
 
 function TavernLayoutSettings() {
 	const h = React.createElement;
-	return h("div", { className: "dsh-tavern-header-foot" },
+	return h("section", { className: "dsh-tavern-settings-group", style: { display: "grid", gap: "6px", padding: "12px 14px" } },
 		h("strong", { className: "dsh-tavern-settings-title" }, (globalThis.__dshTavernT?.("layoutSpace.d06acd4b") ?? "面板布局")),
 		h("p", { className: "dsh-tavern-settings-desc" }, (globalThis.__dshTavernT?.("layoutSpace.7c531095") ?? "右侧面板的标签位置、分栏，以及手机上面板的高度，都可以一键恢复成初始样子。会刷新页面。")),
 		h("button", { type: "button", className: "dsh-tavern-btn", onClick: resetTavernLayout }, (globalThis.__dshTavernT?.("layoutSpace.e003f209") ?? "恢复默认布局")));
