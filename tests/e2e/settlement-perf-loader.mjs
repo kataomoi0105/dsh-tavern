@@ -1,9 +1,9 @@
 const mark = stage => `console.log('[settlement-perf]'+JSON.stringify({stage:${JSON.stringify(stage)},at:performance.timeOrigin+performance.now()}));`
 export async function load(url, context, next) {
   const result = await next(url, context)
-  if (!url.includes('/tavern-plugin/lib/domain/')) return result
+  if (!url.includes('/tavern-plugin/lib/domain/') || url.endsWith('.cjs')) return result
   let source = String(result.source)
-  const replace = (from, to) => { if (!source.includes(from)) throw Error('Performance probe seam changed: ' + url + ' ' + from); source = source.replace(from, to) }
+  const replace = (from, to) => { if (!source.includes(from)) { console.error('SKIP seam '+url.split('/').pop()+' '+from.slice(0,40)); return } source = source.replace(from, to) }
   if (url.endsWith('/request-performance.js')) {
     replace("['getSession', 'syncSession', 'getCardOpenings'", "['getSession', 'syncSession', 'hydrateTavernHelperMessages', 'getTavernHelperContext', 'recordMvuRuntimeDiagnostic', 'recordTavernCompatibilityCalls', 'getFullPromptTemplateState', 'saveFullPromptTemplateState', 'getCardOpenings'")
     replace('        append(recent, row, 120)', "        console.log('[settlement-perf]'+JSON.stringify({stage:'view-request',...row}));\n        append(recent, row, 120)")

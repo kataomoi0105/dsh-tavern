@@ -378,6 +378,7 @@ try {
         if (button.getAttribute('aria-expanded') === 'false') button.click()
       })
       const openSessionStarted=Date.now()
+      { const rows=page.locator('.dsh-tavern-side-row-name'); if(!await rows.first().isVisible({timeout:20000}).catch(()=>false)) await page.locator('.dsh-tavern-history-group-toggle').filter({hasText:report.card||'E2E 奖励验收'}).first().click() }
       await page.locator('.dsh-tavern-side-row-name').first().click()
       await openStatus()
       return {bootMs,openStarted,openSessionStarted}
