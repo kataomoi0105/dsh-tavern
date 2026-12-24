@@ -27,8 +27,8 @@
     return st.stage = {
       view: 'page', cfgTab: 'text', afterTab: 'switch', fold: {}, step: 0, auto: false,
       card: (ctx.data.cards && ctx.data.cards[0] && ctx.data.cards[0].name) || '示例人物卡',
-      sw: { dialogue: { g: true, c: null }, voice: { g: false, c: 'on' }, stage: { g: false, c: 'on' }, auto: { g: true, c: null } },
-      narrator: { g: false, c: null }, mods: { phone: { g: true, c: null } },
+      sw: { dialogue: { g: true, c: null }, voice: { g: true, c: null }, stage: { g: false, c: 'on' }, auto: { g: false, c: null } },
+      narrator: { g: false, c: null }, mods: { phone: { g: false, c: null } },
       theme: 'classic', cardSkin: '', textScale: 100, textSpeed: 30, autoSpeed: 1.3, autoWait: 1.5, skipTitle: false, font: 'follow', subFont: 'follow',
       vol: { master: 80, bgm: 60, sfx: 70, ambience: 50, voice: 90, ui: 40 }, mute: {}, autoMix: true,
       quality: 'auto', fps: 'screen', reduceMotion: false, photo: true, topbar: 'follow', tbAuto: true,
@@ -50,7 +50,7 @@
 .stg-pv{position:relative;border:1px solid var(--fork-line,rgba(0,0,0,.14));border-radius:10px;overflow:hidden;background:#222;color:#fff;font-size:13px;isolation:isolate}
 .stg-pv-bar{position:absolute;top:0;left:0;right:0;display:flex;gap:4px;padding:6px;z-index:3;transition:opacity .2s}
 .stg-pv-bar button{min-height:28px;border:0;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;padding:0 8px;font-size:12px;cursor:pointer}
-.stg-root .ap-switch-main{display:flex!important;align-items:center;gap:8px;grid-template-columns:none!important}.stg-root .ap-switch-main>.ap-switch-name{order:0}.stg-root .ap-switch-main>.ap-kind-jump{order:1}.stg-root .ap-switch-main>:last-child:not(.ap-switch-name):not(.ap-kind-jump){order:3;margin-left:auto}.stg-root .ap-switch-main>span[style*=relative]{order:3;margin-left:auto}.stg-pv{max-width:760px}.stg-pv-bar .sp{flex:1}@media(max-width:560px){.stg-pv-bar .lbl{display:none}}
+.stg-root .ap-switch-main{flex-direction:row!important;display:flex!important;align-items:center;gap:8px;grid-template-columns:none!important}.stg-root .ap-switch-main>.ap-switch-name{order:0}.stg-root .ap-switch-main>.ap-kind-jump{order:1}.stg-root .ap-switch-main>:last-child:not(.ap-switch-name):not(.ap-kind-jump){order:3;margin-left:auto}.stg-root .ap-switch-main>span[style*=relative]{order:3;margin-left:auto}.stg-pv{max-width:760px}.stg-pv-bar .sp{flex:1}@media(max-width:560px){.stg-pv-bar .lbl{display:none}}
 .ap-switch-main>.fork-mod-switch,.ap-switch-main>span:last-child:not(.ap-switch-name){margin-left:auto}.ap-switch-main>span[style*=relative]{margin-left:auto}
 .stg-pv-stage{position:relative;aspect-ratio:16/9;background:linear-gradient(180deg,#f6c28b,#d9798a 55%,#4a3b5c);overflow:hidden}
 .stg-pv[data-q=saver] .stg-pv-stage{background:linear-gradient(180deg,#e6b98a,#9a6a80)}
@@ -109,6 +109,18 @@
 .stg-chips{display:flex;flex-wrap:wrap;gap:6px}
 .stg-chip{min-height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--fork-line,rgba(0,0,0,.2));background:none;color:inherit;cursor:pointer}
 .stg-chip[aria-checked=true]{background:var(--fork-accent,#c06c52);border-color:transparent;color:#fff}
+.stg-op-thumb{width:46px;height:28px;border-radius:3px;background:radial-gradient(circle at 50% 30%,#3a2a5c,#120d24 80%);margin:6px 0}
+.ap-section:not([data-folded]) .stg-op-thumb{display:none}
+.stg-op-big{width:240px;max-width:100%;aspect-ratio:16/9;border-radius:3px;background:radial-gradient(circle at 50% 30%,#3a2a5c,#120d24 80%)}
+.stg-op-sub{font-size:12px;opacity:.7;margin-top:6px}.stg-op{grid-template-columns:70px 1fr}
+.stg-wz-tabs{display:flex;border-bottom:1px solid rgba(128,128,128,.3);margin-bottom:10px}.stg-wz-tabs button{border:0;background:none;color:inherit;padding:8px 10px;border-bottom:2px solid transparent;cursor:pointer}.stg-wz-tabs button[aria-selected=true]{color:#c06c52;border-color:#c06c52;font-weight:600}
+.stg-wz-bar{display:flex;gap:8px;margin-bottom:8px}.stg-wz-bar input{flex:1;min-height:32px}.stg-wz-pk{border:0;background:none;color:inherit}
+.stg-wz-sub{color:#c06c52;border-bottom:1px solid rgba(128,128,128,.3);padding:6px 0;font-weight:600}
+.stg-wz-row{display:flex;align-items:center;gap:8px;min-height:40px}.stg-wz-cards{display:flex;gap:14px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.3);margin-bottom:10px}.stg-wz-card{display:flex;align-items:center;gap:6px;font-size:13px}.stg-wz-card i{width:24px;height:24px;border-radius:6px}.stg-wz-card small{opacity:.7;margin-left:8px}
+.stg-wz-add{width:54px;height:54px;border:1px dashed rgba(128,128,128,.5);border-radius:8px;background:none;color:inherit;font-size:20px}
+.stg-wz-nav{display:flex;margin-top:12px;padding-top:10px;border-top:1px solid rgba(128,128,128,.3)}.stg-wz-next{background:#c9775c!important;color:#fff!important;border-color:transparent!important}
+.stg-pk-empty{text-align:center;padding:36px 0;opacity:.8}
+.ap-switch-main .fork-mod-switch[data-w=本卡开启]{color:#18a058}.ap-switch-main .fork-mod-switch[data-w=全局开启]{color:#3b6fd4}.ap-switch-main .fork-mod-switch[data-w=全局关闭],.ap-switch-main .fork-mod-switch[data-w=本卡关闭]{opacity:.65}
 .stg-thumb{display:inline-block;width:46px;height:28px;border-radius:5px;vertical-align:middle;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
 `);
 
@@ -133,7 +145,7 @@
   function select(opts, val, on, label) { return h('select', '', { 'aria-label': label, onchange: (e) => on(e.target.value) }, opts.map(([v, t]) => h('option', '', { value: v, selected: v === val || null }, t))); }
   function tagBtn(x, name, on, disabled) {
     const w = h('span', '', { style: { position: 'relative', display: 'inline-block' } });
-    const b = h('button', 'fork-mod-switch', { type: 'button', 'aria-haspopup': 'menu', 'aria-label': name + '：' + word(x) + '，更改', 'data-on': eff(x) || null, disabled: disabled || null, onclick: (e) => { e.stopPropagation(); if (w.querySelector('.stg-menu')) return closeMenus(); closeMenus(); const m = h('div', 'stg-menu', { role: 'menu', style: { right: 0, top: '100%' } }, [['全局开启', 'g', true], ['全局关闭', 'g', false], ['本卡开启', 'c', 'on'], ['本卡关闭', 'c', 'off']].map(([t, sc, v]) => h('button', '', { type: 'button', role: 'menuitemradio', 'aria-checked': String(word(x) === t), onclick: (ev) => { ev.stopPropagation(); if (sc === 'g') { x.g = v; x.c = null; } else x.c = v; closeMenus(); on(); } }, (word(x) === t ? '✓ ' : '　'), t))); w.append(m); setTimeout(() => document.addEventListener('click', closeMenus, { once: true }), 0); } }, h('span', '', null, word(x)), '⌄');
+    const b = h('button', 'fork-mod-switch', { type: 'button', 'aria-haspopup': 'menu', 'aria-label': name + '：' + word(x) + '，更改', 'data-on': eff(x) || null, 'data-w': word(x), disabled: disabled || null, onclick: (e) => { e.stopPropagation(); if (w.querySelector('.stg-menu')) return closeMenus(); closeMenus(); const m = h('div', 'stg-menu', { role: 'menu', style: { right: 0, top: '100%' } }, [['全局开启', 'g', true], ['全局关闭', 'g', false], ['本卡开启', 'c', 'on'], ['本卡关闭', 'c', 'off']].map(([t, sc, v]) => h('button', '', { type: 'button', role: 'menuitemradio', 'aria-checked': String(word(x) === t), onclick: (ev) => { ev.stopPropagation(); if (sc === 'g') { x.g = v; x.c = null; } else x.c = v; closeMenus(); on(); } }, (word(x) === t ? '✓ ' : '　'), t))); w.append(m); setTimeout(() => document.addEventListener('click', closeMenus, { once: true }), 0); } }, h('span', '', null, word(x)), '⌄');
     w.append(b); return w;
   }
   function closeMenus() { document.querySelectorAll('.stg-menu').forEach((m) => m.remove()); }
@@ -236,6 +248,50 @@
     wrap.append(tabsEl, body); draw(); wrap.redraw = draw; return wrap;
   }
 
+  function openingEditor(ctx, S, o) {
+    const f = h('div', 'stg-f stg-op');
+    f.append(h('label', '', null, '编辑开场白', help('选择要编辑的开场白，不会切换聊天正在使用的开场白。', '编辑开场白')), h('div', '', null, select([['0', '开场白']].concat(S.openings.slice(1).map((x, i) => [String(i + 1), x.name])), '0', () => {}, '编辑开场白'), h('div', 'stg-op-sub', '欢迎领取奖励。')),
+      h('label', '', null, '开场背景'), h('div', '', null, h('div', 'stg-op-big'), h('small', '', null, '无')),
+      h('label', '', null, '时段'), seg([['自动', '自动'], ['白天', '白天'], ['黄昏', '黄昏'], ['夜晚', '夜晚']], '自动', (v) => { o.time = v; }, '时段'),
+      h('label', '', null, 'CG'), select([['无', '无'], ['CG 1', 'CG 1']], '无', () => {}, 'CG'),
+      h('label', '', null, '出场人物'), h('span', '', null, ''),
+      h('label', '', null, 'BGM'), select([['无', '无'], ['日常', '日常']], '无', () => {}, 'BGM'));
+    return f;
+  }
+  function wizard(ctx, S) {
+    S.wiz = S.wiz || { step: 0, pk: {} }; S.wiz.step = 0;
+    ctx.modal({ title: '设置向导', size: 'md', body: (el) => {
+      const W = S.wiz, steps = ['挑选素材', '自定义角色', '开场画面'];
+      el.append(h('div', 'stg-wz-tabs', null, steps.map((t, i) => h('button', '', { type: 'button', 'aria-selected': String(W.step === i), onclick: () => { W.step = i; ctx.rerender(); } }, (i + 1) + ' ' + t))));
+      if (W.step === 0) {
+        el.append(h('div', 'stg-wz-bar', null, h('button', 'stg-wz-pk', { type: 'button', onclick: () => ctx.toast('全部素材包') }, '全部素材包 ⌄'), h('input', 'ap-search', { type: 'search', placeholder: '搜索名称或触发词', 'aria-label': '搜索名称或触发词' })),
+          h('div', 'stg-wz-sub', '人物'),
+          h('label', 'stg-wz-row', null, h('input', '', { type: 'checkbox' }), '系统设置（请勿删除）', h('span', '', { style: { marginLeft: 'auto' } }, '›')),
+          h('div', 'stg-wz-cards', null, [['默认人物', '#e8c8e8'], ['默认旁白', '#bfe6d8']].map(([n, c]) => h('label', 'stg-wz-card', null, h('input', '', { type: 'checkbox' }), h('i', '', { style: { background: c } }), n, h('small', '', null, '未出图')))));
+      } else if (W.step === 1) {
+        el.append(mkSection(S, '本卡人物', [h('button', 'ap-icon-button stg-wz-add', { type: 'button', 'aria-label': '添加人物', onclick: () => ctx.stub('新建本卡人物') }, '+')], { key: 'wz本卡人物', help: '只属于这张卡的人物。' }));
+      } else {
+        el.append(h('h3', '', { style: { margin: '0 0 8px', fontSize: '15px' } }, '开场设置'), openingEditor(ctx, S, S.openings[0]));
+      }
+      const nav = h('div', 'stg-wz-nav'); if (W.step > 0) nav.append(btn('上一步', () => { W.step--; ctx.rerender(); }));
+      nav.append(h('span', '', { style: { flex: 1 } }), btn(W.step === 2 ? '完成' : '下一步', () => { if (W.step === 2) { S.dirty = true; const m = ctx._modals[ctx._modals.length - 1]; m && m.close(); ctx.rerender(); } else { W.step++; ctx.rerender(); } }, 'ap-primary primary stg-wz-next'));
+      el.append(nav);
+    } });
+  }
+  function packManage(ctx, S) {
+    ctx.modal({ title: '素材包管理', size: 'md', body: (el) => {
+      el.append(h('div', 'stg-wz-bar', null, h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包' })), h('div', 'stg-pk-empty', null, h('div', '', { style: { fontSize: '22px' } }, '📥'), '这张卡还没有使用素材包'),
+        h('div', '', { style: { display: 'flex', gap: '8px' } }, btn('去舞台素材安装或新建', () => ctx.stub('打开 素材库 › 素材包')), btn('导入卡 ZIP', () => ctx.stub('导入卡 ZIP（文件选择）'))));
+    } });
+  }
+  function exportSheet(ctx, S) {
+    const st = S._exp = S._exp || { fmt: 'dsh', zip: true };
+    ctx.modal({ title: '导出人物卡', size: 'sm', body: (el) => {
+      el.append(h('div', 'stg-f', null, h('label', '', null, '格式'), seg([['dsh', 'DSH'], ['json', 'JSON'], ['png', 'PNG']], st.fmt, (v) => { st.fmt = v; }, '格式'), h('label', '', null, '压缩素材'), sw(st.zip, (v) => { st.zip = v; }, '压缩素材')),
+        h('p', 'stg-cfg-lead', '导出时连同本卡素材包和模组一起打包。'), h('div', '', { style: { display: 'flex', gap: '8px', justifyContent: 'flex-end' } }, btn('取消', () => ctx._modals[ctx._modals.length - 1].close()), btn('导出', () => { ctx.toast('已导出（demo 不生成文件）'); ctx._modals[ctx._modals.length - 1].close(); }, 'ap-primary primary')));
+    } });
+  }
+
   // ---------- 舞台设置 pages ----------
   function renderBubbles(root, ctx) {
     window.__stgCtx = ctx; const S = init(ctx); root.textContent = ''; closeMenus();
@@ -250,10 +306,13 @@
     if (S.view === 'opening') return ui.append(openingPage(ctx, S, back));
     if (S.view.startsWith('mod:')) return ui.append(modPage(ctx, S, S.view.slice(4), back));
     if (after) return afterPage(ctx, S, ui);
+    if (S.enabled === undefined) S.enabled = false;
+    if (!S.enabled) { return ui.append(h('div', 'ap-stage-first', { style: { padding: '24px 0' } }, h('h3', '', { style: { margin: '0 0 12px', fontSize: '16px', fontWeight: 600 } }, '这张卡还没有舞台设置'), h('div', '', { style: { display: 'flex', alignItems: 'center', gap: '8px' } }, h('button', 'ap-manage dsh-tavern-btn ap-primary primary', { type: 'button', style: { minHeight: '40px', padding: '0 20px' }, onclick: () => { S.enabled = true; S.sw.dialogue.c = 'on'; S.dirty = true; re(); wizard(ctx, S); } }, '💬 启用舞台（对话气泡）'), help('启用后这张卡会写入舞台设置，对话气泡随之开启。', '启用舞台')))); }
+    if (!S.foldInit) { S.foldInit = 1; S.fold['开场设置'] = true; S.fold['提示词'] = true; }
     const page = h('div', 'ap-card ap-stage-page');
     ui.append(page);
     // 基础设置
-    const status = h('span', 'ap-save-state', { role: 'status', 'data-state': 'idle' }, S.dirty ? '已保存' : '');
+    const status = h('span', 'ap-save-state', { role: 'status', 'data-state': 'idle' }, '已保存');
     const open = (v) => () => { S.view = v; re(); };
     const switchRow = (key, label, icon, status2, onOpen, blockedText) => h('div', 'ap-switch-row has-tag' + (onOpen ? ' is-openable' : ''), { 'data-disabled': blockedText || null, onclick: onOpen ? (e) => { if (!e.target.closest('button,input,a')) onOpen(); } : null }, h('div', 'ap-switch-main', h('span', 'ap-switch-name', h('span', 'ap-glyph', null, icon), h('span', '', null, label), blockedText ? help(blockedText, label) : null), status2 || null, tagBtn(S.sw[key], label, () => { S.dirty = true; re(); }, !!blockedText)));
     const jump = (t, on) => h('button', 'ap-kind-jump', { type: 'button', 'aria-label': t, title: t, onclick: (e) => { e.stopPropagation(); on(); } }, '›');
@@ -263,12 +322,10 @@
       switchRow('voice', '配音', '🔊', jump('配音设置', open('voice')), open('voice')),
       switchRow('stage', '舞台模式', '🎭', jump('舞台模式设置', open('engine')), open('engine'), blocked),
       switchRow('auto', '自动素材', '✨', jump('自动素材设置', open('autocast')), open('autocast'))], {
-      cls: 'ap-stage-basic', help: '每个开关和模组一样有四种状态：全局开启 / 关闭对没有单独设置的卡生效，并清除这张卡的设置；本卡开启 / 关闭只在这张卡生效，本卡关闭优先。', action: h('span', 'ap-stage-head-tools', status, btn('设置向导', () => ctx.stub('设置向导（选素材包、配人物、配音的多步向导）'), 'ap-wizard-open'))
+      cls: 'ap-stage-basic', help: '每个开关和模组一样有四种状态：全局开启 / 关闭对没有单独设置的卡生效，并清除这张卡的设置；本卡开启 / 关闭只在这张卡生效，本卡关闭优先。', action: h('span', 'ap-stage-head-tools', status, btn('设置向导', () => wizard(ctx, S), 'ap-wizard-open'))
     }));
-    // 演示预览
-    page.append(mkSection(S, '舞台预览', [makePreview(ctx, S, { onConfig: () => ctx.modal({ title: '设置', size: 'md', body: (el) => { el.append(configPanel(ctx, S)); } }) })], { help: '演示用：游戏里这一块是真正的舞台，设置在舞台的「设置」画面里改（声音 / 文字 / 画面 / 模组）。' }));
     // 模组
-    page.append(mkSection(S, '模组', [h('div', 'ap-mod-rows', null, MODS.map(([id, t, sw2]) => h('div', 'ap-switch-row has-tag is-openable', { onclick: (e) => { if (!e.target.closest('button')) { S.view = 'mod:' + id; re(); } } }, h('div', 'ap-switch-main', h('span', 'ap-switch-name', h('span', '', null, t)), jump(t + '设置', () => { S.view = 'mod:' + id; re(); }), sw2 ? tagBtn(S.mods.phone, t, () => re()) : h('span', 'fork-mod-declared', { 'data-sw': 'card', title: '用到它的卡自己声明' }, '本卡自带')))))], { help: '全局开启 / 关闭对所有卡生效；检定、数据删除、文字演出、计时器由卡或舞台皮肤自带，没有开关，只在自带它们的卡上列出。' }));
+    page.append(mkSection(S, '模组', [h('div', 'ap-mod-rows', null, MODS.filter((m) => m[2]).map(([id, t, sw2]) => h('div', 'ap-switch-row has-tag is-openable', { onclick: (e) => { if (!e.target.closest('button')) { S.view = 'mod:' + id; re(); } } }, h('div', 'ap-switch-main', h('span', 'ap-switch-name', h('span', '', null, t)), jump(t + '设置', () => { S.view = 'mod:' + id; re(); }), sw2 ? tagBtn(S.mods.phone, t, () => re()) : h('span', 'fork-mod-declared', { 'data-sw': 'card', title: '用到它的卡自己声明' }, '本卡自带')))))], { meta: 1, help: '全局开启 / 关闭对所有卡生效；检定、数据删除、文字演出、计时器由卡或舞台皮肤自带，没有开关，只在自带它们的卡上列出。' }));
     // 素材包
     page.append(packSection(ctx, S, re));
     // 人物
@@ -281,13 +338,21 @@
     const q = h('input', 'ap-search', { type: 'search', placeholder: '搜索素材包', 'aria-label': '搜索素材包', value: S.searchPack, oninput: (e) => { S.searchPack = e.target.value; draw(); } });
     const list = h('div', 'ap-pack-list'); function draw() { list.textContent = ''; PACKS.forEach((p, i) => { if (S.searchPack && !p[0].includes(S.searchPack)) return; const on = S.packLamp[i] === 'on'; list.append(h('div', 'ap-pack-row', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px' } }, h('i', 'ap-lamp-dot', { 'data-state': on ? 'on' : 'off', style: { width: '10px', height: '10px', borderRadius: '50%', background: on ? '#4caf7a' : '#999', flex: 'none' } }), h('span', 'ap-pack-name', { style: { flex: 1 } }, p[0]), h('span', 'ap-section-meta', null, p[2] + ' 项'), h('button', 'fork-mod-switch', { type: 'button', onclick: () => { S.packLamp[i] = on ? 'off' : 'on'; draw(); } }, on ? '本卡使用' : p[1] === '全局' ? '全局' : '关闭'))); }); }
     draw();
+    const act = h('span', '', { style: { display: 'inline-flex', gap: '6px' } }, btn('管理', () => packManage(ctx, S)), btn('导出', () => exportSheet(ctx, S)), h('button', 'ap-icon-button', { type: 'button', 'aria-label': '更多', onclick: () => ctx.stub('更多：导入卡 ZIP') }, '…'));
+    if (!ctx.isAfter()) return mkSection(S, '素材包', [h('div', '', { style: { textAlign: 'center', padding: '20px 0', opacity: .8 } }, h('div', '', { style: { fontSize: '20px' } }, '📥'), '未使用素材包')], { cls: 'ap-pack-section', meta: 0, action: act, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡。' });
     return mkSection(S, '素材包', [h('div', '', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } }, q, btn('管理', () => ctx.stub('素材包管理（素材库 › 素材包）')), btn('导入卡 ZIP', () => ctx.stub('导入卡 ZIP（文件选择）')), btn('导出', () => ctx.stub('导出 DSH / JSON / PNG 人物卡（含压缩素材选项）'))), list, h('button', 'ap-inline-link', { type: 'button', onclick: () => ctx.stub('去舞台素材安装或新建') }, '去舞台素材安装或新建 ›')], { cls: 'ap-pack-section', meta: PACKS.length, help: '这张卡用到的素材包，「导出」把人物卡连同本卡素材包和模组打成 DSH 人物卡，「导入」打开卡片 ZIP。' });
   }
   function castSection(ctx, S, re) {
+    if (!ctx.isAfter()) return mkSection(S, '人物', [h('button', 'ap-icon-button', { type: 'button', 'aria-label': '添加人物', style: { width: '36px', height: '36px', border: '1px dashed currentColor', borderRadius: '6px', background: 'none', color: 'inherit', fontSize: '18px' }, onclick: () => ctx.stub('添加人物（从素材包选择）') }, '+')]);
     const c = h('div', 'ap-cast-rows'); S.cast.forEach((p, i) => c.append(h('div', 'ap-row', { style: { display: 'flex', alignItems: 'center', gap: '10px', minHeight: '48px' } }, h('span', '', { style: { width: '32px', height: '32px', borderRadius: '50%', background: p.color, flex: 'none' } }), h('div', '', { style: { flex: 1 } }, h('div', '', null, p.name), h('small', '', { style: { opacity: .65 } }, '服装：' + p.outfits.join('、'))), h('input', '', { type: 'color', value: p.color, 'aria-label': p.name + '形象色', oninput: (e) => { p.color = e.target.value; S._pv && S._pv.refresh(); } }), h('button', 'ap-icon-button', { type: 'button', 'aria-label': '删除' + p.name, style: { minWidth: '44px', minHeight: '44px' }, onclick: () => { S.cast.splice(i, 1); re(); } }, '×'))));
     return mkSection(S, '人物', [c, btn('＋ 添加人物', () => { S.cast.push({ name: '新人物' + (S.cast.length + 1), color: '#7a9e6a', outfits: ['默认'], voice: '默认' }); re(); })], { meta: S.cast.length });
   }
   function openingSection(ctx, S, re, onOpen) {
+    if (!ctx.isAfter()) {
+      const o = S.openings[0], thumb = h('div', 'stg-op-thumb', { 'aria-label': '开场背景预览' });
+      const sec = mkSection(S, '开场设置', [openingEditor(ctx, S, o)], { cls: 'ap-opening-section', help: '新聊天开场时舞台的样子：开场角色、皮肤，以及每段开场白的背景、时段、CG、出场人物和 BGM。未设置的开场白使用主题渐变且不放人物。' });
+      sec.append(thumb); return sec;
+    }
     return mkSection(S, '开场设置', [h('div', '', null, S.openings.map((o, i) => h('button', 'ap-opening-row', { type: 'button', style: { display: 'flex', width: '100%', minHeight: '44px', alignItems: 'center', gap: '8px', background: 'none', border: 0, color: 'inherit', textAlign: 'left' }, onclick: onOpen }, h('span', '', { style: { flex: 1 } }, o.name), h('small', '', { style: { opacity: .7 } }, '背景：' + o.bg + ' · ' + o.time), '›')))], { cls: 'ap-opening-section', help: '新聊天开场时舞台的样子：开场角色、皮肤，以及每段开场白的背景、时段、CG、出场人物和 BGM。未设置的开场白使用主题渐变且不放人物。' });
   }
   function promptsSection(ctx, S, open) {
@@ -419,6 +484,14 @@ body.demo-after .stg-after-pv{grid-area:pv}body.demo-after .stg-after-nav{grid-a
     window.__stgCtx = ctx; const S = init(ctx); root.textContent = ''; closeMenus(); const after = ctx.isAfter(); const re = () => ctx.rerender();
     const wrap = h('div', 'stg-root fork-tab-scroll'); const ui = h('div', 'ap-ui ap-stage dsh-session-settings dsh-stage-models', { role: 'region', 'aria-label': '舞台引擎', style: { padding: '8px 10px 24px' } }); wrap.append(ui); root.append(wrap);
     const rows = (...c) => h('div', 'dsh-session-rows', null, c);
+    if (!after) {
+      ui.append(mkSection(S, '模型', [row('导演模型', h('span', '', { style: { display: 'inline-flex', gap: '8px' } }, select([['follow', '跟随前台'], ['default', '模型默认']], S.engFollow || 'follow', (v) => { S.engFollow = v; ctx.toast('已保存（仅内存）'); }, '导演模型来源'), select([['d', '模型默认'], ['m1', 'deepseek-chat'], ['m2', 'qwen-plus']], 'd', () => ctx.toast('已保存（仅内存）'), '导演模型')), '导演看正文，决定背景、人物、BGM 和演出。')], { help: '这里的模型是新开游戏的默认值。', key: '舞台引擎 › 模型' }));
+      const lnk = (t, f) => h('button', 'ap-inline-link', { type: 'button', style: { display: 'inline-block', margin: '6px 8px 6px 0', color: 'var(--fork-accent,#c06c52)', background: 'none', border: 0, padding: 0, cursor: 'pointer' }, onclick: f }, t);
+      const li = (n, extra) => h('div', '', { style: { display: 'flex', gap: '14px', alignItems: 'center', minHeight: '30px' } }, h('span', '', null, n), h('span', 'ap-section-meta', null, '未安装'), extra || null);
+      ui.append(mkSection(S, '运行库', [h('div', 'fork-runtime-list', null, h('div', '', { style: { padding: '6px 0' } }, h('div', '', null, 'Live2D', help('Live2D 人物需要的运行库。', 'Live2D')), li('Cubism Core'), li('pixi-live2d-display'), lnk('下载并安装…', () => ctx.stub('下载 Live2D 运行库（需要网络）'))), h('div', '', { style: { padding: '6px 0', borderTop: '1px dashed rgba(128,128,128,.4)' } }, h('div', '', null, 'Spine', help('Spine 人物需要的运行库，需要 Spine 授权。', 'Spine')), li('pixi-spine 3.1.2', h('span', '', { style: { display: 'inline-flex', gap: '8px' } }, lnk('获取 Spine 授权 ↗', () => ctx.stub('打开 Spine 授权页')), lnk('下载 ↗', () => ctx.stub('下载 pixi-spine')))), lnk('同意许可并导入…', () => ctx.stub('导入 Spine 运行库（文件选择）'))))], { key: '舞台引擎 › 运行库' }));
+      ui.append(mkSection(S, '模组', [row('模组管理', btn(MODS.filter((m) => S.installed[m[0]]).length + ' 个 ›', () => modManager(ctx, S)), '安装、卸载模组，选择运行的版本，查看依赖。')], { key: '舞台引擎 › 模组' }));
+      return;
+    }
     const modelOpts = [['默认模型', '默认模型'], ['决策模型', '决策模型'], ['deepseek-chat', 'deepseek-chat'], ['qwen-plus', 'qwen-plus']];
     ui.append(mkSection(S, '模型', [rows(
       row('导演模型', select(modelOpts, S.models.director, (v) => { S.models.director = v; ctx.toast('已保存（仅内存）'); }, '导演模型'), '导演看正文，决定背景、人物、BGM 和演出。'),

@@ -70,7 +70,7 @@
   /* ---------- state ---------- */
   function st(ctx) {
     const S = ctx.state.cards = ctx.state.cards || {};
-    if (!S.init) Object.assign(S, { init: true, query: '', sort: 'auto', reversed: false, filter: { starred: false, untagged: false, tags: [], match: 'any' }, columns: window.innerWidth < 520 ? 2 : window.innerWidth < 1024 ? 3 : 5, managing: false, sel: [], openId: null, folds: {}, secFolded: {}, drafts: {}, editing: null, extraTags: [], note: '', style: {} });
+    if (!S.init) Object.assign(S, { init: true, query: '', sort: 'auto', reversed: false, filter: { starred: false, untagged: false, tags: [], match: 'any' }, columns: window.innerWidth < 520 ? 2 : 3, managing: false, sel: [], openId: null, folds: {}, secFolded: {}, drafts: {}, editing: null, extraTags: [], note: '', style: {} });
     return S;
   }
   const byId = (ctx, id) => ctx.data.cards.find((c) => c.id === id);
@@ -241,7 +241,7 @@
         h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn', { type: 'button', 'aria-label': '排序:' + SORTS.find((s) => s[0] === S.sort)[1], title: '排序:' + SORTS.find((s) => s[0] === S.sort)[1], onclick: (e) => sortPop(e.currentTarget) }, ic(S.reversed ? 'sortR' : 'sort', 15)),
         h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn' + (S.managing ? ' is-active' : ''), { type: 'button', 'aria-label': '多选', title: '多选(也可以 Ctrl+点卡片)', onclick: () => { S.managing = !S.managing; S.sel = []; rr(); } }, ic('select', 15)),
         importBtn())),
-        tags.length ? h('div', 'dsh-tavern-card-pills', { role: 'group', 'aria-label': '按标签筛选' }, tags.map((t) => h('button', 'dsh-card-ui-pill' + (S.filter.tags.includes(t) ? ' is-active' : ''), { type: 'button', 'aria-pressed': String(S.filter.tags.includes(t)), onclick: () => { const f = S.filter; f.tags = f.tags.includes(t) ? f.tags.filter((x) => x !== t) : f.tags.concat(t); f.untagged = false; rr(); } }, t))) : null));
+        null));
     } else {
       const chip = (label, on, fn, extra) => h('button', 'dc-chip' + (on ? ' is-on' : ''), { type: 'button', 'aria-pressed': String(on), onclick: fn }, extra || null, label);
       wrap.append(h('div', 'dc-bar', null,
@@ -283,10 +283,8 @@
     const x = ext(c), sel = S.sel.includes(c.id);
     const item = h('div', 'dsh-tavern-card-grid-item has-corner' + (S.managing ? ' picking' : '') + (sel ? ' selected' : '') + (x.starred ? ' starred' : ''), { style: { '--dsh-tavern-card-corner-n': '2' }, oncontextmenu: (e) => { if (S.managing) return; e.preventDefault(); cardMenu(ctx, S, A, c, { x: e.clientX, y: e.clientY }); } });
     item.append(h('button', 'dsh-tavern-card-grid-open is-placeholder', { type: 'button', title: c.name + (x.script ? '\n剧本:' + x.script.title : ''), 'aria-label': c.name, 'aria-pressed': S.managing ? String(sel) : null, onclick: (e) => openCard(ctx, S, c, e) },
-      h('span', 'dsh-tavern-card-media is-placeholder', { 'aria-hidden': 'true' }, h('span', 'dsh-tavern-card-grid-cover placeholder', { style: { background: c.cover, aspectRatio: '3/4', display: 'flex' } }, h('span', 'dsh-tavern-card-placeholder-glyph', null, initial(c)))),
-      h('span', 'dsh-tavern-card-overlay', null, h('span', 'dsh-tavern-card-grid-name', null, c.name), x.script ? h('span', 'dsh-tavern-card-script-tag', null, ic('script', 11), h('span', '', null, x.script.title)) : null)));
-    if (x.starred || (c.tags || []).length) item.append(h('div', 'dsh-tavern-card-grid-band', null, x.starred ? h('span', 'dsh-tavern-card-star-badge', { 'aria-hidden': 'true' }, ic('starOn', 12)) : null,
-      (c.tags || []).length ? h('span', 'dsh-tavern-card-grid-tags', null, (c.tags || []).slice(0, 2).map((t) => h('span', 'dsh-tavern-card-grid-tag', null, t)), c.tags.length > 2 ? h('span', 'dsh-tavern-card-grid-tag-more', null, '+' + (c.tags.length - 2)) : null) : null));
+      h('span', 'dsh-tavern-card-media is-placeholder', { 'aria-hidden': 'true' }, h('span', 'dsh-tavern-card-grid-cover placeholder', { style: { aspectRatio: '3/4', display: 'flex' } }, h('span', 'dsh-tavern-card-placeholder-glyph', null, initial(c)))),
+      h('span', 'dsh-tavern-card-overlay', null, h('span', 'dsh-tavern-card-grid-name', null, c.name), null)));
     if (S.managing) item.append(h('span', 'dsh-tavern-card-grid-check', { 'aria-hidden': 'true' }, sel ? ic('check', 13) : null));
     else item.append(h('span', 'dsh-tavern-card-grid-corner', null,
       h('button', 'dsh-card-ui-btn is-ghost is-sm dsh-card-ui-icon-btn dsh-tavern-card-corner-btn' + (x.starred ? ' is-starred' : ''), { type: 'button', 'aria-label': x.starred ? '取消收藏' : '收藏', title: x.starred ? '取消收藏' : '收藏', onclick: (e) => { e.stopPropagation(); A.star(c); } }, ic(x.starred ? 'starOn' : 'star', 14)),
@@ -545,11 +543,20 @@
 .fork-inline-pop .dsh-tavern-card-menu-label{flex:1}
 .dsh-demo-help{padding:8px 10px;font-size:13px;line-height:1.5;max-width:260px}
 .demo-cards-input{width:100%;box-sizing:border-box;font-size:16px}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-search{position:relative;display:flex;align-items:center;gap:6px;padding:0 8px}body:not(.demo-after) .demo-cards .dsh-tavern-card-search-icon{position:static;flex:none;display:inline-flex}body:not(.demo-after) .demo-cards .dsh-tavern-card-search-input{flex:1;min-width:0;padding-left:0;border:0;background:transparent;outline:0}
 .demo-cards .dc-ta{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.55;min-height:80px;resize:vertical;background:var(--dsh-ui-surface-lowest,#fff);color:var(--dsh-ui-text,#222);border:1px solid var(--dsh-ui-border,rgba(0,0,0,.2));border-radius:8px;padding:8px 10px}
 .demo-cards .dsh-card-cover.is-empty{color:#fff}.demo-cards .dsh-tavern-card-placeholder-glyph{color:#fff;font-size:40px;font-weight:700;margin:auto;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .demo-cards .dsh-tavern-worldbook-row.dragging{opacity:.45}
 .demo-cards .dc-savebar{position:sticky;bottom:12px;margin:12px auto 0;width:max-content;max-width:94%;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--dsh-ui-surface-raised,var(--dsh-ui-surface,#fff));color:var(--dsh-ui-text,#222);border:1px solid var(--dsh-ui-border,rgba(0,0,0,.2));box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:20}
 .demo-cards .dc-savebar[hidden]{display:none}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-grid-item{position:relative;border-radius:10px;overflow:hidden;background:var(--dsh-ui-surface,#faf7f4);border:1px solid var(--dsh-ui-border,rgba(0,0,0,.12))}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-grid-cover.placeholder{background:linear-gradient(180deg,#f1dfd8,#f8f0ec 80%)!important}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-placeholder-glyph{margin-top:34px!important;color:#8a7b73;font-family:Georgia,'Times New Roman',serif;font-size:44px;text-shadow:none}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-overlay{background:none!important;color:var(--dsh-ui-text,#222)}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-grid-name{color:var(--dsh-ui-text,#222);text-shadow:none;font-weight:700;font-size:12px}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-grid-corner{opacity:1!important;visibility:visible!important;display:flex!important;gap:2px;position:absolute;top:6px;right:6px;padding:2px;border-radius:8px;background:var(--dsh-ui-surface,#fff);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+body:not(.demo-after) .demo-cards .dsh-tavern-card-corner-btn{width:24px;height:24px;min-width:0;padding:0;color:var(--dsh-ui-text,#222)}
+body:not(.demo-after) .demo-cards .dsh-tavern-library-head-actions{display:none}
 `);
 
   D.afterCss(`

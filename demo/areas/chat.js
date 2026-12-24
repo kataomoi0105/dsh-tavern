@@ -324,7 +324,7 @@ body.demo-after .dc-cand .list button{border:1px solid ${V('border-l2','#ddd')};
         $('button', null, { onclick: () => { st.cand = true; ctx.toast('候选项已生成'); rr(); } }, ico('list', 14), '生成候选项'),
         $('button', null, { onclick: () => stream() }, ico('regen', 14), '重新生成正文'),
         $('button', null, { onclick: () => { st.pop = st.pop === 'more' ? null : 'more'; rr(); } }, '更多', ico('chev', 12)),
-        pop('more', [['回退', () => rollback(Math.max(0, st.msgs.length - 2))], ['压缩上下文', () => ctx.stub('压缩上下文')]])) : null;
+        pop('more', [['编辑正文', () => ctx.stub('编辑正文')], ['回退本轮', () => rollback(Math.max(0, st.msgs.length - 2))], ['遇到问题？交给调试 Agent', () => ctx.stub('调试 Agent')], ['压缩上下文', () => ctx.stub('压缩上下文')]])) : null;
       const permWrap = $('button', null, { onclick: () => { st.pop = st.pop === 'perm' ? null : 'perm'; rr(); } }, ico('shield', 14), st.perm, ico('chev', 12), pop('perm', ['完全权限', '询问后执行', '只读'].map(o => [o, () => { st.perm = o; }])));
       const modelWrap = $('button', null, { onclick: () => { st.pop = st.pop === 'model' ? null : 'model'; rr(); } }, st.model || '请选择模型', ico('chev', 12), pop('model', ['模型 A (示例)', '模型 B (示例)'].map(o => [o, () => { st.model = o; }])));
       if (st.pop === 'model') modelWrap.lastChild.style.right = '0', modelWrap.lastChild.style.left = 'auto';

@@ -234,6 +234,38 @@
       const m = src.match(/getvar\(["'](.+?)["']\)/); const v = ctx.state.status ? ctx.state.status.mvu : ctx.data.variables;
       s.ejsOut = '> ' + src + '\n' + (m ? String(v[m[1]] ?? 'undefined') : '(演示:仅支持 getvar("变量名"))'); ejsOut.textContent = s.ejsOut;
     };
+    if (!A) {
+      const hs = (t, extra) => h('div', 'dsh-session-bar', { style: { margin: '18px 0 4px' } }, h('strong', null, t, ' ', extra || ''));
+      const secB = (key, title, help, meta, ...kids) => { const f = s.fold[key] === undefined ? (key === 'tools' || key === 'btools' || key === 'skills') : !!s.fold[key]; return h('section', 'ap-section', { 'data-folded': f || undefined },
+        h('header', 'ap-section-head', null, h('h3', null, h('button', { type: 'button', class: 'ap-section-toggle', 'aria-expanded': !f, onclick: () => { s.fold[key] = !f; ctx.rerender(); } },
+          h('span', 'ap-section-title', null, title), meta != null ? h('span', 'ap-section-meta', null, meta) : null, h('span', 'ap-section-chevron', { 'aria-hidden': true }, f ? '⌄' : '⌃')), help ? h('button', { type: 'button', class: 'dm-help', 'aria-label': title + ' 说明', title: help, onclick: () => ctx.toast(help) }, '?') : null)),
+        f ? null : h('div', 'ap-section-body', null, ...kids)); };
+      const bgSel2 = h('select', 'dm-sel dsh-tavern-model-pick', { 'aria-label': '后台模型(第二项)', disabled: true }, h('option', null, '跟随前台'));
+      const stageRow = h('div', 'dsh-tavern-settings-row dm-row', { style: { cursor: 'pointer' }, onclick: () => ctx.openTab('stage-settings') }, h('div', 'dsh-tavern-settings-copy', null, h('div', 'dsh-tavern-settings-title', null, '舞台设置 ›')), h('div', 'dsh-tavern-settings-control', null, '未开启'));
+      const refresh = h('button', { type: 'button', class: 'dsh-tavern-btn', onclick: () => ctx.toast('已刷新') }, '刷新');
+      const pageB = h('div', 'ap-ui ap-stage dsh-session-settings', { role: 'region', 'aria-label': '本局设置' },
+        h('div', 'dsh-session-bar', null, h('span', 'dsh-session-scope', null, '只影响这一局,改动自动保存', h('button', { type: 'button', class: 'dm-help', title: '本局覆盖全局设置', onclick: () => ctx.toast('本局覆盖全局设置') }, '?')),
+          h('button', { type: 'button', class: 'dsh-tavern-btn dsh-session-template-trigger', onclick: async () => {
+            const pick = await ctx.confirm('保存目前设置为默认模板?(取消 = 恢复默认模板)'); ctx.toast(pick ? '已保存目前设置为默认模板' : '已恢复默认模板'); if (!pick) { ctx.state.convSettings = null; ctx.rerender(); } } }, '模板 ⌄')),
+        secB('play', '玩法', null, null,
+          row('玩家称呼', player, '本局故事使用的称呼。留空时使用「你」。'),
+          row('预设', sel([['', '不使用酒馆预设'], ...ctx.data.presets.map(p => [p.id, p.name])], s, 'preset', '本局预设'), '为本局选择一套酒馆预设。'),
+          row('候选项数量', sel([['few', '少量候选'], ['many', '大量候选']], s, 'cands', '候选项数量'), '少量候选提供 4 条行动和 1 条场景切换。')),
+        secB('stage', '舞台', null, null, stageRow),
+        secB('model', '模型', '后台任务用的模型', null,
+          row('后台模型', h('span', 'dsh-session-model-picks', null, sel(bgOpts, s, 'bgModel', '本局后台模型'), bgSel2), '结算、候选、精修等幕后任务用的模型。')),
+        secB('feat', '功能', null, null,
+          row('前台生成候选项', sw('fgCands', s), '仅自由模式。让主模型在正文结尾后直接生成本轮候选项。'),
+          row('后台任务附加预设', sw('bgPreset', s), '开启后,后台 Agent 任务也附加本局预设提示词。'),
+          row('联网搜索', sw('search', s), '前台和后台可按需搜索。')),
+        secB('tools', '前台工具', '前台可调用的工具', Object.keys(s.tools).slice(0, 4).length + ' / 4',
+          h('div', 'dsh-session-request-tools-head', null, h('button', { type: 'button', class: 'dsh-tavern-btn dm-more', 'aria-label': '更多', onclick: () => ctx.toast('全部开启 / 全部关闭') }, '⋯')),
+          ...Object.keys(s.tools).slice(0, 4).map(k => row(k, sw(k, s.tools)))),
+        secB('btools', '后台工具', '后台任务可用的工具', refresh),
+        secB('skills', '写作 Skill', '写作风格 Skill', null, ...Object.keys(s.skills).map(k => row(k, sw(k, s.skills)))));
+      root.append(h('div', 'fork-tab-scroll', null, pageB));
+      return;
+    }
     const page = h('div', 'ap-ui ap-stage dsh-session-settings', { role: 'region', 'aria-label': '本局设置' },
       h('div', 'dsh-session-bar', null, h('span', 'dsh-session-scope', null, '只影响这一局,改动自动保存'), stat,
         h('button', { type: 'button', class: 'dsh-tavern-btn dsh-session-template-trigger', onclick: async () => {
@@ -476,6 +508,29 @@ body.demo-after .dsh-tavern-transfer-mode{min-height:44px}
 `);
 
   DemoTabs.register({ id: 'status', title: '酒馆状态', render: renderStatus });
+  DemoTabs.css(`
+body:not(.demo-after) .dsh-session-settings{font-size:12px;padding:0 4px}
+body:not(.demo-after) .dsh-session-settings .dsh-session-bar{margin:0 0 6px!important;font-size:11px;color:var(--dsh-ui-text-muted,#777);display:flex;justify-content:space-between;align-items:center}
+body:not(.demo-after) .dsh-session-settings .dm-help{width:12px;height:12px;min-width:0;padding:0;border:0;background:none;font-size:9px;color:#999;margin-left:6px}
+body:not(.demo-after) .dsh-session-settings .dsh-session-template-trigger{padding:4px 10px;font-size:12px;border-radius:6px}
+body:not(.demo-after) .dsh-session-settings .ap-section{margin:14px 0 0!important;padding:0!important;gap:0}.dsh-session-settings .ap-section-body{padding:0!important;margin:0!important;gap:0!important}.dsh-session-settings .dsh-tavern-settings-control{width:auto!important;min-width:0}
+body:not(.demo-after) .dsh-session-settings .ap-section-head{border-bottom:1px solid var(--dsh-ui-border,rgba(0,0,0,.1));padding-bottom:6px;margin:0!important}
+body:not(.demo-after) .dsh-session-settings .ap-section-head h3{display:flex;align-items:center;margin:0;font-size:14px}
+body:not(.demo-after) .dsh-session-settings .ap-section-toggle{background:none;border:0;padding:0;font:inherit;font-weight:700;display:inline-flex;gap:6px;align-items:center;color:inherit;cursor:pointer}
+body:not(.demo-after) .dsh-session-settings .ap-section-meta{font-weight:400;font-size:11px;color:#888}
+body:not(.demo-after) .dsh-session-settings .ap-section-chevron{font-size:10px}
+body:not(.demo-after) .dsh-session-settings .dm-row{padding:6px 0!important;min-height:0!important;margin:0!important;border-bottom:1px dashed var(--dsh-ui-border,rgba(0,0,0,.12));display:flex;justify-content:space-between;align-items:center;gap:8px}
+body:not(.demo-after) .dsh-session-settings .dsh-tavern-settings-title{font-size:12px;font-weight:400;display:flex;align-items:center}
+body:not(.demo-after) .dsh-session-settings select.dm-sel{border:0;background-color:transparent;font-size:12px;max-width:150px;padding:2px 0;appearance:auto}
+body:not(.demo-after) .dsh-session-settings input.dsh-tavern-model-pick{width:72px;text-align:center;font-size:12px;padding:5px 6px;border-radius:6px}
+body:not(.demo-after) .dsh-session-settings .dsh-session-model-picks{display:flex!important;flex-direction:row!important;gap:10px;align-items:center}.dsh-session-settings .dsh-session-model-picks select{width:auto!important}
+body:not(.demo-after) .dsh-session-settings .dm-swl{width:36px;height:20px}
+body:not(.demo-after) .dsh-session-settings .dm-swt{background:#e4e1de}.dsh-session-settings .dm-swt::after{width:14px;height:14px}
+body:not(.demo-after) .dsh-session-settings .dm-swi:not(:checked)+.dm-swt{background:#e4e1de}
+body:not(.demo-after) .dsh-session-settings .dsh-session-request-tools-head{display:flex;justify-content:flex-end}
+body:not(.demo-after) .dsh-session-settings .dm-more{border:0;background:none;color:#888}
+body:not(.demo-after) .dsh-session-settings .ap-section-body>.dsh-tavern-btn,body:not(.demo-after) .dsh-session-settings .ap-section-head .dsh-tavern-btn{border:0;background:none;color:var(--dsw-alias-brand-primary,#d9532f);margin-left:auto;font-size:12px}
+`);
   DemoTabs.register({ id: 'conversation-settings', title: '本局设置', render: renderSettings });
   DemoTabs.register({ id: 'story-graph', title: '剧情图', render: renderGraph });
   DemoTabs.register({ id: 'transfer', title: '导出与导入', render: renderTransfer });

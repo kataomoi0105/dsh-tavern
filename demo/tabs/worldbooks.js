@@ -1,6 +1,7 @@
 // 世界书库 / 世界书详情 / 常驻排布 / 批量调整. before = 原版 DOM (class 名与文案取自 features/worldbook-*.js), after = 重新设计.
 (function () {
   const { h, afterCss } = window.DemoTabs;
+  const st0 = document.createElement('style'); st0.textContent = 'body:not(.demo-after) .dsh-tavern-wblib .ap-pack-title button.dsh-tavern-worldbook-primary{background:color-mix(in srgb,var(--fork-accent,#d9573f) 14%,transparent)!important;color:var(--fork-accent,#d9573f)!important;border-radius:999px!important;width:auto!important;padding:0 8px!important}body:not(.demo-after) .dsh-tavern-wblib-row > .ap-popover-anchor:last-child{opacity:0}body:not(.demo-after) .dsh-tavern-wblib-row:hover > .ap-popover-anchor:last-child,body:not(.demo-after) .dsh-tavern-wblib-row:focus-within > .ap-popover-anchor:last-child{opacity:1}'; document.head.append(st0);
 
   // ---------- icons ----------
   const ICONS = {
@@ -119,7 +120,8 @@
 
   function helpTip(label, body, face) {
     const tip = h('span', 'fork-help-tip');
-    const btn = h('button', 'fork-help-tip-face', { type: 'button', 'aria-label': label + ' 说明' }, face || '?');
+    const btn = h('button', 'fork-help-tip-face' + (face === '主书' ? ' dsh-tavern-worldbook-primary' : ''), { type: 'button', 'aria-label': label + ' 说明' }, face || '?');
+    if (face === '主书') Object.assign(btn.style, { width: 'auto', height: '22px', padding: '0 8px', borderRadius: '999px', background: 'var(--fork-accent-soft)', color: 'var(--fork-accent)', border: '0', fontSize: '12px' });
     let body_ = null;
     btn.addEventListener('click', (e) => {
       e.stopPropagation();

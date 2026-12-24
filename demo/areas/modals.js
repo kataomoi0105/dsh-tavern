@@ -394,7 +394,7 @@ body.demo-after .demo-md-f{position:sticky;bottom:0}
       const cname2 = (id) => { const c = cardOf(ctx, id); return c ? cname(ctx, c) : '未知卡'; };
       function vis() {
         return hs(ctx).filter((s) => (!st.hq || (s.name + s.preview + cname2(s.cardId)).includes(st.hq)) && (st.hcard === 'all' || s.cardId === st.hcard) &&
-          (st.hstat === 'all' || (st.hstat === 'active' && !s.archived) || (st.hstat === 'archived' && s.archived) || (st.hstat === 'fav' && s.star)));
+          (st.hstat === 'all' || (st.hstat === 'active' && !s.archived) || (st.hstat === 'archived' && s.archived) || (st.hstat === 'fav' && s.star) || (st.hstat === 'dialogue' && s.turns > 1) || (st.hstat === 'opening' && s.turns <= 1)));
       }
       const refresh = () => { body(mdl.body); mdl.footer.textContent = ''; foot(mdl.footer); };
       function openS(s) { ctx.state.sessionId = s.id; ctx.state.currentSessionId = s.id; ctx.state.cardId = s.cardId; mdl.close(); ctx.toast('已打开《' + s.name + '》'); window.dispatchEvent(new CustomEvent('demo-session-selected', { detail: s })); ctx.rerender(); }
@@ -424,10 +424,10 @@ body.demo-after .demo-md-f{position:sticky;bottom:0}
         const allSel = l.length && l.every((s) => st.hsel.has(s.id));
         const selAll = h('button', 'dsh-tavern-btn dm-selall', { type: 'button', role: 'checkbox', 'aria-checked': String(!!allSel), onclick: () => { if (allSel) l.forEach((s) => st.hsel.delete(s.id)); else l.forEach((s) => st.hsel.add(s.id)); refresh(); } }, (allSel ? '✓ ' : '') + '全选');
         const cardF = sel([['all', '全部卡']].concat(cards.map((c) => [c, cname2(c)])), st.hcard, (v) => { st.hcard = v; refresh(); }, '按卡片筛选');
-        const statF = after() ? seg([['all', '全部'], ['active', '进行中'], ['fav', '★'], ['archived', '已归档']], st.hstat, (v) => { st.hstat = v; refresh(); }, '按状态筛选') : sel([['all', '全部状态'], ['active', '进行中'], ['archived', '已归档'], ['fav', '已收藏']], st.hstat, (v) => { st.hstat = v; refresh(); }, '按状态筛选');
+        const statF = after() ? seg([['all', '全部'], ['active', '进行中'], ['fav', '★'], ['archived', '已归档']], st.hstat, (v) => { st.hstat = v; refresh(); }, '按状态筛选') : sel([['all', '全部状态'], ['fav', '已收藏'], ['dialogue', '有交互'], ['opening', '仅开场'], ['archived', '已归档']], st.hstat, (v) => { st.hstat = v; refresh(); }, '按状态筛选');
         const groups = new Map(); for (const s of l) { if (!groups.has(s.cardId)) groups.set(s.cardId, []); groups.get(s.cardId).push(s); }
         const list = h('div', 'dsh-tavern-history-manager-list dm-hlist');
-        if (!l.length) list.append(h('div', 'dsh-tavern-history-manager-empty', null, st.hq ? '没有匹配的会话' : '还没有会话'));
+        if (!l.length) list.append(h('div', 'dsh-tavern-history-manager-empty', null, st.hq ? '没有匹配的会话' : '没有会话'));
         for (const [cid, items] of groups) {
           const folded = st.fold.has(cid);
           list.append(h('section', 'dsh-tavern-history-manager-group', { 'aria-label': cname2(cid) },
@@ -444,11 +444,11 @@ body.demo-after .demo-md-f{position:sticky;bottom:0}
         const act = sl.some((s) => !s.archived), arc = sl.some((s) => s.archived);
         ap(f, h('span', 'dsh-tavern-history-manager-selected', { role: 'status' }, '已选 ' + sl.length + ' 个'), btn('取消选择', () => { st.hsel.clear(); refresh(); }),
           h('span', 'dsh-tavern-spacer', { style: { flex: 1 } }),
-          act ? btn('归档所选', () => { sl.forEach((s) => (s.archived = true)); st.hsel.clear(); refresh(); }) : null,
-          arc ? btn('恢复所选', () => { sl.forEach((s) => (s.archived = false)); st.hsel.clear(); refresh(); }) : null,
-          btn('彻底删除', () => del(sl), 'danger'));
+          act ? btn(after() ? '归档所选' : '归档所选（' + sl.filter((x) => !x.archived).length + '）', () => { sl.forEach((s) => (s.archived = true)); st.hsel.clear(); refresh(); }) : null,
+          arc ? btn(after() ? '恢复所选' : '恢复所选（' + sl.filter((x) => x.archived).length + '）', () => { sl.forEach((s) => (s.archived = false)); st.hsel.clear(); refresh(); }) : null,
+          btn(after() ? '彻底删除' : '彻底删除（' + sl.length + '）', () => del(sl), 'danger'));
       }
-      mdl = ctx.modal({ title: '存档管理', size: 'lg', body, footer: foot });
+      mdl = ctx.modal({ title: after() ? '存档管理' : '游玩历史', size: 'lg', body, footer: foot });
     },
   });
   D.css(`.dm-hrow .dm-arch{font-size:11px;color:var(--dsw-alias-label-secondary,#888);border:1px solid var(--dsw-alias-border-l2,#8886);border-radius:6px;padding:0 6px}.dm-chk{border:1.5px solid var(--dsw-alias-label-tertiary,#888)!important;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--dsw-alias-border-l2,#8888);background:transparent;color:inherit;padding:0;cursor:pointer;margin-top:2px}.dm-chk[aria-checked=true]{background:var(--dsh-tavern-accent,#cc785c);border-color:transparent;color:#fff}.dm-chev{display:inline-flex;transition:transform .15s}[aria-expanded=false]>.dm-chev{transform:rotate(-90deg)}.dm-hrow{cursor:pointer}.dm-hrow.selected{background:color-mix(in srgb,var(--dsh-tavern-accent,#cc785c) 12%,transparent)}`);
