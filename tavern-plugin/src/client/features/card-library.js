@@ -88,7 +88,7 @@ function CardDetailJumps({ items }) {
         const calm = document.documentElement.getAttribute("data-dsh-motion") === "reduced";
         node.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
     }
-    return h("div", { className: "dsh-card-jumps", role: "group", "aria-label": "跳到" },
+    return h("div", { className: "dsh-card-jumps", role: "group", "aria-label": (globalThis.__dshTavernT?.("cardLibrary.jumpTo") ?? "跳到") },
         items.map(function (item) { return dshCardPill({ key: item.id, onClick: function () { jump(item.id); } }, item.label); }));
 }
 function CardDetailPlayPin({ onPlay, busy, label }) {
@@ -961,7 +961,7 @@ function WorldBookAddMenu({ choices, loading, disabled, onOpen, onPick, label = 
 								index === 0 ? h(HelpTip, { label: (globalThis.__dshTavernT?.("common.0bc681d6") ?? "主书"), face: (globalThis.__dshTavernT?.("common.0bc681d6") ?? "主书"), faceClassName: "dsh-tavern-worldbook-primary" }, (globalThis.__dshTavernT?.("cardLibrary.e37f2410") ?? "主书：游戏里新建的人物写进这本。") + (boundWorldBooks.length > 1 ? (globalThis.__dshTavernT?.("cardLibrary.06fcec26") ?? "拖动别的书到第一位，就换成它当主书。") : "")) : null,
 								h("button", { type: "button", className: "ap-icon-button dsh-card-row-icon", disabled: worldBookBusy, title: (globalThis.__dshTavernT?.("common.80d59b59") ?? "解绑"), "aria-label": (globalThis.__dshTavernT?.("common.80d59b59") ?? "解绑") + (book.available ? "「" + book.name + "」" : (globalThis.__dshTavernT?.("common.b405aaa5") ?? "这本世界书")), onClick: function () { unbindWorldBook(book); } }, h(ui.Glyph, { name: "close" }))));
 					})) : null,
-				h(WorldBookAddMenu, { choices: worldBookAddChoices, loading: worldBookCatalogLoading, disabled: worldBookBusy, onOpen: function () { loadWorldBookCatalog(); }, onPick: bindWorldBook }),
+				h(WorldBookAddMenu, { text: (globalThis.__dshTavernT?.("cardLibrary.7f390558") ?? "绑定世界书"), choices: worldBookAddChoices, loading: worldBookCatalogLoading, disabled: worldBookBusy, onOpen: function () { loadWorldBookCatalog(); }, onPick: bindWorldBook }),
 				worldBookError ? h("div", { className: "dsh-card-error" },
 					worldBookError,
 					h("button", { className: "dsh-tavern-btn", disabled: worldBookCatalogLoading, onClick: function () { loadWorldBookCatalog(true); } }, worldBookCatalogLoading ? (globalThis.__dshTavernT?.("common.fcabadb2") ?? "正在读取…") : (globalThis.__dshTavernT?.("common.7784972f") ?? "重新读取"))

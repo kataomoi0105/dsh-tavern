@@ -37,7 +37,8 @@ const DSH_CARD_ICON_PATHS = {
   chevRight: 'M9 6l6 6-6 6',
   chevLeft: 'M15 6l-6 6 6 6',
   script: 'M6 4h9l4 4v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm8 0v4h4M8 12h8M8 16h5',
-  hash: 'M9 4L7 20M17 4l-2 16M4 9h16M3 15h16'
+  hash: 'M9 4L7 20M17 4l-2 16M4 9h16M3 15h16',
+  grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'
 };
 
 const DSH_CARD_ICON_MAP = {
@@ -101,7 +102,8 @@ function dshCardButton(props, ...children) {
 }
 
 function dshCardIconButton(props) {
-  const { icon, label, title, active, danger, className = '', tooltipSide = 'bottom', ...rest } = props || {};
+  const h = React.createElement;
+  const { icon, label, title, active, danger, text, className = '', tooltipSide = 'bottom', ...rest } = props || {};
   const cls = ('dsh-card-ui-icon-btn' + (active ? ' is-active' : '') + (danger ? ' is-danger' : '') + (className ? ' ' + className : '')).trim();
   const tipText = title || label;
   const hasNativeTip = Boolean(tipText && dshCardHasTooltip());
@@ -110,7 +112,7 @@ function dshCardIconButton(props) {
     'aria-label': label,
     title: hasNativeTip ? undefined : tipText,
     'data-on': active ? true : undefined
-  }, rest), icon);
+  }, rest), icon, text ? h('span', { className: 'dsh-card-ui-btn-text' }, text) : null);
   return dshCardTooltip(tipText, btn, tooltipSide);
 }
 
@@ -420,10 +422,11 @@ function useLibraryOrganization(cards, busy, refresh, onError, batch = {}, place
       icon: dshCardIcon('filter', 15),
       onClick: () => filterPop.setOpen(!filterPop.open),
       onKeyDown: event => { if (event.key === 'ArrowDown' && !filterPop.open) { event.preventDefault(); filterPop.setOpen(true); } }
-    }, active ? h('span', { className: 'dsh-tavern-card-filter-label' }, filterLabel) : null);
+    }, active ? h('span', { className: 'dsh-tavern-card-filter-label' }, filterLabel) : h('span', { className: 'dsh-card-ui-btn-text' }, (globalThis.__dshTavernT?.("common.dcce9a14") ?? "筛选")));
     const sortTrigger = dshCardIconButton({
       ref: sortPop.trigger, icon: dshCardIcon(reversed ? 'sortReverse' : 'sortForward', 15),
       active: sort !== 'auto' || reversed,
+      text: (globalThis.__dshTavernT?.("common.dc35af8d") ?? "排序"),
       'aria-haspopup': 'menu', 'aria-expanded': sortPop.open,
       label: (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.c4368cea", { p0: sortLabel }) : ('排序：' + sortLabel)) + '，' + directionLabel,
       onClick: () => sortPop.setOpen(!sortPop.open),
@@ -447,6 +450,7 @@ function useLibraryOrganization(cards, busy, refresh, onError, batch = {}, place
               onClick: () => setQuery('')
             }) : null),
           !scripts && fit > 2 ? h('span', { className: 'dsh-tavern-card-columns', role: 'group', 'aria-label': (globalThis.__dshTavernT?.("cardOrganization.8055bbff") ?? "每行张数") },
+            h('span', { className: 'dsh-tavern-card-columns-icon', 'aria-hidden': true }, dshCardIcon('grid', 15)),
             dshCardIconButton({ icon: dshCardIcon('minus', 14), label: (globalThis.__dshTavernT?.("cardOrganization.a82f3b62") ?? "每行少一张"), disabled: columns <= 2, onClick: () => setColumns(columns - 1) }),
             h('output', { 'aria-live': 'polite', title: (globalThis.__dshTavernT ? globalThis.__dshTavernT("cardOrganization.180d0b01", { p0: columns }) : ('每行 ' + columns + ' 张')) }, String(columns)),
             dshCardIconButton({ icon: dshCardIcon('plus', 14), label: (globalThis.__dshTavernT?.("cardOrganization.b7695d26") ?? "每行多一张"), disabled: columns >= fit, onClick: () => setColumns(columns + 1) })) : null,
@@ -468,7 +472,7 @@ function useLibraryOrganization(cards, busy, refresh, onError, batch = {}, place
                     current ? h('span', { className: 'dsh-tavern-card-sort-direction', 'aria-hidden': true }, dshCardIcon(reversed ? 'sortReverse' : 'sortForward', 13), directionLabel) : null);
                 })) : null),
             typeof batch.begin === 'function' ? dshCardIconButton({
-              icon: dshCardIcon('select', 15), active: Boolean(batch.managing), 'aria-pressed': Boolean(batch.managing), disabled: busy,
+              icon: dshCardIcon('select', 15), active: Boolean(batch.managing), text: (globalThis.__dshTavernT?.("common.83c68005") ?? "多选"), 'aria-pressed': Boolean(batch.managing), disabled: busy,
               label: (globalThis.__dshTavernT?.("common.83c68005") ?? "多选"),
               title: (globalThis.__dshTavernT?.("cardOrganization.b1e20166") ?? "多选（也可以 Ctrl+点卡片）"),
               onClick: () => batch.managing ? batch.reset() : batch.begin()
