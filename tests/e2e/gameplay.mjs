@@ -258,6 +258,14 @@ try {
       name: ${JSON.stringify(join(source,'tests/e2e/stage-lifecycle-host.mjs'))}
 `)
     }
+    if (process.env.UI_TOUR_PLUGINS) {
+      const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
+      await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
+      await mkdir(data, { recursive: true })
+      const fixed = { provider: 'tavern-e2e', model: 'fixed' }
+      await writeFile(join(data, 'tavern-settings.json'), JSON.stringify({ defaultForegroundModel: fixed, defaultBackgroundModel: fixed }))
+      console.log('bundled plugins', JSON.stringify(installBundledTavernPlugins({ sourceRoot: source, dataRoot: data, profileDir: profile }).map(r => [r.packageName, r.action, r.reason])))
+    }
     if (memoryBookScenario) {
       const { dsh } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'))
       await writeFile(join(profile, 'package.json'), JSON.stringify({ name: 'tavern', dsh }))
@@ -311,7 +319,7 @@ try {
       // Do not inherit provider credentials or a production profile configuration.
       const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'LC_ALL', 'SYSTEMROOT'].filter(key => process.env[key]).map(key => [key, process.env[key]]))
       child = spawn(process.execPath, [...(process.argv.includes('--settlement-performance') ? ['--import', join(source, 'tests/e2e/settlement-perf-register.mjs')] : []), cli, '--profile', 'tavern', '--host', '127.0.0.1', '--port', '0', '--no-open'], {
-        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root,
+        cwd: source, env: { ...env, DSH_HOME: root, DSH_CWD: root, ...(process.env.DSH_TAVERN_STORY_GRAPH ? { DSH_TAVERN_STORY_GRAPH: process.env.DSH_TAVERN_STORY_GRAPH } : {}),
           TAVERN_E2E_DIRECTOR_DIR:stageDirectorFault?output:'',
           TAVERN_E2E_STAGE_CONTROL: stageServerLifecycle ? output : '',
           TAVERN_E2E_COMPACTION_DIR: compactionScenario ? output : '',
@@ -595,12 +603,19 @@ try {
     await page.getByText(report.card || 'E2E 奖励验收', { exact: true }).first().click()
     await page.getByRole('textbox', { name: /下一步行动|Next action|发消息|Message/ }).waitFor()
     await page.getByRole('dialog', { name: '选择人物卡开始游玩' }).waitFor({ state: 'hidden' })
-    if (inlineOpeningScenario || memoryBookScenario) return
+    if (inlineOpeningScenario || memoryBookScenario || process.argv.includes('--ui-tour')) return
     if (process.argv.includes('--real-gameplay')) return
     await openStatus()
     await page.frameLocator('.dsh-tavern-status-runtime iframe.dsh-tavern-message-frame:not([aria-hidden="true"])')
       .locator('#e2e-gold').filter({ hasText: /^金币：0$/ }).waitFor()
   })
+  if (process.argv.includes('--ui-tour')) {
+    const { uiTour } = await import('./ui-tour.mjs')
+    await uiTour({ page, output, step })
+    report.status = 'passed'
+    delete report.currentStep
+    break scenario
+  }
   if (memoryBookScenario) {
     await memoryBookLifecycle({ page, output, step, savedChat })
     assert.deepEqual(errors, [])
