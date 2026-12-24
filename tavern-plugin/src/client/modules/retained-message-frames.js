@@ -30,6 +30,37 @@ function tavernStoredFrameHeight(win, key) {
 function createRetainedTavernFrames(options) {
     const host = options.window, document = host.document, retention = options.retention;
     const records = new Map();
+    // A message card that scrolled away (or aged out of the newest floors) is parked with its page and
+    // timers alive, one more per floor for as long as the conversation stays open. Keep only the newest
+    // few parked; older ones are released and load again when their floor is shown (what a refresh does).
+    const maxParked = Number(host.__dshTavernMaxParkedFrames) || options.maxParkedFrames || 8;
+    // A card the player is working in must survive: focus or typed text in a field, or media playing.
+    function inUse(record) {
+        for (const item of record.frames.values()) {
+            try {
+                const inner = item.node.contentDocument;
+                if (!inner) continue;
+                const active = inner.activeElement;
+                if (active && active !== inner.body && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
+                for (const media of inner.querySelectorAll("audio,video")) if (!media.paused && !media.ended) return true;
+                for (const field of inner.querySelectorAll("input:not([type=hidden]),textarea"))
+                    if (field.type === "checkbox" || field.type === "radio" ? field.checked !== field.defaultChecked : field.value !== field.defaultValue) return true;
+            } catch (_) {}
+        }
+        return false;
+    }
+    function trimParked() {
+        const parkedRecords = Array.from(records.values()).filter(record => !record.persistent && !record.unmount && parking && record.node.parentNode === parking);
+        let excess = parkedRecords.length - maxParked;
+        if (excess <= 0) return;
+        parkedRecords.sort((a, b) => (a.parkedAt || 0) - (b.parkedAt || 0));
+        for (const record of parkedRecords) {
+            if (excess <= 0) break;
+            if (inUse(record)) continue;
+            release(record);
+            excess--;
+        }
+    }
     let parking = null, retiring = null;
     // A trusted status panel may mount its own overlay onto the DSH page, which Tavern
     // cannot attribute to it. Leaving the conversation closes those panels so the next
@@ -315,6 +346,8 @@ function createRetainedTavernFrames(options) {
                     if (record.unpin) { record.unpin(); record.unpin = null; }
                     move(record.node, parked());
                     if (record.unmount) { record.unmount(); record.unmount = null; }
+                    record.parkedAt = host.performance ? host.performance.now() : Date.now();
+                    trimParked();
                 }
             };
         },

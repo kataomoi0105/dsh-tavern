@@ -44,10 +44,13 @@ export async function perfProbe({ page, context, output, turns = Number(process.
   const reset = () => page.evaluate(() => { window.__perf.frames.length = 0; window.__perf.longtasks.length = 0; window.__perf.events.length = 0 })
   const read = () => page.evaluate(() => ({ frames: window.__perf.frames.slice(1), longtasks: window.__perf.longtasks.slice(), events: window.__perf.events.slice() }))
   if (process.env.PERF_IDLE) {
-    const m0 = await cdp.send('Performance.getMetrics'); await cdp.send('Performance.enable')
-    const g = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]))
-    const a = await g(); await page.waitForTimeout(5000); const b = await g()
-    result.idle5s = { taskSec: +(b.TaskDuration - a.TaskDuration).toFixed(2), scriptSec: +(b.ScriptDuration - a.ScriptDuration).toFixed(2), layoutSec: +(b.LayoutDuration - a.LayoutDuration).toFixed(2), jsHeapMB: Math.round(b.JSHeapUsedSize / 1e6), iframes: await page.evaluate(() => document.querySelectorAll('iframe').length) }
+    // Responsiveness while idle: rAF frames and the lateness of a 10 ms timer over 5 s (no thread-time sums).
+    result.idle5s = await page.evaluate(() => new Promise(resolve => {
+      const start = performance.now(); let frames = 0, ticks = 0, late = 0, expected = start + 10
+      const tick = setInterval(() => { const now = performance.now(); late = Math.max(late, now - expected); expected = now + 10; ticks++ }, 10)
+      const raf = () => { frames++; if (performance.now() - start < 5000) requestAnimationFrame(raf); else { clearInterval(tick); resolve({ rafFrames: frames, meanFrameMs: +(5000 / frames).toFixed(1), timerTicksOf500: ticks, worstTimerLateMs: Math.round(late), iframes: document.querySelectorAll('iframe').length, heapMB: Math.round((performance.memory?.usedJSHeapSize || 0) / 1e6) }) } }
+      requestAnimationFrame(raf)
+    }))
     console.log('PERF_IDLE ' + JSON.stringify(result.idle5s))
   }
   // 1 scroll: bottom -> top -> bottom, 40 px per frame

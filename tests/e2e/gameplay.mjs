@@ -400,6 +400,7 @@ try {
     context.setDefaultTimeout(timeout)
     if (!process.argv.includes('--settlement-performance')) await context.tracing.start({ screenshots: true, snapshots: true, sources: true })
     if(stageAudioLifecycle)await context.addInitScript(installStageAudioProbe)
+    if (process.env.PERF_MAXPARKED) await context.addInitScript(v => { window.__dshTavernMaxParkedFrames = Number(v) }, process.env.PERF_MAXPARKED)
     page = await context.newPage()
     // The core client is a plugin combo row; the stage client is the stage's own asset, imported on demand.
     if(stageRenderFault || stageLifecycle || stageIsolation === 'activation') await page.route(url=>/\/plugins\/.*client\.js|\/client-assets\/stage-client\.mjs$/.test(url.pathname),async route=>{
