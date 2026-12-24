@@ -115,11 +115,11 @@ function PlayerPersonaTab({ sessionId, invalidateView }) {
             !shown.length ? h(EmptyState, { query, onClear: () => setQuery("") }) :
             h("ul", { className: "ap-pack-list dsh-tavern-wblib-list", "aria-label": (globalThis.__dshTavernT?.("playerPersonas.aa30c5ee") ?? "玩家设定") }, shown.map(item => {
                 const count = bindingCounts.get(item.id) || 0;
-                return h("li", { key: item.id, className: "ap-pack-row dsh-tavern-wblib-row is-openable", onClick: () => edit(item) },
+                return h("li", { key: item.id, className: "ap-pack-row dsh-tavern-wblib-row dsh-tavern-persona-row is-openable", onClick: () => edit(item) },
                     h("span", { className: "ap-pack-title" },
                         h("button", { type: "button", className: "ap-pack-name", "aria-label": (globalThis.__dshTavernT ? globalThis.__dshTavernT("common.bb6cc13a", { p0: item.name }) : ("打开 " + item.name)),
-                            onClick: event => { event.stopPropagation(); edit(item); } }, item.name)),
-                    item.description ? h("span", { className: "dsh-tavern-persona-preview" }, item.description) : null,
+                            onClick: event => { event.stopPropagation(); edit(item); } }, item.name),
+                        item.description ? h("span", { className: "dsh-tavern-persona-preview" }, item.description) : null),
                     item.id === library.defaultId ? h("span", { className: "dsh-tavern-wblib-where" }, (globalThis.__dshTavernT?.("common.e0523a66") ?? "全局默认")) : null,
                     count ? h("span", { className: "dsh-tavern-wblib-count" }, (globalThis.__dshTavernT ? globalThis.__dshTavernT("playerPersonas.8b2c31a2", { p0: count }) : ("绑定 " + count + " 张人物卡"))) : null);
             }))));

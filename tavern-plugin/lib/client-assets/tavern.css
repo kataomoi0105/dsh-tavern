@@ -8518,7 +8518,9 @@ body :is(.ap-ui.dsh-card-detail, .dsh-tavern-resource-row) button.dsh-tavern-car
 }
 
 /* 人设管理: the persona's description, one quiet line under its name. */
-.dsh-tavern-persona-preview { flex-basis: 100%; min-width: 0; overflow: hidden; color: var(--fork-ink-2); font-size: var(--fork-fs-meta); text-overflow: ellipsis; white-space: nowrap; }
+.dsh-tavern-persona-row > .ap-pack-title { flex-direction: column; align-items: stretch; gap: 0; }
+.dsh-tavern-persona-row > .ap-pack-title > button.ap-pack-name { flex: none; height: 28px; line-height: 28px; }
+.dsh-tavern-persona-preview { display: block; min-width: 0; overflow: hidden; padding-bottom: 6px; color: var(--fork-ink-2); font-size: var(--fork-fs-meta); text-overflow: ellipsis; white-space: nowrap; }
 /* Skill 库: a skill's description is a few lines, the full text is one tap away (it opens the skill). */
 .dsh-tavern-skill-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; text-align: left; }
 .dsh-script-import { display: inline-flex; align-items: center; gap: 4px; }
